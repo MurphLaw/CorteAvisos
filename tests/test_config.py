@@ -3,22 +3,6 @@ from pydantic import ValidationError
 
 from app.config import Settings
 
-VARIABLES = [
-    "APP_ENV",
-    "AWS_REGION",
-    "TABLA_BARRIOS",
-    "TABLA_SUSCRIPCIONES",
-    "TABLA_CORTES",
-    "COLA_AVISOS_URL",
-    "SCHEDULER_GRUPO",
-    "SCHEDULER_ROL_ARN",
-    "PARAM_CLAVE_TOKENS",
-    "URL_PUBLICA",
-    "HORAS_RECORDATORIO",
-    "DYNAMODB_ENDPOINT",
-    "SQS_ENDPOINT",
-]
-
 COLA_EJEMPLO = "https://sqs.us-east-1.amazonaws.com/123456789012/avisacorte-avisos"
 ROL_EJEMPLO = "arn:aws:iam::123456789012:role/avisacorte/avisacorte-scheduler"
 
@@ -29,12 +13,6 @@ PROD_MINIMO = {
     "PARAM_CLAVE_TOKENS": "/avisacorte/clave-tokens",
     "URL_PUBLICA": "https://cortes.tu-dominio.com",
 }
-
-
-@pytest.fixture(autouse=True)
-def entorno_limpio(monkeypatch):
-    for nombre in VARIABLES:
-        monkeypatch.delenv(nombre, raising=False)
 
 
 def poner(monkeypatch, valores):

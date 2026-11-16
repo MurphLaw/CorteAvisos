@@ -82,4 +82,18 @@ Todos llevan `"version": 1`.
 
 ## Desarrollo local
 
-`docker compose` levanta la app, DynamoDB Local y ElasticMQ (compatible con SQS). En local, Scheduler y SES se reemplazan por adaptadores que escriben en el log. La Lambda se prueba con pytest y moto, no se emula.
+`docker compose` levanta estos servicios, todos con `APP_ENV=local` (spec F00):
+
+| Servicio | Imagen o comando | Puerto | Para qué |
+| --- | --- | --- | --- |
+| `dynamodb` | `amazon/dynamodb-local` | 8000 | Tablas locales |
+| `elasticmq` | `softwaremill/elasticmq-native`, con `infra/local/elasticmq.conf` | 9324 | Colas `avisacorte-avisos` y `avisacorte-avisos-dlq` (3 recepciones) |
+| `inicializar` | `python scripts/local/inicializar.py datos/barrios.csv` (una sola ejecución) | — | Crea tablas e índices y carga barrios |
+| `app` | `uvicorn app.main:create_app --factory` | 8080 | Servicio web |
+| `notificador-local` | `python -m notificador.local`, con `./lambda` montado | — | Consume la cola y llama al `handler` de la Lambda |
+
+- En local, Scheduler y SES se reemplazan por adaptadores que escriben en el log. El adaptador local de SES lo usa `notificador-local`, así que los correos se ven en su consola.
+- La Lambda se prueba con pytest y moto. En local no hay emulación de Lambda: `notificador-local` hace polling a ElasticMQ y llama al mismo `handler`, borrando los mensajes que no quedan en `batchItemFailures`.
+- La Lambda depende solo de la biblioteca estándar y de boto3. Lee su configuración de `os.environ`.
+- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,nombre,comuna`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`).
+- El destino de los horarios de Scheduler es el ARN de la cola, derivado de `COLA_AVISOS_URL`.

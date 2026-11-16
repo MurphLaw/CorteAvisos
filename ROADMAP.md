@@ -20,7 +20,7 @@ Hitos:
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [ ] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [ ] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
-- [ ] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` · ref: specs/02-arquitectura.md
+- [ ] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 12 tareas) · ref: specs/features/F00-fundaciones/tasks.md
 - [ ] **S1-10** · Carlos y Sam · Decidir la herramienta de infraestructura y aceptar o ajustar el ADR-0004 · ref: specs/decisiones/ADR-0004-terraform.md
 
 ## Semana 2 · Suscripciones (23–29 nov)
@@ -72,3 +72,6 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 
 - 2026-11-16 · Kit de arranque SDD creado: constitución, specs, skills y hoja de ruta.
+- 2026-11-16 · S1-09 · Spec F00-fundaciones en revisión (esqueleto del proyecto); preguntas resueltas: puertos solo para horarios y correo, `notificador-local` en compose, ID F00.
+- 2026-11-16 · S1-09 · F00 aprobada por Sam; plan y 12 tareas escritos; `02-arquitectura.md` actualizado (desarrollo local).
+- 2026-11-16 · F00-T01 · Proyecto `uv` con Python 3.12, ruff y pytest; 1 prueba verde, ruff sin errores.

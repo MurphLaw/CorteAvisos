@@ -1,0 +1,10 @@
+# Saltos de línea LF en el repositorio y en cada clon, también en Windows.
+# Así los diffs (por ejemplo de datos/barrios.csv) no cambian todas las líneas, y los
+# archivos que corren dentro de contenedores Linux no llevan CRLF.
+* text=auto eol=lf
+
+# Binarios: nunca se convierten.
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.pdf binary

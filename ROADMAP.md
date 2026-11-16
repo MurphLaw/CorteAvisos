@@ -87,3 +87,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00-T11 · `notificador-local`: vuelta de lectura que llama al `handler` y respeta `batchItemFailures`; 58 pruebas verdes.
 - 2026-11-16 · S1-08 · Catálogo `datos/barrios.csv` (342 barrios y sectores, 22 comunas) generado desde el Divipola de Planeación Municipal con `scripts/datos/generar_barrios.py`; fuente en `datos/README.md`.
 - 2026-11-16 · F00-T12 · Docker, compose y ElasticMQ; verificación manual CA-00.12 con el catálogo real. Contrato de `avisacorte-barrios` ampliado con `codigo_oficial` y `tipo`. 64 pruebas verdes. F00 completa (S1-09).
+- 2026-11-16 · `.gitattributes` con `eol=lf`: saltos de línea LF en todos los clones, también en Windows.

@@ -11,7 +11,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F00-T07** · Sam · CA-00.9 · Prueba de creación de tablas e índices; luego la parte de tablas de `scripts/local/inicializar.py`
 - [x] **F00-T08** · Sam · CA-00.10, CA-00.11 · Pruebas de carga y validación del CSV con `tests/datos/barrios_muestra.csv`; luego la carga en el script
 - [x] **F00-T09** · Sam · CA-00.13 · Pruebas del `handler` (lote vacío y tipo sin manejador); luego `lambda/notificador/handler.py`
-- [ ] **F00-T10** · Sam · CA-00.14 · Pruebas de los adaptadores de correo con moto; luego `lambda/notificador/correo.py`
+- [x] **F00-T10** · Sam · CA-00.14 · Pruebas de los adaptadores de correo con moto; luego `lambda/notificador/correo.py`
 - [ ] **F00-T11** · Sam · CA-00.15 · Prueba de `una_vuelta` con moto; luego `lambda/notificador/local.py`
 - [ ] **F00-T12** · Sam · CA-00.12 · `Dockerfile`, `docker-compose.yml`, `infra/local/elasticmq.conf` y procedimiento en `README.md`; ejecutar la verificación manual y anotar el resultado aquí
 

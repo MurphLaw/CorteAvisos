@@ -15,6 +15,8 @@ VARIABLES_APP = [
     "HORAS_RECORDATORIO",
     "DYNAMODB_ENDPOINT",
     "SQS_ENDPOINT",
+    # Solo la Lambda.
+    "REMITENTE",
 ]
 
 

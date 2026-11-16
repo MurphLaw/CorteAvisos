@@ -68,7 +68,7 @@ Todos llevan `"version": 1`.
 
 | Variable | Ejemplo | Uso |
 | --- | --- | --- |
-| `APP_ENV` | `local` o `prod` | Activa el administrador simulado y los endpoints locales |
+| `APP_ENV` | `local` o `prod` | Activa el administrador simulado y los endpoints locales. En la Lambda, `local` usa el correo por log; si falta, se asume `prod` |
 | `AWS_REGION` | `us-east-1` | Región única |
 | `TABLA_BARRIOS`, `TABLA_SUSCRIPCIONES`, `TABLA_CORTES` | `avisacorte-cortes` | Nombres de tablas |
 | `COLA_AVISOS_URL` | URL de SQS | Cola de avisos |

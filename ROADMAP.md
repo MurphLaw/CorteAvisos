@@ -78,3 +78,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00-T02 · `Settings` con valores locales y validación de `prod`; 12 pruebas verdes.
 - 2026-11-16 · F00-T03 · `create_app()` y `GET /health` sin dependencias de AWS; 15 pruebas verdes.
 - 2026-11-16 · F00-T04 · Clientes de DynamoDB y SQS con endpoint configurable; 18 pruebas verdes.
+- 2026-11-16 · F00-T05 · Puerto de horarios (local y Scheduler) elegido en `create_app()`; 24 pruebas verdes.

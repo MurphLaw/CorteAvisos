@@ -21,7 +21,7 @@ Se cumplen los invariantes 1 (región por defecto `us-east-1`), 3 (SES solo en l
 | `pyproject.toml`, `.python-version`, `uv.lock` | Proyecto Python 3.12. Dependencias: `fastapi`, `uvicorn`, `boto3`, `pydantic`, `pydantic-settings`. Desarrollo: `pytest`, `ruff`, `httpx`, `moto[dynamodb,sqs,scheduler,ses]`. `[tool.ruff]` (py312, reglas E, F, I, UP, B) y `[tool.pytest.ini_options]` (`pythonpath = [".", "lambda"]`, `testpaths = ["tests"]`) | CA-00.1 |
 | `app/config.py` | `Settings` con todas las variables de `02-arquitectura.md` (salvo `REMITENTE`, que es solo de la Lambda). `APP_ENV: Literal["local", "prod"]`. Valores por defecto locales. Un validador exige en `prod` las variables `COLA_AVISOS_URL`, `SCHEDULER_ROL_ARN`, `PARAM_CLAVE_TOKENS` y `URL_PUBLICA`, y nombra la que falta | CA-00.2, CA-00.3, CA-00.4 |
 | `app/aws.py` | `cliente_dynamodb(settings)` y `cliente_sqs(settings)`: usan `endpoint_url` si está definido y si no la región `AWS_REGION` | CA-00.7 |
-| `app/horarios.py` | `Protocol` `Horarios` con `crear_unico(nombre, cuando_utc, mensaje)` y `borrar(nombre)`. `HorariosLocal` escribe en el log. `HorariosScheduler` crea `at(...)` en `America/Bogota` dentro de `SCHEDULER_GRUPO`, con destino el ARN de la cola (derivado de `COLA_AVISOS_URL`) y rol `SCHEDULER_ROL_ARN` | CA-00.5, CA-00.6 |
+| `app/horarios.py` | `Protocol` `Horarios` con `crear_unico(nombre, cuando_utc, mensaje)`. `borrar(nombre)` se agrega en F02, que es quien cancela cortes. La conversión a hora de Colombia usa un desfase fijo UTC-5 (Colombia no tiene horario de verano), para no depender de `tzdata`. `HorariosLocal` escribe en el log. `HorariosScheduler` crea `at(...)` en `America/Bogota` dentro de `SCHEDULER_GRUPO`, con destino el ARN de la cola (derivado de `COLA_AVISOS_URL`) y rol `SCHEDULER_ROL_ARN` | CA-00.5, CA-00.6 |
 | `app/main.py` | `create_app(settings=None)`: valida la configuración, elige `Horarios` según `APP_ENV`, guarda las dependencias en `app.state` y registra las rutas | CA-00.3, CA-00.4, CA-00.5 |
 | `app/rutas/salud.py` | `GET /health` → `{"estado": "ok"}`, sin dependencias | CA-04.3 |
 | `scripts/local/inicializar.py` | Crea las tres tablas con sus claves, los índices `por-email` y `por-mes` y `PAY_PER_REQUEST`, sin fallar si ya existen. Valida todo el CSV (columnas, slug, duplicados, vacíos) antes de escribir; si hay un error, sale con código 1 y nombra la fila. Después escribe con `batch_writer` (`put_item` sobrescribe, así que no duplica) | CA-00.9, CA-00.10, CA-00.11 |
@@ -73,7 +73,7 @@ Cada prueba lleva el ID del criterio en su docstring, para que la trazabilidad s
 
 ## Riesgos
 
-- **Cobertura de moto para Scheduler**: si `create_schedule` no guarda la zona o el destino, CA-00.6 se prueba con `botocore.stub.Stubber` sobre los parámetros de la llamada.
+- **Cobertura de moto para Scheduler**: resuelto en F00-T05. moto guarda la zona, el destino y el rol, y exige que el grupo exista (en AWS lo crea I03).
 - **URLs de ElasticMQ**: la URL de la cola depende de `node-address` en su configuración. Se fija `host = elasticmq` para que la usen los contenedores. Desde el anfitrión se usa `localhost:9324`.
 - **Pruebas de moto en Windows**: se forzarán credenciales falsas (`AWS_ACCESS_KEY_ID=testing`) en `conftest.py`, para no tocar nunca la cuenta real.
 - **`datos/barrios.csv` todavía no existe** (S1-08). Las pruebas usan una muestra. La verificación manual CA-00.12 lo necesita.

@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import boto3
 import pytest
 from moto import mock_aws
 
 from app.config import Settings
-from scripts.local.inicializar import crear_tablas, main
+from scripts.local.inicializar import ErrorCatalogo, crear_tablas, inicializar, main
+
+MUESTRA = Path(__file__).parent / "datos" / "barrios_muestra.csv"
 
 
 @pytest.fixture
@@ -56,4 +60,55 @@ def test_ca_00_9_script_se_niega_a_correr_fuera_de_local(monkeypatch):
     monkeypatch.setenv("URL_PUBLICA", "https://cortes.tu-dominio.com")
 
     with pytest.raises(SystemExit, match="local"):
-        main([])
+        main([str(MUESTRA)])
+
+
+def barrios_en_tabla(dynamodb):
+    items = dynamodb.scan(TableName="avisacorte-barrios")["Items"]
+    return {i["barrio_id"]["S"]: (i["nombre"]["S"], i["comuna"]["S"]) for i in items}
+
+
+def test_ca_00_10_carga_barrios_y_es_repetible(dynamodb):
+    """CA-00.10: cada fila del CSV queda en avisacorte-barrios; repetir no falla ni duplica."""
+    esperado = {
+        "san-fernando": ("San Fernando", "19"),
+        "el-ingenio": ("El Ingenio", "17"),
+        "ciudad-jardin": ("Ciudad Jardín", "22"),
+    }
+
+    inicializar(dynamodb, Settings(), MUESTRA)
+    assert barrios_en_tabla(dynamodb) == esperado
+
+    inicializar(dynamodb, Settings(), MUESTRA)
+    assert barrios_en_tabla(dynamodb) == esperado
+
+
+@pytest.mark.parametrize(
+    ("contenido", "fila"),
+    [
+        ("barrio_id,nombre,comuna\nsan-fernando,San Fernando,19\nsan-fernando,Otro,19\n", 3),
+        ("barrio_id,nombre,comuna\nsan-fernando,San Fernando,19\n,Sin id,17\n", 3),
+        ("barrio_id,nombre,comuna\nSan Fernando,San Fernando,19\n", 2),
+        ("barrio_id,nombre,comuna\nciudad-jardín,Ciudad Jardín,22\n", 2),
+    ],
+    ids=["repetido", "vacio", "no-slug-mayusculas", "no-slug-tilde"],
+)
+def test_ca_00_11_csv_invalido_no_carga_nada(dynamodb, tmp_path, contenido, fila):
+    """CA-00.11: un barrio_id repetido, vacío o que no es slug falla, indica la fila y no carga."""
+    csv = tmp_path / "barrios.csv"
+    csv.write_text(contenido, encoding="utf-8")
+    crear_tablas(dynamodb, Settings())
+
+    with pytest.raises(ErrorCatalogo, match=f"[Ff]ila {fila}"):
+        inicializar(dynamodb, Settings(), csv)
+
+    assert barrios_en_tabla(dynamodb) == {}
+
+
+def test_ca_00_11_csv_sin_las_columnas_esperadas_falla(dynamodb, tmp_path):
+    """CA-00.11: el encabezado debe ser barrio_id,nombre,comuna."""
+    csv = tmp_path / "barrios.csv"
+    csv.write_text("id,nombre\nsan-fernando,San Fernando\n", encoding="utf-8")
+
+    with pytest.raises(ErrorCatalogo, match="barrio_id,nombre,comuna"):
+        inicializar(dynamodb, Settings(), csv)

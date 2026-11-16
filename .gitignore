@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.ejemplo
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Claude Code: preferencias personales, no se comparten
+.claude/settings.local.json
+CLAUDE.local.md

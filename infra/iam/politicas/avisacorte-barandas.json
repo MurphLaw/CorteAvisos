@@ -1,0 +1,134 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SinLightsail",
+      "Effect": "Deny",
+      "Action": "lightsail:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "SoloUsEast1SalvoServiciosGlobales",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*",
+        "sts:*",
+        "route53:*",
+        "route53domains:*",
+        "cloudfront:*",
+        "budgets:*",
+        "ce:*",
+        "cur:*",
+        "billing:*",
+        "freetier:*",
+        "payments:*",
+        "tax:*",
+        "support:*",
+        "health:*",
+        "trustedadvisor:*",
+        "organizations:*",
+        "account:*",
+        "pricing:*",
+        "waf:*",
+        "shield:*",
+        "globalaccelerator:*",
+        "notifications:*",
+        "s3:ListAllMyBuckets",
+        "s3:GetBucketLocation",
+        "s3:GetAccountPublicAccessBlock"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "SinGestionDeDominios",
+      "Effect": "Deny",
+      "Action": "route53domains:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "SinCrearNiBorrarZonasDns",
+      "Effect": "Deny",
+      "Action": [
+        "route53:CreateHostedZone",
+        "route53:DeleteHostedZone",
+        "route53:EnableHostedZoneDNSSEC",
+        "route53:DisableHostedZoneDNSSEC"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DnsSoloBajoElSubdominioDelProyecto",
+      "Effect": "Deny",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringNotLike": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": [
+            "__SUBDOMINIO__",
+            "*.__SUBDOMINIO__"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "BarandasDeCosto",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:CreateNatGateway",
+        "rds:CreateDBInstance",
+        "rds:CreateDBCluster",
+        "rds:RestoreDBInstanceFromDBSnapshot",
+        "rds:RestoreDBClusterFromSnapshot"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "SoloInstanciasPequenas",
+      "Effect": "Deny",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": {
+        "StringNotLike": {
+          "ec2:InstanceType": [
+            "t3.micro",
+            "t3.small",
+            "t4g.micro",
+            "t4g.small"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ProtegerAuditoria",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail",
+        "cloudtrail:PutEventSelectors"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ProtegerLasPoliticasDeAcceso",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicyVersion",
+        "iam:DeletePolicy",
+        "iam:DeletePolicyVersion",
+        "iam:SetDefaultPolicyVersion"
+      ],
+      "Resource": [
+        "arn:aws:iam::__CUENTA__:policy/avisacorte-limite-permisos",
+        "arn:aws:iam::__CUENTA__:policy/avisacorte-barandas",
+        "arn:aws:iam::__CUENTA__:policy/avisacorte-roles-con-limite",
+        "arn:aws:iam::__CUENTA__:policy/avisacorte-mfa-obligatorio"
+      ]
+    }
+  ]
+}

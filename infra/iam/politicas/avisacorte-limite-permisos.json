@@ -1,0 +1,47 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ServiciosDeAvisaCorteEnUsEast1",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:*",
+        "sqs:*",
+        "ses:*",
+        "logs:*",
+        "cloudwatch:PutMetricData",
+        "cloudwatch:GetMetricData",
+        "ecr:*",
+        "ecs:*",
+        "scheduler:*",
+        "lambda:*",
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "elasticloadbalancing:Describe*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "DescifrarParametrosDeSsm",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "ssm.us-east-1.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "PasarSoloRolesDelProyecto",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::__CUENTA__:role/avisacorte/*"
+    }
+  ]
+}

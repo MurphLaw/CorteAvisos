@@ -1,0 +1,36 @@
+# I03 · Plataforma de la app
+
+Estado: Borrador · Responsable: Carlos (Terraform), Sam (revisión) · Semanas 2 a 4
+
+## Para qué sirve
+
+Crea los recursos de AWS donde corre AvisaCorte, con los nombres y contratos de `specs/02-arquitectura.md`. Todo en Terraform (`infra/terraform/`), salvo que el ADR-0004 diga otra cosa.
+
+## Criterios de aceptación
+
+Semana 2:
+
+- **CA-I03.1** Estado remoto de Terraform en un bucket S3 `avisacorte-tfstate-<id>` con versionado y cifrado, y bloqueo de estado.
+- **CA-I03.2** Tablas `avisacorte-barrios`, `avisacorte-suscripciones` (índice `por-email`) y `avisacorte-cortes` (índice `por-mes`), en modo on-demand.
+- **CA-I03.3** Parámetro `SecureString` `/avisacorte/clave-tokens` en SSM con un valor aleatorio de 32 bytes, generado fuera del repositorio.
+
+Semana 3:
+
+- **CA-I03.4** Repositorio de ECR `avisacorte-web`, con escaneo al subir y una política que conserva las 10 imágenes más recientes.
+- **CA-I03.5** Cola `avisacorte-avisos` y DLQ `avisacorte-avisos-dlq` (3 recepciones máximas). El tiempo de visibilidad de la cola es al menos 6 veces el timeout de la Lambda.
+- **CA-I03.6** Lambda `avisacorte-notificador` (Python 3.12, 128 MB), mapeada a la cola con lotes de 10 y `ReportBatchItemFailures`, y concurrencia reservada de 1 mientras SES esté en sandbox.
+- **CA-I03.7** Grupo de horarios `avisacorte` en EventBridge Scheduler y rol `avisacorte-scheduler` que solo puede enviar mensajes a la cola.
+- **CA-I03.8** Pool de usuarios de Cognito `avisacorte-admins`, sin registro abierto, con los usuarios de Sam y Carlos, y un cliente de aplicación para el ALB.
+
+Semana 4:
+
+- **CA-I03.9** Clúster de ECS `avisacorte` y servicio `web` en Fargate (0,25 vCPU, 0,5 GB), en subredes públicas de la VPC por defecto con IP pública, y grupo de seguridad que solo acepta tráfico del ALB.
+- **CA-I03.10** ALB `avisacorte-alb` en dos zonas: el listener 80 redirige a 443; el 443 usa el certificado de I02; la regla `/admin*` autentica con Cognito antes de reenviar; el health check es `/health`.
+- **CA-I03.11** El servicio usa rolling update (mínimo 100 %, máximo 200 %) con circuit breaker y rollback activados.
+- **CA-I03.12** Roles en la ruta `/avisacorte/` con el límite de permisos: ejecución de tareas (ECR y logs), tarea web (tablas, cola, Scheduler, SSM y `iam:PassRole` solo sobre el rol del Scheduler) y Lambda (tablas en lectura, cola, SES, SSM y logs).
+- **CA-I03.13** Todos los recursos llevan `proyecto=avisacorte` y `responsable=<sam|carlos>`.
+- **CA-I03.14** Los logs tienen una retención de 14 días.
+
+## Cómo se verifica
+
+`terraform plan` sin cambios después del `apply`, y una revisión en consola de cada recurso con Sam.

@@ -1,0 +1,74 @@
+# Hoja de ruta de AvisaCorte
+
+Única hoja de ruta del proyecto. La editan Sam y Carlos, y Claude Code la mantiene al día con `/hoja-de-ruta`. Las fechas suponen que la semana 1 empieza el lunes 16 de noviembre de 2026; ajústenlas a la fecha real de la presentación.
+
+Formato de cada tarea: `- [ ] **ID** · Responsable · Descripción · ref: <spec>`. Se marca `[x]` al terminar, con evidencia (pruebas verdes o criterios de infraestructura cumplidos).
+
+Hitos:
+
+- **H1 · fin de la semana 1**: SES fuera del sandbox. Si no llega, la demo usa correos verificados.
+- **H2 · fin de la semana 4**: demo de punta a punta en `cortes.tu-dominio.com`. Este hito no se mueve.
+- **H3 · semana 6**: presentación.
+
+## Semana 1 · Fundaciones (16–22 nov)
+
+- [ ] **S1-01** · Sam · Activar MFA en root y el acceso de usuarios IAM a la facturación · ref: specs/infra/I01-cuenta-y-accesos.md
+- [ ] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
+- [ ] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
+- [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
+- [ ] **S1-05** · Carlos · Verificar `cortes.tu-dominio.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox · ref: specs/infra/I02-dominio-y-correo.md
+- [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
+- [ ] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
+- [ ] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
+- [ ] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` · ref: specs/02-arquitectura.md
+- [ ] **S1-10** · Carlos y Sam · Decidir la herramienta de infraestructura y aceptar o ajustar el ADR-0004 · ref: specs/decisiones/ADR-0004-terraform.md
+
+## Semana 2 · Suscripciones (23–29 nov)
+
+- [ ] **S2-01** · Sam · `/planificar` y `/implementar` F01: suscripción, confirmación y baja · ref: specs/features/F01-suscripcion/
+- [ ] **S2-02** · Sam · `ci.yml`: ruff y pytest en cada pull request · ref: specs/infra/I04-entrega-continua.md
+- [ ] **S2-03** · Carlos · Explorar DynamoDB y SSM en la consola, y validar el modelo de datos con Sam · ref: specs/02-arquitectura.md
+- [ ] **S2-04** · Carlos · Terraform `datos/`: bucket de estado, tablas e índices, parámetro de la clave de tokens · ref: specs/infra/I03-plataforma-de-la-app.md
+
+## Semana 3 · Cortes y avisos (30 nov–6 dic)
+
+- [ ] **S3-01** · Sam · `/planificar` y `/implementar` F02: panel de cortes y horarios de recordatorio · ref: specs/features/F02-cortes-admin/
+- [ ] **S3-02** · Sam · `/planificar` y `/implementar` F03: Lambda notificador con fan-out · ref: specs/features/F03-notificaciones/
+- [ ] **S3-03** · Sam · `/planificar` y `/implementar` F04: consulta pública y `/health` · ref: specs/features/F04-consulta-publica/
+- [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.tu-dominio.com` validado en Route 53 · ref: specs/infra/I02-dominio-y-correo.md
+
+## Semana 4 · Despliegue en AWS (7–13 dic)
+
+- [ ] **S4-01** · Carlos · Terraform `app/`: ALB con HTTPS y regla de Cognito en `/admin`, clúster y servicio de ECS, alias en Route 53 · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **S4-02** · Carlos · Proveedor OIDC de GitHub y rol `avisacorte-despliegue` · ref: specs/infra/I04-entrega-continua.md
+- [ ] **S4-03** · Sam · `deploy.yml`: imagen a ECR, despliegue en ECS con rollback y actualización de la Lambda · ref: specs/infra/I04-entrega-continua.md
+- [ ] **S4-04** · Sam · Ajustes para la nube: configuración por variables de entorno, logs JSON, identidad del ALB en `/admin` · ref: specs/02-arquitectura.md
+- [ ] **S4-05** · Sam y Carlos · `/verificar` de F01–F04 y demo de punta a punta en el subdominio (hito H2) · ref: specs/01-producto.md
+
+## Semana 5 · Operación y escala (14–20 dic)
+
+- [ ] **S5-01** · Carlos · Autoscaling de 1 a 4 tareas al 60 % de CPU · ref: specs/infra/I05-observabilidad-y-escala.md
+- [ ] **S5-02** · Carlos · Alarmas, tema SNS de alertas y dashboard `avisacorte`; Container Insights solo estas dos semanas · ref: specs/infra/I05-observabilidad-y-escala.md
+- [ ] **S5-03** · Sam · Script de Locust, prueba de carga de 10 minutos y video de respaldo · ref: specs/infra/I05-observabilidad-y-escala.md
+- [ ] **S5-04** · Sam · Métricas de negocio en los logs: suscripciones confirmadas, cortes publicados, correos enviados · ref: specs/02-arquitectura.md
+
+## Semana 6 · Cierre (21–27 dic)
+
+- [ ] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
+- [ ] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
+- [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
+
+## Faltantes y decisiones abiertas
+
+Trabajo detectado que aún no tiene semana, o decisiones pendientes.
+
+- [ ] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
+- [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio
+- [ ] **X-03** · Sam · Responder las preguntas abiertas de F01, F02 y F03 (límite de barrios, aviso de corte actualizado, formato del correo)
+
+## Bitácora
+
+Una línea por cierre o cambio importante: fecha, ID y qué pasó.
+
+- 2026-11-16 · Kit de arranque SDD creado: constitución, specs, skills y hoja de ruta.

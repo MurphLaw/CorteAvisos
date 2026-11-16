@@ -88,7 +88,7 @@ Todos llevan `"version": 1`.
 | --- | --- | --- | --- |
 | `dynamodb` | `amazon/dynamodb-local` | 8000 | Tablas locales |
 | `elasticmq` | `softwaremill/elasticmq-native`, con `infra/local/elasticmq.conf` | 9324 | Colas `avisacorte-avisos` y `avisacorte-avisos-dlq` (3 recepciones) |
-| `inicializar` | `python scripts/local/inicializar.py datos/barrios.csv` (una sola ejecución) | — | Crea tablas e índices y carga barrios |
+| `inicializar` | `python -m scripts.local.inicializar datos/barrios.csv` (una sola ejecución) | — | Crea tablas e índices y carga barrios |
 | `app` | `uvicorn app.main:create_app --factory` | 8080 | Servicio web |
 | `notificador-local` | `python -m notificador.local`, con `./lambda` montado | — | Consume la cola y llama al `handler` de la Lambda |
 

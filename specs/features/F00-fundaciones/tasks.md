@@ -8,7 +8,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F00-T04** · Sam · CA-00.7 · Pruebas de los endpoints de los clientes; luego `app/aws.py`
 - [x] **F00-T05** · Sam · CA-00.5, CA-00.6 · Pruebas del puerto de horarios (selección por `APP_ENV` y horario en moto); luego `app/horarios.py` y su conexión en `create_app()`
 - [x] **F00-T06** · Sam · CA-00.8 · Prueba con AST que impide crear un cliente de SES en `app/`
-- [ ] **F00-T07** · Sam · CA-00.9 · Prueba de creación de tablas e índices; luego la parte de tablas de `scripts/local/inicializar.py`
+- [x] **F00-T07** · Sam · CA-00.9 · Prueba de creación de tablas e índices; luego la parte de tablas de `scripts/local/inicializar.py`
 - [ ] **F00-T08** · Sam · CA-00.10, CA-00.11 · Pruebas de carga y validación del CSV con `tests/datos/barrios_muestra.csv`; luego la carga en el script
 - [ ] **F00-T09** · Sam · CA-00.13 · Pruebas del `handler` (lote vacío y tipo sin manejador); luego `lambda/notificador/handler.py`
 - [ ] **F00-T10** · Sam · CA-00.14 · Pruebas de los adaptadores de correo con moto; luego `lambda/notificador/correo.py`

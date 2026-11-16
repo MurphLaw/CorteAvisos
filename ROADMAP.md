@@ -84,3 +84,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00-T08 · Carga y validación de `barrios.csv` (slug, repetidos, vacíos, encabezado); 40 pruebas verdes.
 - 2026-11-16 · F00-T09 · Esqueleto del `handler` del notificador con respuesta parcial de lote; 44 pruebas verdes.
 - 2026-11-16 · F00-T10 · Adaptadores de correo de la Lambda (log enmascarado y SES); 53 pruebas verdes.
+- 2026-11-16 · F00-T11 · `notificador-local`: vuelta de lectura que llama al `handler` y respeta `batchItemFailures`; 58 pruebas verdes.

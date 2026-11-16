@@ -3,7 +3,7 @@
 Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina con pruebas pasando. El orden importa: primero las pruebas del criterio.
 
 - [x] **F00-T01** · Sam · CA-00.1 · Prueba que lee `pyproject.toml`; luego `uv init` con Python 3.12, dependencias, configuración de ruff y pytest, `conftest.py` con credenciales falsas y paquetes vacíos `app/` y `lambda/notificador/`
-- [ ] **F00-T02** · Sam · CA-00.2, CA-00.3 · Pruebas de `Settings`; luego `app/config.py` con los valores por defecto locales y el validador de `prod`
+- [x] **F00-T02** · Sam · CA-00.2, CA-00.3 · Pruebas de `Settings`; luego `app/config.py` con los valores por defecto locales y el validador de `prod`
 - [ ] **F00-T03** · Sam · CA-04.3, CA-00.4 · Pruebas de `/health` sin AWS y de `create_app()` en local; luego `app/main.py` y `app/rutas/salud.py`
 - [ ] **F00-T04** · Sam · CA-00.7 · Pruebas de los endpoints de los clientes; luego `app/aws.py`
 - [ ] **F00-T05** · Sam · CA-00.5, CA-00.6 · Pruebas del puerto de horarios (selección por `APP_ENV` y horario en moto); luego `app/horarios.py` y su conexión en `create_app()`

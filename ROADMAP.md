@@ -75,3 +75,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · S1-09 · Spec F00-fundaciones en revisión (esqueleto del proyecto); preguntas resueltas: puertos solo para horarios y correo, `notificador-local` en compose, ID F00.
 - 2026-11-16 · S1-09 · F00 aprobada por Sam; plan y 12 tareas escritos; `02-arquitectura.md` actualizado (desarrollo local).
 - 2026-11-16 · F00-T01 · Proyecto `uv` con Python 3.12, ruff y pytest; 1 prueba verde, ruff sin errores.
+- 2026-11-16 · F00-T02 · `Settings` con valores locales y validación de `prod`; 12 pruebas verdes.

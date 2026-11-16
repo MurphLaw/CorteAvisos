@@ -26,6 +26,7 @@
       "Bash(terraform *)",
       "Bash(aws *)",
       "Bash(git push *)"
-    ]
+    ],
+    "allow": ["Bash(uv run pytest *)", "Bash(uv run ruff *)", "Bash(docker compose *)", "Bash(git status)", "Bash(git diff *)"]
   }
 }

@@ -79,3 +79,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00-T03 · `create_app()` y `GET /health` sin dependencias de AWS; 15 pruebas verdes.
 - 2026-11-16 · F00-T04 · Clientes de DynamoDB y SQS con endpoint configurable; 18 pruebas verdes.
 - 2026-11-16 · F00-T05 · Puerto de horarios (local y Scheduler) elegido en `create_app()`; 24 pruebas verdes.
+- 2026-11-16 · F00-T06 · Guardia del invariante 3: ninguna parte de `app/` crea un cliente de SES; 31 pruebas verdes.

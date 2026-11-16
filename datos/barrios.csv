@@ -1,0 +1,343 @@
+barrio_id,codigo_oficial,nombre,comuna,tipo
+terron-colorado,0101,Terrón Colorado,1,barrio
+vista-hermosa,0102,Vista Hermosa,1,barrio
+patio-bonito,0103,Patio Bonito,1,barrio
+aguacatal,0104,Aguacatal,1,barrio
+santa-rita,0201,Santa Rita,2,barrio
+santa-teresita,0202,Santa Teresita,2,barrio
+arboledas,0203,Arboledas,2,barrio
+normandia,0204,Normandía,2,barrio
+juanambu,0205,Juanambú,2,barrio
+centenario,0206,Centenario,2,barrio
+granada,0207,Granada,2,barrio
+versalles,0208,Versalles,2,barrio
+san-vicente,0209,San Vicente,2,barrio
+santa-monica,0210,Santa Mónica,2,barrio
+prados-del-norte,0211,Prados del Norte,2,barrio
+la-flora,0212,La Flora,2,barrio
+la-campina,0213,La Campiña,2,barrio
+la-paz,0214,La Paz,2,barrio
+el-bosque,0215,El Bosque,2,barrio
+menga,0216,Menga,2,barrio
+ciudad-los-alamos,0217,Ciudad Los Álamos,2,barrio
+chipichape,0218,Chipichape,2,barrio
+brisas-de-los-alamos,0219,Brisas de los Álamos,2,barrio
+urbanizacion-la-merced,0220,Urbanización La Merced,2,barrio
+vipasa,0221,Vipasa,2,barrio
+urbanizacion-la-flora,0222,Urbanización La Flora,2,barrio
+sector-altos-de-menga,0223,Sector Altos de Menga,2,sector
+alto-normandia,0224,Alto Normandía,2,barrio
+senderos-de-la-flora,0225,Senderos de La Flora,2,barrio
+el-nacional,0301,El Nacional,3,barrio
+el-penon,0302,El Peñón,3,barrio
+san-antonio,0303,San Antonio,3,barrio
+san-cayetano,0304,San Cayetano,3,barrio
+los-libertadores,0305,Los Libertadores,3,barrio
+san-juan-bosco,0306,San Juan Bosco,3,barrio
+santa-rosa,0307,Santa Rosa,3,barrio
+la-merced,0308,La Merced,3,barrio
+san-pascual,0309,San Pascual,3,barrio
+ciudad-paraiso,0310,Ciudad Paraíso,3,barrio
+san-pedro,0311,San Pedro,3,barrio
+san-nicolas,0312,San Nicolás,3,barrio
+el-manantial,0313,El Manantial,3,barrio
+el-piloto,0314,El Piloto,3,barrio
+navarro-la-chanca,0315,Navarro - La Chanca,3,barrio
+jorge-isaacs,0401,Jorge Isaacs,4,barrio
+santander,0402,Santander,4,barrio
+porvenir,0403,Porvenir,4,barrio
+las-delicias,0404,Las Delicias,4,barrio
+manzanares,0405,Manzanares,4,barrio
+salomia,0406,Salomia,4,barrio
+fatima,0407,Fátima,4,barrio
+sultana-berlin-san-francisco,0408,Sultana - Berlín - San Francisco,4,barrio
+popular,0410,Popular,4,barrio
+ignacio-rengifo,0411,Ignacio Rengifo,4,barrio
+guillermo-valencia,0412,Guillermo Valencia,4,barrio
+la-isla,0413,La Isla,4,barrio
+marco-fidel-suarez,0414,Marco Fidel Suárez,4,barrio
+evaristo-garcia,0415,Evaristo García,4,barrio
+la-esmeralda,0416,La Esmeralda,4,barrio
+bolivariano,0417,Bolivariano,4,barrio
+olaya-herrera,0418,Olaya Herrera,4,barrio
+unidad-residencial-bueno-madrid,0419,Unidad Residencial Bueno Madrid,4,barrio
+flora-industrial,0420,Flora Industrial,4,barrio
+calima,0421,Calima,4,barrio
+la-alianza,0422,La Alianza,4,barrio
+sector-industria-de-licores,0423,Sector Industria de Licores,4,sector
+el-sena,0501,El Sena,5,barrio
+los-andes,0502,Los Andes,5,barrio
+los-guayacanes,0503,Los Guayacanes,5,barrio
+chiminangos-segunda-etapa,0504,Chiminangos Segunda Etapa,5,barrio
+chiminangos-primera-etapa,0505,Chiminangos Primera Etapa,5,barrio
+metropolitano-del-norte,0506,Metropolitano del Norte,5,barrio
+los-parques-barranquilla,0507,Los Parques - Barranquilla,5,barrio
+villa-del-sol,0508,Villa del Sol,5,barrio
+paseo-de-los-almendros,0509,Paseo de Los Almendros,5,barrio
+los-andes-b-la-riviera,0510,Los Andes B - La Riviera,5,barrio
+torres-de-comfandi,0511,Torres de Comfandi,5,barrio
+villa-del-prado-el-guabito,0512,Villa del Prado - El Guabito,5,barrio
+san-luis,0601,San Luis,6,barrio
+jorge-eliecer-gaitan,0602,Jorge Eliécer Gaitán,6,barrio
+paso-del-comercio,0603,Paso del Comercio,6,barrio
+los-alcazares-primera-etapa,0604,Los Alcázares Primera Etapa,6,barrio
+petecuy-primera-etapa,0605,Petecuy Primera Etapa,6,barrio
+petecuy-segunda-etapa,0606,Petecuy Segunda Etapa,6,barrio
+la-rivera-primera-etapa,0607,La Rivera Primera Etapa,6,barrio
+los-guaduales,0608,Los Guaduales,6,barrio
+petecuy-tercera-etapa,0609,Petecuy Tercera Etapa,6,barrio
+ciudadela-floralia,0610,Ciudadela Floralia,6,barrio
+los-alcazares-segunda-etapa,0611,Los Alcázares Segunda Etapa,6,barrio
+los-alcazares-tercera-etapa,0612,Los Alcázares Tercera Etapa,6,barrio
+fonaviemcali,0613,Fonaviemcali,6,barrio
+san-luis-ii,0614,San Luis II,6,barrio
+urbanizacion-calimio,0615,Urbanización Calimio,6,barrio
+puente-del-comercio,0616,Puente del Comercio,6,barrio
+portada-de-comfandi-las-encinas,0617,Portada de Comfandi - Las Encinas,6,barrio
+alfonso-lopez-pumarejo-1a-etapa,0701,Alfonso Lopez Pumarejo 1a Etapa,7,barrio
+alfonso-lopez-pumarejo-2a-etapa,0702,Alfonso Lopez Pumarejo 2a Etapa,7,barrio
+alfonso-lopez-pumarejo-3a-etapa,0703,Alfonso Lopez Pumarejo 3a Etapa,7,barrio
+puerto-mallarino,0705,Puerto Mallarino,7,barrio
+urbanizacion-el-angel-del-hogar,0706,Urbanización El Ángel del Hogar,7,barrio
+siete-de-agosto,0707,Siete de Agosto,7,barrio
+los-pinos,0708,Los Pinos,7,barrio
+san-marino,0709,San Marino,7,barrio
+las-ceibas,0710,Las Ceibas,7,barrio
+sector-base-aerea,0711,Sector Base Aérea,7,sector
+sector-parque-de-la-cana,0712,Sector Parque de la Caña,7,sector
+fepicol,0713,Fepicol,7,barrio
+primitivo-crespo,0801,Primitivo Crespo,8,barrio
+simon-bolivar,0802,Simón Bolívar,8,barrio
+saavedra-galindo,0803,Saavedra Galindo,8,barrio
+rafael-uribe-uribe,0804,Rafael Uribe Uribe,8,barrio
+santa-monica-popular,0805,Santa Mónica Popular,8,barrio
+la-floresta,0806,La Floresta,8,barrio
+benjamin-herrera,0807,Benjamín Herrera,8,barrio
+municipal,0808,Municipal,8,barrio
+industrial,0809,Industrial,8,barrio
+el-troncal,0810,El Troncal,8,barrio
+las-americas,0811,Las Américas,8,barrio
+atanasio-girardot,0812,Atanasio Girardot,8,barrio
+santa-fe,0813,Santa Fé,8,barrio
+chapinero,0814,Chapinero,8,barrio
+villa-colombia,0815,Villa Colombia,8,barrio
+el-trebol,0816,El Trébol,8,barrio
+la-base,0817,La Base,8,barrio
+urbanizacion-la-nueva-base,0818,Urbanización La Nueva Base,8,barrio
+alameda,0901,Alameda,9,barrio
+bretana,0902,Bretaña,9,barrio
+junin,0903,Junín,9,barrio
+guayaquil,0904,Guayaquil,9,barrio
+aranjuez,0905,Aranjuez,9,barrio
+manuel-maria-buenaventura,0906,Manuel María Buenaventura,9,barrio
+santa-monica-belalcazar,0907,Santa Mónica Belalcázar,9,barrio
+belalcazar,0908,Belalcázar,9,barrio
+sucre,0909,Sucre,9,barrio
+barrio-obrero,0910,Barrio Obrero,9,barrio
+el-dorado,1001,El Dorado,10,barrio
+el-guabal,1002,El Guabal,10,barrio
+la-libertad,1003,La Libertad,10,barrio
+santa-elena,1004,Santa Elena,10,barrio
+las-acacias,1005,Las Acacias,10,barrio
+santo-domingo,1006,Santo Domingo,10,barrio
+jorge-zawadsky,1007,Jorge Zawadsky,10,barrio
+olimpico,1008,Olímpico,10,barrio
+cristobal-colon,1009,Cristóbal Colón,10,barrio
+la-selva,1010,La Selva,10,barrio
+departamental,1011,Departamental,10,barrio
+pasoancho,1012,Pasoancho,10,barrio
+panamericano,1013,Panamericano,10,barrio
+colseguros-andes,1014,Colseguros Andes,10,barrio
+san-cristobal,1015,San Cristóbal,10,barrio
+las-granjas,1016,Las Granjas,10,barrio
+san-judas-tadeo-i,1017,San Judas Tadeo I,10,barrio
+san-judas-tadeo-ii,1018,San Judas Tadeo II,10,barrio
+san-carlos,1101,San Carlos,11,barrio
+maracaibo,1102,Maracaibo,11,barrio
+la-independencia,1103,La Independencia,11,barrio
+la-esperanza,1104,La Esperanza,11,barrio
+urbanizacion-boyaca,1105,Urbanización Boyaca,11,barrio
+el-jardin,1106,El Jardín,11,barrio
+la-fortaleza,1107,La Fortaleza,11,barrio
+el-recuerdo,1108,El Recuerdo,11,barrio
+aguablanca,1109,Aguablanca,11,barrio
+el-prado,1110,El Prado,11,barrio
+20-de-julio,1111,20 de Julio,11,barrio
+prados-de-oriente,1112,Prados de Oriente,11,barrio
+los-sauces-ciudad-modelo,1113,Los Sauces - Ciudad Modelo,11,barrio
+villa-del-sur,1114,Villa del Sur,11,barrio
+jose-holguin-garces,1115,José Holguín Garcés,11,barrio
+leon-xiii,1116,León XIII,11,barrio
+jose-maria-cordoba,1117,José María Córdoba,11,barrio
+san-pedro-claver,1118,San Pedro Claver,11,barrio
+los-conquistadores,1119,Los Conquistadores,11,barrio
+la-gran-colombia,1120,La Gran Colombia,11,barrio
+san-benito,1121,San Benito,11,barrio
+primavera,1122,Primavera,11,barrio
+villanueva,1201,Villanueva,12,barrio
+asturias,1202,Asturias,12,barrio
+eduardo-santos,1203,Eduardo Santos,12,barrio
+alfonso-barberena-a,1204,Alfonso Barberena A.,12,barrio
+el-paraiso,1205,El Paraíso,12,barrio
+fenalco-kennedy,1206,Fenalco Kennedy,12,barrio
+nueva-floresta,1207,Nueva Floresta,12,barrio
+julio-rincon,1208,Julio Rincón,12,barrio
+doce-de-octubre,1209,Doce de Octubre,12,barrio
+el-rodeo,1210,El Rodeo,12,barrio
+sindical,1211,Sindical,12,barrio
+bello-horizonte,1212,Bello Horizonte,12,barrio
+ulpiano-lloreda,1301,Ulpiano Lloreda,13,barrio
+el-vergel,1302,El Vergel,13,barrio
+el-poblado-i,1303,El Poblado I,13,barrio
+el-poblado-ii,1304,El Poblado II,13,barrio
+los-comuneros-ii-etapa,1305,Los Comuneros II Etapa,13,barrio
+ricardo-balcazar,1306,Ricardo Balcázar,13,barrio
+omar-torrijos,1307,Omar Torrijos,13,barrio
+el-diamante,1308,El Diamante,13,barrio
+lleras-restrepo,1309,Lleras Restrepo,13,barrio
+villa-del-lago,1310,Villa del Lago,13,barrio
+los-robles,1311,Los Robles,13,barrio
+rodrigo-lara-bonilla,1312,Rodrigo Lara Bonilla,13,barrio
+charco-azul,1313,Charco Azul,13,barrio
+villablanca,1314,Villablanca,13,barrio
+calipso,1315,Calipso,13,barrio
+yira-castro,1316,Yira Castro,13,barrio
+lleras-restrepo-ii,1317,Lleras Restrepo II,13,barrio
+marroquin-iii,1318,Marroquín III,13,barrio
+los-lagos,1319,Los Lagos,13,barrio
+sector-laguna-del-pondaje,1320,Sector Laguna del Pondaje,13,sector
+el-pondaje,1321,El Pondaje,13,barrio
+asprosocial-diamante,1322,Asprosocial - Diamante,13,barrio
+alfonso-bonilla-aragon,1401,Alfonso Bonilla Aragón,14,barrio
+alirio-mora-beltran,1402,Alirio Mora Beltrán,14,barrio
+manuela-beltran,1403,Manuela Beltrán,14,barrio
+las-orquideas,1404,Las Orquídeas,14,barrio
+jose-manuel-marroquin-segunda-etapa,1405,José Manuel Marroquín Segunda Etapa,14,barrio
+jose-manuel-marroquin-primera-etapa,1406,José Manuel Marroquín Primera Etapa,14,barrio
+puerta-del-sol,1407,Puerta del Sol,14,barrio
+los-naranjos-i,1408,Los Naranjos I,14,barrio
+promociones-populares-b,1409,Promociones Populares B,14,barrio
+los-naranjos-ii,1410,Los Naranjos II,14,barrio
+el-retiro,1501,El Retiro,15,barrio
+los-comuneros-i,1502,Los Comuneros I,15,barrio
+laureano-gomez,1503,Laureano Gómez,15,barrio
+el-vallado,1504,El Vallado,15,barrio
+ciudad-cordoba,1505,Ciudad Córdoba,15,barrio
+mojica,1506,Mojica,15,barrio
+el-morichal,1507,El Morichal,15,barrio
+mariano-ramos,1601,Mariano Ramos,16,barrio
+republica-de-israel,1602,República de Israel,16,barrio
+union-de-vivienda-popular,1603,Unión de Vivienda Popular,16,barrio
+antonio-narino,1604,Antonio Nariño,16,barrio
+brisas-del-limonar,1605,Brisas del Limonar,16,barrio
+sector-vendimia,1606,Sector Vendimia,16,sector
+ciudad-2000,1607,Ciudad 2000,16,barrio
+la-alborada,1608,La Alborada,16,barrio
+la-playa,1701,La Playa,17,barrio
+primero-de-mayo,1702,Primero de Mayo,17,barrio
+ciudadela-comfandi,1703,Ciudadela Comfandi,17,barrio
+sector-ciudad-universitaria,1705,Sector Ciudad Universitaria,17,sector
+caney,1706,Caney,17,barrio
+lili,1707,Lili,17,barrio
+santa-anita-la-selva,1708,Santa Anita - La Selva,17,barrio
+el-ingenio,1709,El Ingenio,17,barrio
+mayapan-las-vegas,1710,Mayapan - Las Vegas,17,barrio
+las-quintas-de-don-simon,1711,Las Quintas de Don Simón,17,barrio
+ciudad-capri,1712,Ciudad Capri,17,barrio
+la-hacienda,1713,La Hacienda,17,barrio
+los-portales-nuevo-rey,1714,Los Portales - Nuevo Rey,17,barrio
+canaverales-los-samanes,1715,Cañaverales - Los Samanes,17,barrio
+el-limonar,1716,El Limonar,17,barrio
+bosques-del-limonar,1717,Bosques del Limonar,17,barrio
+el-gran-limonar-cataya,1718,El Gran Limonar - Cataya,17,barrio
+el-gran-limonar,1719,El Gran Limonar,17,barrio
+unicentro-cali,1720,Unicentro Cali,17,barrio
+ciudadela-pasoancho,1721,Ciudadela Pasoancho,17,barrio
+prados-del-limonar,1722,Prados del Limonar,17,barrio
+urbanizacion-san-joaquin,1723,Urbanización San Joaquín,17,barrio
+buenos-aires,1801,Buenos Aires,18,barrio
+caldas,1802,Caldas,18,barrio
+los-chorros,1803,Los Chorros,18,barrio
+melendez,1804,Meléndez,18,barrio
+los-farallones,1805,Los Farallones,18,barrio
+francisco-eladio-ramirez,1807,Francisco Eladio Ramírez,18,barrio
+prados-del-sur,1808,Prados del Sur,18,barrio
+horizontes,1809,Horizontes,18,barrio
+mario-correa-rengifo,1810,Mario Correa Rengifo,18,barrio
+lourdes,1811,Lourdes,18,barrio
+colinas-del-sur,1812,Colinas del Sur,18,barrio
+alferez-real,1813,Alférez Real,18,barrio
+napoles,1814,Nápoles,18,barrio
+el-jordan,1815,El Jordán,18,barrio
+sector-cuarteles-de-napoles,1816,Sector Cuarteles de Nápoles,18,sector
+sector-alto-de-los-chorros,1817,Sector Alto de los Chorros,18,sector
+sector-polvorines,1818,Sector Polvorines,18,sector
+altos-de-santa-elena,1819,Altos de Santa Elena,18,barrio
+altos-del-madrigal,1820,Altos del Madrigal,18,barrio
+bajo-melendez,1821,Bajo Meléndez,18,barrio
+sector-alto-jordan,1822,Sector Alto Jordán,18,sector
+sector-alto-napoles,1823,Sector Alto Nápoles,18,sector
+el-refugio,1901,El Refugio,19,barrio
+la-cascada,1902,La Cascada,19,barrio
+el-lido,1903,El Lido,19,barrio
+urbanizacion-tequendama,1904,Urbanización Tequendama,19,barrio
+eucaristico,1905,Eucarístico,19,barrio
+san-fernando-nuevo,1906,San Fernando Nuevo,19,barrio
+urbanizacion-nueva-granada,1907,Urbanización Nueva Granada,19,barrio
+santa-isabel,1908,Santa Isabel,19,barrio
+bellavista,1909,Bellavista,19,barrio
+san-fernando-viejo,1910,San Fernando Viejo,19,barrio
+miraflores,1911,Miraflores,19,barrio
+3-de-julio,1912,3 de Julio,19,barrio
+el-cedro,1913,El Cedro,19,barrio
+champagnat,1914,Champagnat,19,barrio
+urbanizacion-colseguros,1915,Urbanización Colseguros,19,barrio
+los-cambulos,1916,Los Cámbulos,19,barrio
+el-mortinal,1917,El Mortiñal,19,barrio
+urbanizacion-militar,1918,Urbanización Militar,19,barrio
+cuarto-de-legua-guadalupe,1919,Cuarto de Legua - Guadalupe,19,barrio
+nueva-tequendama,1921,Nueva Tequendama,19,barrio
+camino-real-joaquin-borrero-sinisterra,1922,Camino Real - Joaquín Borrero Sinisterra,19,barrio
+camino-real-los-fundadores,1923,Camino Real - Los Fundadores,19,barrio
+altos-de-santa-isabel,1924,Altos de Santa Isabel,19,barrio
+santa-barbara,1925,Santa Bárbara,19,barrio
+tejares-cristales,1926,Tejares - Cristales,19,barrio
+unidad-residencial-santiago-de-cali,1927,Unidad Residencial Santiago de Cali,19,barrio
+unidad-residencial-el-coliseo,1928,Unidad Residencial El Coliseo,19,barrio
+canaveralejo-seguros-patria,1929,Cañaveralejo - Seguros Patria,19,barrio
+canaveral,1930,Cañaveral,19,barrio
+pampa-linda,1931,Pampa Linda,19,barrio
+canaveralejo-guadalupe,1932,Cañaveralejo Guadalupe,19,barrio
+sector-unidad-deportiva-jaime-aparicio,1933,Sector Unidad Deportiva Jaime Aparicio,19,sector
+sector-unidad-deportiva-alberto-galindo-plaza-de-toros,1934,Sector Unidad Deportiva Alberto Galindo Plaza de Toros,19,sector
+el-cortijo,2001,El Cortijo,20,barrio
+belisario-caicedo,2002,Belisario Caicedo,20,barrio
+siloe,2003,Siloé,20,barrio
+lleras-camargo,2004,Lleras Camargo,20,barrio
+belen,2005,Belén,20,barrio
+brisas-de-mayo,2006,Brisas de Mayo,20,barrio
+tierra-blanca,2007,Tierra Blanca,20,barrio
+pueblo-joven,2008,Pueblo Joven,20,barrio
+canaveralejo,2009,Cañaveralejo,20,barrio
+venezuela,2010,Venezuela,20,barrio
+sector-la-sultana,2011,Sector La Sultana,20,sector
+pizamos-i,2101,Pizamos I,21,barrio
+pizamos-ii,2102,Pizamos II,21,barrio
+calimio-desepaz,2103,Calimio Desepaz,21,barrio
+el-remanso,2104,El Remanso,21,barrio
+los-lideres,2105,Los Líderes,21,barrio
+desepaz-invicali,2106,Desepaz Invicali,21,barrio
+compartir,2107,Compartir,21,barrio
+ciudad-talanga,2108,Ciudad Talanga,21,barrio
+sector-villamercedes-i-villa-luz-las-garzas,2109,Sector Villamercedes I - Villa Luz - Las Garzas,21,sector
+pizamos-iii-las-dalias,2110,Pizamos III - Las Dalias,21,barrio
+nuevo-amanecer,2111,Nuevo Amanecer,21,barrio
+ciudadela-del-rio,2112,Ciudadela del Rio,21,barrio
+valle-grande,2113,Valle Grande,21,barrio
+sector-planta-de-tratamiento,2114,Sector Planta de Tratamiento,21,sector
+ciudadela-rio-cauca,2115,Ciudadela Río Cauca,21,barrio
+urbanizacion-ciudad-jardin,2201,Urbanización Ciudad Jardín,22,barrio
+parcelaciones-pance,2202,Parcelaciones Pance,22,barrio
+urbanizacion-rio-lili,2203,Urbanización Río Lili,22,barrio
+ciudad-campestre,2204,Ciudad Campestre,22,barrio
+sector-club-campestre,2205,Sector Club Campestre,22,sector

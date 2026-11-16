@@ -1,0 +1,36 @@
+# Datos
+
+## `barrios.csv`: catálogo de barrios de Cali
+
+Es la semilla de la tabla `avisacorte-barrios`. No se edita a mano: se regenera con el script.
+
+```bash
+uv run scripts/datos/generar_barrios.py
+```
+
+| Columna | Ejemplo | Qué es |
+| --- | --- | --- |
+| `barrio_id` | `san-fernando-viejo` | Slug del nombre: minúsculas, sin tildes, con guiones. Es la llave de la tabla y el valor de `?barrio=` en la web. Si dos nombres chocan, ambos llevan el sufijo de comuna (`-c15`); hoy no hay choques. |
+| `codigo_oficial` | `1910` | Código Divipola de cuatro dígitos. Los dos primeros son la comuna. No cambia aunque cambie el nombre. |
+| `nombre` | `San Fernando Viejo` | Nombre oficial, tal como viene en la fuente. |
+| `comuna` | `19` | Número de comuna (1 a 22). |
+| `tipo` | `barrio` | `sector` si el nombre oficial empieza por "Sector"; si no, `barrio`. |
+
+El archivo tiene 342 filas (324 barrios y 18 sectores) en 22 comunas. Está en UTF-8, sin BOM y con saltos de línea LF. Si Excel en Windows muestra mal las tildes, ábrelo con *Datos → Desde texto/CSV* en lugar de doble clic.
+
+## Fuente
+
+- **Archivo:** `fuente/listado_barrios_veredas_sectores.xlsx`, hoja "Urbano" ("Listado (.xlsx)", publicado el 26/06/2026).
+- **Publicado por:** Departamento Administrativo de Planeación Municipal, Alcaldía de Santiago de Cali, en la IDESC: [Datos Divipola IDESC](https://www.cali.gov.co/planeacion/publicaciones/172941/datos-divipola-idesc/).
+- **Norma:** Acuerdo 0636 de 2026 (Divipola).
+- **Uso:** la página no indica una licencia para este archivo; aplican los términos de uso del sitio de la IDESC. Citar la fuente en la presentación y en el pie de la web.
+
+## Fuera del prototipo
+
+El script ignora dos hojas de la fuente: "Rural" (corregimientos y veredas) y "Suelo Expansión" (por ejemplo Ciudad Meléndez, El Guayabal y Las Vegas). Incluirlas implica cambiar la spec primero.
+
+## Si la Alcaldía publica una versión nueva
+
+1. Reemplaza el `.xlsx` en `fuente/`.
+2. Corre el script. Si la estructura cambió, falla con un mensaje en lugar de generar un CSV incompleto.
+3. Revisa el `git diff` de `barrios.csv`. Si desaparece un `barrio_id` que ya tiene suscripciones, hay que migrarlas.

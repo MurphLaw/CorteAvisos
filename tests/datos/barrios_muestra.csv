@@ -1,4 +1,4 @@
-barrio_id,nombre,comuna
-san-fernando,San Fernando,19
-el-ingenio,El Ingenio,17
-ciudad-jardin,Ciudad Jardín,22
+barrio_id,codigo_oficial,nombre,comuna,tipo
+san-fernando-viejo,1910,San Fernando Viejo,19,barrio
+el-ingenio,1709,El Ingenio,17,barrio
+sector-altos-de-menga,0223,Sector Altos de Menga,2,sector

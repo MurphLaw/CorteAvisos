@@ -1,0 +1,21 @@
+# Imagen del servicio web (ECS Fargate en prod). No incluye lambda/ ni scripts/:
+# en docker compose, los servicios locales los montan como volúmenes.
+FROM python:3.12.13-slim
+
+COPY --from=ghcr.io/astral-sh/uv:0.11.24 /uv /bin/uv
+
+# El entorno virtual vive fuera de /srv para que los volúmenes locales no lo tapen.
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_COMPILE_BYTECODE=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /srv
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --frozen --no-dev
+
+COPY app ./app
+
+EXPOSE 8080
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080"]

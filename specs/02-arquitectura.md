@@ -60,7 +60,7 @@ Todos llevan `"version": 1`.
 
 | Tabla | Clave | Atributos | Índices |
 | --- | --- | --- | --- |
-| `avisacorte-barrios` | `barrio_id` (S) | `nombre`, `comuna` | — |
+| `avisacorte-barrios` | `barrio_id` (S) | `codigo_oficial` (Divipola, 4 dígitos), `nombre`, `comuna`, `tipo` (`barrio`, `sector`) | — |
 | `avisacorte-suscripciones` | `barrio_id` (S) + `email` (S) | `estado` (`pendiente`, `confirmada`), `creado_en` | `por-email`: `email` + `barrio_id` |
 | `avisacorte-cortes` | `corte_id` (S, ULID) | `servicio`, `barrios` (L), `inicio`, `fin`, `descripcion`, `fuente_url`, `estado` (`programado`, `cancelado`), `horario` (nombre del horario de Scheduler), `creado_por`, `mes` (`YYYY-MM` de `inicio`) | `por-mes`: `mes` + `inicio` |
 
@@ -95,5 +95,5 @@ Todos llevan `"version": 1`.
 - En local, Scheduler y SES se reemplazan por adaptadores que escriben en el log. El adaptador local de SES lo usa `notificador-local`, así que los correos se ven en su consola.
 - La Lambda se prueba con pytest y moto. En local no hay emulación de Lambda: `notificador-local` hace polling a ElasticMQ y llama al mismo `handler`, borrando los mensajes que no quedan en `batchItemFailures`.
 - La Lambda depende solo de la biblioteca estándar y de boto3. Lee su configuración de `os.environ`.
-- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,nombre,comuna`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`).
+- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,codigo_oficial,nombre,comuna,tipo`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), `codigo_oficial` tiene 4 dígitos y `tipo` es `barrio` o `sector`. Lo genera `scripts/datos/generar_barrios.py` (ver `datos/README.md`).
 - El destino de los horarios de Scheduler es el ARN de la cola, derivado de `COLA_AVISOS_URL`.

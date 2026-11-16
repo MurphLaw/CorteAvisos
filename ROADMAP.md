@@ -19,8 +19,8 @@ Hitos:
 - [ ] **S1-05** · Carlos · Verificar `cortes.tu-dominio.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox · ref: specs/infra/I02-dominio-y-correo.md
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [ ] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
-- [ ] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
-- [ ] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 12 tareas) · ref: specs/features/F00-fundaciones/tasks.md
+- [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
+- [x] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 12 tareas) · ref: specs/features/F00-fundaciones/tasks.md
 - [ ] **S1-10** · Carlos y Sam · Decidir la herramienta de infraestructura y aceptar o ajustar el ADR-0004 · ref: specs/decisiones/ADR-0004-terraform.md
 
 ## Semana 2 · Suscripciones (23–29 nov)
@@ -85,3 +85,5 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00-T09 · Esqueleto del `handler` del notificador con respuesta parcial de lote; 44 pruebas verdes.
 - 2026-11-16 · F00-T10 · Adaptadores de correo de la Lambda (log enmascarado y SES); 53 pruebas verdes.
 - 2026-11-16 · F00-T11 · `notificador-local`: vuelta de lectura que llama al `handler` y respeta `batchItemFailures`; 58 pruebas verdes.
+- 2026-11-16 · S1-08 · Catálogo `datos/barrios.csv` (342 barrios y sectores, 22 comunas) generado desde el Divipola de Planeación Municipal con `scripts/datos/generar_barrios.py`; fuente en `datos/README.md`.
+- 2026-11-16 · F00-T12 · Docker, compose y ElasticMQ; verificación manual CA-00.12 con el catálogo real. Contrato de `avisacorte-barrios` ampliado con `codigo_oficial` y `tipo`. 64 pruebas verdes. F00 completa (S1-09).

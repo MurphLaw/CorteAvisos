@@ -53,10 +53,45 @@ Al iniciar, reanudar o compactar una sesión, el hook recuerda el objetivo y mue
 
 ## Desarrollo local
 
-Se completa en la tarea S1-09 (esqueleto de la app):
+Necesitas `uv` y Docker Desktop. El detalle está en `specs/features/F00-fundaciones/`.
 
 ```bash
-docker compose up        # app + DynamoDB Local + ElasticMQ
-uv run pytest            # pruebas
+uv sync                  # instala Python 3.12 y las dependencias
+uv run pytest            # pruebas (AWS simulado con moto)
 uv run ruff check .      # lint
+docker compose up --build
 ```
+
+`docker compose up` levanta:
+
+| Servicio | Puerto | Qué hace |
+| --- | --- | --- |
+| `dynamodb` | 8000 | DynamoDB Local, en memoria |
+| `elasticmq` | 9324 | Colas `avisacorte-avisos` y `avisacorte-avisos-dlq` |
+| `inicializar` | — | Crea las tablas y carga `datos/barrios.csv`; luego termina |
+| `app` | 8080 | Servicio web: <http://localhost:8080/health> |
+| `notificador-local` | — | Consume la cola y llama al `handler` de la Lambda; los correos salen en su log |
+
+Mientras no exista `datos/barrios.csv` (tarea S1-08), usa la muestra:
+
+```bash
+BARRIOS_CSV=tests/datos/barrios_muestra.csv docker compose up --build
+```
+
+En PowerShell: `$env:BARRIOS_CSV="tests/datos/barrios_muestra.csv"; docker compose up --build`.
+
+### Verificación manual (F00 · CA-00.12)
+
+Con `docker compose up` corriendo, en otra terminal:
+
+1. La app responde:
+   `curl http://localhost:8080/health` → `{"estado":"ok"}`.
+2. Existen las tablas:
+   `uv run python -c "import boto3; print(boto3.client('dynamodb', endpoint_url='http://localhost:8000', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').list_tables()['TableNames'])"`
+   → `avisacorte-barrios`, `avisacorte-cortes` y `avisacorte-suscripciones`.
+3. Existen las colas:
+   `uv run python -c "import boto3; print(boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').list_queues()['QueueUrls'])"`
+   → `avisacorte-avisos` y `avisacorte-avisos-dlq`.
+4. `notificador-local` consume la cola. Encola un mensaje de prueba:
+   `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{\"version\": 1, \"tipo\": \"aviso\", \"corte_id\": \"PRUEBA\"}')"`
+   y revisa su log con `docker compose logs notificador-local`: debe mostrar el mensaje recibido. Mientras F03 no agregue manejadores, sale como "tipo sin manejador", se reintenta y, tras 3 recepciones, termina en la DLQ.

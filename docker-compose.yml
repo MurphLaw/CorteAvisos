@@ -1,0 +1,59 @@
+# Entorno local de AvisaCorte (spec F00, specs/02-arquitectura.md "Desarrollo local").
+# Todo corre con APP_ENV=local: Scheduler y SES se reemplazan por adaptadores que escriben en el log.
+
+x-entorno-local: &entorno-local
+  APP_ENV: local
+  AWS_REGION: us-east-1
+  # Credenciales falsas: DynamoDB Local y ElasticMQ no las validan, pero boto3 las exige.
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+  DYNAMODB_ENDPOINT: http://dynamodb:8000
+  SQS_ENDPOINT: http://elasticmq:9324
+  COLA_AVISOS_URL: http://elasticmq:9324/000000000000/avisacorte-avisos
+
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports: ["8000:8000"]
+
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.7.1
+    volumes:
+      - ./infra/local/elasticmq.conf:/opt/elasticmq.conf:ro
+    ports: ["9324:9324"]
+
+  inicializar:
+    build: .
+    environment: *entorno-local
+    # BARRIOS_CSV permite probar con la muestra mientras llega el catálogo real (S1-08).
+    command: ["python", "-m", "scripts.local.inicializar", "${BARRIOS_CSV:-datos/barrios.csv}"]
+    volumes:
+      - ./scripts:/srv/scripts:ro
+      - ./datos:/srv/datos:ro
+      - ./tests/datos:/srv/tests/datos:ro
+    depends_on: [dynamodb]
+    # DynamoDB Local tarda unos segundos en aceptar conexiones.
+    restart: on-failure:5
+
+  app:
+    build: .
+    environment: *entorno-local
+    ports: ["8080:8080"]
+    depends_on:
+      inicializar:
+        condition: service_completed_successfully
+      elasticmq:
+        condition: service_started
+
+  notificador-local:
+    build: .
+    environment:
+      <<: *entorno-local
+      PYTHONPATH: /srv/lambda
+    command: ["python", "-m", "notificador.local"]
+    volumes:
+      - ./lambda:/srv/lambda:ro
+    depends_on: [elasticmq]
+    # Si arranca antes que ElasticMQ, falla y se reinicia.
+    restart: unless-stopped

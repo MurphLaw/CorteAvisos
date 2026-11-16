@@ -1,0 +1,15 @@
+.git
+.venv
+.claude
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+infra
+specs
+tests
+lambda
+scripts
+datos
+*.md

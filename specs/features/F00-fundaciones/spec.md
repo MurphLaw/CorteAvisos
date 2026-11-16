@@ -49,8 +49,8 @@ Deja el esqueleto sobre el que se construyen F01–F04: proyecto Python reproduc
 ### Entorno local
 
 - **CA-00.9** Dado DynamoDB Local vacío (o moto en la prueba), cuando se ejecuta el script de inicialización, entonces existen las tablas `avisacorte-barrios`, `avisacorte-suscripciones` (con el índice `por-email`) y `avisacorte-cortes` (con el índice `por-mes`), con las claves y modos de facturación on-demand de `specs/02-arquitectura.md`.
-- **CA-00.10** Dado un `barrios.csv` con columnas `barrio_id,nombre,comuna`, cuando se ejecuta el script, entonces cada fila queda como un ítem en `avisacorte-barrios`. Si se ejecuta dos veces, no falla ni duplica.
-- **CA-00.11** Dado un CSV con un `barrio_id` repetido, vacío o que no es slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), cuando se ejecuta el script, entonces termina con error, indica la fila y no carga ningún barrio.
+- **CA-00.10** Dado un `barrios.csv` con columnas `barrio_id,codigo_oficial,nombre,comuna,tipo`, cuando se ejecuta el script, entonces cada fila queda como un ítem en `avisacorte-barrios` con esos cinco atributos. Si se ejecuta dos veces, no falla ni duplica. El `datos/barrios.csv` del repositorio cumple estas reglas (lo vigila una prueba).
+- **CA-00.11** Dado un CSV con un encabezado distinto, o con un `barrio_id` repetido, vacío o que no es slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), un `codigo_oficial` que no tiene 4 dígitos o un `tipo` que no es `barrio` ni `sector`, cuando se ejecuta el script, entonces termina con error, indica la fila y no carga ningún barrio.
 - **CA-00.12** Dado `docker compose up`, cuando los contenedores están listos, entonces `GET http://localhost:8080/health` responde 200, existe la cola `avisacorte-avisos` (con su DLQ) en ElasticMQ, existen las tablas en DynamoDB Local y el contenedor `notificador-local` está consumiendo la cola. Un mensaje de prueba encolado a mano aparece en el log de `notificador-local`. **Verificación manual** (requiere Docker): se documenta el procedimiento en el README y se ejecuta antes de marcar S1-09.
 
 ### Lambda `notificador`
@@ -70,7 +70,7 @@ Deja el esqueleto sobre el que se construyen F01–F04: proyecto Python reproduc
 - `GET /health` no recibe dependencias de AWS.
 - Puertos locales propuestos: app `8080`, DynamoDB Local `8000`, ElasticMQ `9324`.
 - `notificador-local` solo existe en `docker compose`. Reutiliza el código de `lambda/notificador/` sin copiarlo: es un bucle de polling delgado alrededor de `handler`. No se despliega en AWS.
-- `datos/barrios.csv` va en UTF-8, con encabezado; `nombre` conserva tildes, `barrio_id` no.
+- `datos/barrios.csv` va en UTF-8, con encabezado; `nombre` conserva tildes, `barrio_id` no. Lo genera `scripts/datos/generar_barrios.py` desde la fuente oficial (ver `datos/README.md`).
 - La configuración local no contiene secretos ni IDs de cuenta.
 
 ## Dependencias
@@ -85,6 +85,7 @@ Deja el esqueleto sobre el que se construyen F01–F04: proyecto Python reproduc
 1. Puertos y adaptadores solo para horarios y correo. Los repositorios y la cola tienen una única implementación con boto3.
 2. En local, la cola la consume el contenedor `notificador-local` con el adaptador de correo local (CA-00.15). Así se mantiene cierto lo que dice `CLAUDE.md`: "los correos se imprimen en consola".
 3. Se mantiene el ID `F00` para esta spec habilitadora.
+4. (2026-11-16, Sam, durante F00-T12) El catálogo real trae `codigo_oficial` (Divipola) y `tipo` (`barrio` o `sector`). Se amplía el contrato: el CSV y la tabla `avisacorte-barrios` llevan los cinco campos. Cambian CA-00.10, CA-00.11 y `specs/02-arquitectura.md`.
 
 ## Preguntas abiertas
 

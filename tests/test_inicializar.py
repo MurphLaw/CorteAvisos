@@ -5,7 +5,13 @@ import pytest
 from moto import mock_aws
 
 from app.config import Settings
-from scripts.local.inicializar import ErrorCatalogo, crear_tablas, inicializar, main
+from scripts.local.inicializar import (
+    ErrorCatalogo,
+    crear_tablas,
+    inicializar,
+    leer_barrios,
+    main,
+)
 
 MUESTRA = Path(__file__).parent / "datos" / "barrios_muestra.csv"
 
@@ -63,17 +69,29 @@ def test_ca_00_9_script_se_niega_a_correr_fuera_de_local(monkeypatch):
         main([str(MUESTRA)])
 
 
+ENCABEZADO = "barrio_id,codigo_oficial,nombre,comuna,tipo"
+CATALOGO_REAL = Path(__file__).resolve().parent.parent / "datos" / "barrios.csv"
+
+
 def barrios_en_tabla(dynamodb):
     items = dynamodb.scan(TableName="avisacorte-barrios")["Items"]
-    return {i["barrio_id"]["S"]: (i["nombre"]["S"], i["comuna"]["S"]) for i in items}
+    return {
+        i["barrio_id"]["S"]: (
+            i["codigo_oficial"]["S"],
+            i["nombre"]["S"],
+            i["comuna"]["S"],
+            i["tipo"]["S"],
+        )
+        for i in items
+    }
 
 
 def test_ca_00_10_carga_barrios_y_es_repetible(dynamodb):
-    """CA-00.10: cada fila del CSV queda en avisacorte-barrios; repetir no falla ni duplica."""
+    """CA-00.10: cada fila queda en avisacorte-barrios con sus cinco campos; repetir no duplica."""
     esperado = {
-        "san-fernando": ("San Fernando", "19"),
-        "el-ingenio": ("El Ingenio", "17"),
-        "ciudad-jardin": ("Ciudad Jardín", "22"),
+        "san-fernando-viejo": ("1910", "San Fernando Viejo", "19", "barrio"),
+        "el-ingenio": ("1709", "El Ingenio", "17", "barrio"),
+        "sector-altos-de-menga": ("0223", "Sector Altos de Menga", "2", "sector"),
     }
 
     inicializar(dynamodb, Settings(), MUESTRA)
@@ -83,20 +101,42 @@ def test_ca_00_10_carga_barrios_y_es_repetible(dynamodb):
     assert barrios_en_tabla(dynamodb) == esperado
 
 
+def test_ca_00_10_el_catalogo_del_repositorio_es_valido():
+    """CA-00.10: datos/barrios.csv cumple el formato (vigila el resultado de generar_barrios.py)."""
+    barrios = leer_barrios(CATALOGO_REAL)
+
+    assert len(barrios) > 300
+    assert {b["comuna"] for b in barrios} == {str(n) for n in range(1, 23)}
+
+
 @pytest.mark.parametrize(
-    ("contenido", "fila"),
+    ("filas", "fila"),
     [
-        ("barrio_id,nombre,comuna\nsan-fernando,San Fernando,19\nsan-fernando,Otro,19\n", 3),
-        ("barrio_id,nombre,comuna\nsan-fernando,San Fernando,19\n,Sin id,17\n", 3),
-        ("barrio_id,nombre,comuna\nSan Fernando,San Fernando,19\n", 2),
-        ("barrio_id,nombre,comuna\nciudad-jardín,Ciudad Jardín,22\n", 2),
+        (
+            "el-ingenio,1709,El Ingenio,17,barrio\nel-ingenio,1710,Otro,17,barrio",
+            3,
+        ),
+        ("el-ingenio,1709,El Ingenio,17,barrio\n,1710,Sin id,17,barrio", 3),
+        ("San Fernando,1910,San Fernando,19,barrio", 2),
+        ("san-fernando-ñ,1910,San Fernando,19,barrio", 2),
+        ("el-ingenio,170,El Ingenio,17,barrio", 2),
+        ("el-ingenio,17A9,El Ingenio,17,barrio", 2),
+        ("el-ingenio,1709,El Ingenio,17,vereda", 2),
     ],
-    ids=["repetido", "vacio", "no-slug-mayusculas", "no-slug-tilde"],
+    ids=[
+        "repetido",
+        "vacio",
+        "no-slug-mayusculas",
+        "no-slug-enie",
+        "codigo-corto",
+        "codigo-no-numerico",
+        "tipo-desconocido",
+    ],
 )
-def test_ca_00_11_csv_invalido_no_carga_nada(dynamodb, tmp_path, contenido, fila):
-    """CA-00.11: un barrio_id repetido, vacío o que no es slug falla, indica la fila y no carga."""
+def test_ca_00_11_csv_invalido_no_carga_nada(dynamodb, tmp_path, filas, fila):
+    """CA-00.11: una fila inválida hace fallar el script, que indica la fila y no carga nada."""
     csv = tmp_path / "barrios.csv"
-    csv.write_text(contenido, encoding="utf-8")
+    csv.write_text(f"{ENCABEZADO}\n{filas}\n", encoding="utf-8")
     crear_tablas(dynamodb, Settings())
 
     with pytest.raises(ErrorCatalogo, match=f"[Ff]ila {fila}"):
@@ -105,10 +145,14 @@ def test_ca_00_11_csv_invalido_no_carga_nada(dynamodb, tmp_path, contenido, fila
     assert barrios_en_tabla(dynamodb) == {}
 
 
-def test_ca_00_11_csv_sin_las_columnas_esperadas_falla(dynamodb, tmp_path):
-    """CA-00.11: el encabezado debe ser barrio_id,nombre,comuna."""
+@pytest.mark.parametrize(
+    "encabezado",
+    ["id,nombre", "barrio_id,nombre,comuna", "barrio_id,nombre,codigo_oficial,comuna,tipo"],
+)
+def test_ca_00_11_csv_con_otro_encabezado_falla(dynamodb, tmp_path, encabezado):
+    """CA-00.11: el encabezado debe ser exactamente barrio_id,codigo_oficial,nombre,comuna,tipo."""
     csv = tmp_path / "barrios.csv"
-    csv.write_text("id,nombre\nsan-fernando,San Fernando\n", encoding="utf-8")
+    csv.write_text(f"{encabezado}\n", encoding="utf-8")
 
-    with pytest.raises(ErrorCatalogo, match="barrio_id,nombre,comuna"):
+    with pytest.raises(ErrorCatalogo, match=ENCABEZADO):
         inicializar(dynamodb, Settings(), csv)

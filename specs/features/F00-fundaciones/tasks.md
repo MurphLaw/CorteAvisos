@@ -13,10 +13,17 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F00-T09** · Sam · CA-00.13 · Pruebas del `handler` (lote vacío y tipo sin manejador); luego `lambda/notificador/handler.py`
 - [x] **F00-T10** · Sam · CA-00.14 · Pruebas de los adaptadores de correo con moto; luego `lambda/notificador/correo.py`
 - [x] **F00-T11** · Sam · CA-00.15 · Prueba de `una_vuelta` con moto; luego `lambda/notificador/local.py`
-- [ ] **F00-T12** · Sam · CA-00.12 · `Dockerfile`, `docker-compose.yml`, `infra/local/elasticmq.conf` y procedimiento en `README.md`; ejecutar la verificación manual y anotar el resultado aquí
+- [x] **F00-T12** · Sam · CA-00.12 · `Dockerfile`, `docker-compose.yml`, `infra/local/elasticmq.conf` y procedimiento en `README.md`; ejecutar la verificación manual y anotar el resultado aquí
 
 No hay tareas de Carlos: F00 no usa recursos de AWS.
 
-Bloqueos:
+Verificación manual de F00-T12 (2026-11-16, Docker 28.5.1, con `BARRIOS_CSV=tests/datos/barrios_muestra.csv`):
 
-- F00-T12 (verificación manual completa) necesita `datos/barrios.csv`, que llega con S1-08. Mientras tanto, compose se puede probar con la muestra de `tests/datos/`, pero la tarea no se marca hasta tener el catálogo real.
+1. `GET http://localhost:8080/health` → 200 `{"estado":"ok"}`.
+2. Tablas `avisacorte-barrios`, `avisacorte-cortes` y `avisacorte-suscripciones` en DynamoDB Local; 3 barrios cargados. El primer intento de `inicializar` falló porque DynamoDB Local aún no aceptaba conexiones; el reintento de compose lo resolvió.
+3. Colas `avisacorte-avisos` y `avisacorte-avisos-dlq` en ElasticMQ.
+4. Un mensaje `aviso` encolado a mano aparece en el log de `notificador-local` ("tipo sin manejador"); tras 3 recepciones (~75 s) pasa a la DLQ.
+
+Segunda corrida (2026-11-16, con el `datos/barrios.csv` real y el contrato ampliado, decisión 4 de la spec): `inicializar` cargó 342 barrios con sus cinco campos (por ejemplo `san-fernando-viejo` → `1910`, comuna `19`, `barrio`); `/health` 200; tablas y colas presentes; `notificador-local` procesó el mensaje de prueba.
+
+Bloqueos: ninguno.

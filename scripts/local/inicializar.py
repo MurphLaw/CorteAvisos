@@ -12,8 +12,10 @@ from pathlib import Path
 from app.aws import cliente_dynamodb
 from app.config import Settings
 
-COLUMNAS = ["barrio_id", "nombre", "comuna"]
+COLUMNAS = ["barrio_id", "codigo_oficial", "nombre", "comuna", "tipo"]
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+CODIGO_OFICIAL = re.compile(r"^[0-9]{4}$")
+TIPOS = {"barrio", "sector"}
 
 
 class ErrorCatalogo(Exception):
@@ -99,6 +101,14 @@ def leer_barrios(ruta: Path) -> list[dict[str, str]]:
                 raise ErrorCatalogo(f"Fila {numero}: barrio_id '{barrio_id}' no es un slug")
             if barrio_id in vistos:
                 raise ErrorCatalogo(f"Fila {numero}: barrio_id '{barrio_id}' repetido")
+            if not CODIGO_OFICIAL.match(barrio["codigo_oficial"]):
+                raise ErrorCatalogo(
+                    f"Fila {numero}: codigo_oficial '{barrio['codigo_oficial']}' no tiene 4 dígitos"
+                )
+            if barrio["tipo"] not in TIPOS:
+                raise ErrorCatalogo(
+                    f"Fila {numero}: tipo '{barrio['tipo']}' no es barrio ni sector"
+                )
             vistos.add(barrio_id)
             barrios.append(barrio)
     return barrios
@@ -121,7 +131,7 @@ def inicializar(dynamodb, settings: Settings, ruta_csv: Path) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv", type=Path, help="Catálogo de barrios (barrio_id,nombre,comuna)")
+    parser.add_argument("csv", type=Path, help=f"Catálogo de barrios ({','.join(COLUMNAS)})")
     args = parser.parse_args(argv)
     settings = Settings()
     if settings.app_env != "local":

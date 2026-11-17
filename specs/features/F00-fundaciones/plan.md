@@ -1,6 +1,6 @@
 # F00 · Plan técnico
 
-Spec: `spec.md` (estado: Aprobada) · Fecha: 2026-11-16
+Spec: `spec.md` (estado: Implementada) · Fecha: 2026-11-16
 
 ## Enfoque
 

@@ -98,3 +98,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00-T12 · Docker, compose y ElasticMQ; verificación manual CA-00.12 con el catálogo real. Contrato de `avisacorte-barrios` ampliado con `codigo_oficial` y `tipo`. 64 pruebas verdes. F00 completa (S1-09).
 - 2026-11-16 · `.gitattributes` con `eol=lf`: saltos de línea LF en todos los clones, también en Windows.
 - 2026-11-16 · F00-T13 a F00-T17 · Correcciones del primer `/verificar`: correo local conectado al arrancar `notificador-local`, log visible de la app, sin `/docs`, guardia de imports de la Lambda (CA-00.16 y CA-00.17 nuevos); faltantes X-04 a X-08. 82 pruebas verdes.
+- 2026-11-16 · F00 · `/verificar` aprobado en la segunda revisión de `revisor-spec`, sin hallazgos bloqueantes ni importantes. Spec en estado "Implementada".

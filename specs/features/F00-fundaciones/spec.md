@@ -1,6 +1,6 @@
 # F00 · Fundaciones del proyecto
 
-Estado: Aprobada (Sam, 2026-11-16) · Responsable: Sam · Historias: ninguna (habilitadora) · Tarea: S1-09
+Estado: Implementada (verificada 2026-11-16) · Responsable: Sam · Historias: ninguna (habilitadora) · Tarea: S1-09
 
 ## Para qué sirve
 

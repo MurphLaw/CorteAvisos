@@ -1,10 +1,13 @@
 import json
+import logging
 
 import boto3
 import pytest
 from moto import mock_aws
 
-from notificador.local import main, una_vuelta
+from notificador import handler as modulo_handler
+from notificador.correo import CorreoLocal
+from notificador.local import main, preparar, una_vuelta
 
 
 @pytest.fixture
@@ -94,3 +97,40 @@ def test_ca_00_15_se_niega_a_correr_fuera_de_local(monkeypatch):
 
     with pytest.raises(SystemExit, match="local"):
         main()
+
+
+def test_ca_00_15_al_arrancar_deja_el_correo_local_para_los_manejadores(monkeypatch):
+    """CA-00.15: al arrancar, notificador-local elige el correo local y lo deja en el handler."""
+    monkeypatch.setattr(modulo_handler, "CORREO", None)
+    monkeypatch.setenv("APP_ENV", "local")
+    monkeypatch.setenv("SQS_ENDPOINT", "http://localhost:9324")
+    monkeypatch.setenv("COLA_AVISOS_URL", "http://localhost:9324/000000000000/avisacorte-avisos")
+
+    sqs, cola_url = preparar()
+
+    assert isinstance(modulo_handler.CORREO, CorreoLocal)
+    assert sqs.meta.endpoint_url == "http://localhost:9324"
+    assert cola_url == "http://localhost:9324/000000000000/avisacorte-avisos"
+
+
+def test_ca_00_15_un_manejador_envia_con_el_correo_local(cola, monkeypatch, caplog):
+    """CA-00.15: tras preparar(), un manejador que usa handler.CORREO deja el correo en el log."""
+    caplog.set_level(logging.INFO)
+    sqs, url = cola
+    monkeypatch.setattr(modulo_handler, "CORREO", None)
+    monkeypatch.setenv("APP_ENV", "local")
+    monkeypatch.setenv("SQS_ENDPOINT", "http://localhost:9324")
+    monkeypatch.setenv("COLA_AVISOS_URL", url)
+    preparar()
+
+    def confirmacion_falsa(mensaje):
+        modulo_handler.CORREO.enviar(mensaje["email"], "Confirma tu suscripción", "Enlace")
+
+    monkeypatch.setitem(modulo_handler.MANEJADORES, "confirmacion", confirmacion_falsa)
+    encolar(sqs, url, tipo="confirmacion", email="ana@ejemplo.com", barrios=["el-ingenio"])
+
+    una_vuelta(sqs, url, espera=0)
+
+    assert "Correo local para a***@ejemplo.com | Confirma tu suscripción" in caplog.text
+    assert "ana@ejemplo.com" not in caplog.text
+    assert tipos_en_cola(sqs, url) == []

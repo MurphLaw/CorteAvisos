@@ -4,7 +4,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 
 
-def test_pyproject_declara_python_312_ruff_y_pytest():
+def test_ca_00_1_pyproject_declara_python_312_ruff_y_pytest():
     """CA-00.1: pyproject.toml declara Python 3.12 y configura ruff y pytest."""
     datos = tomllib.loads((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
 

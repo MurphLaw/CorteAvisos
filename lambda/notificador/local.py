@@ -14,6 +14,8 @@ from collections.abc import Callable
 
 import boto3
 
+from notificador import handler as modulo_handler
+from notificador.correo import correo_desde_entorno
 from notificador.handler import handler as handler_lambda
 
 log = logging.getLogger(__name__)
@@ -59,17 +61,23 @@ def una_vuelta(
     return len(mensajes)
 
 
-def main() -> None:
+def preparar() -> tuple:
+    """Elige el correo local para los manejadores y arma el cliente de la cola."""
     if os.environ.get("APP_ENV") != "local":
         sys.exit("notificador-local solo corre con APP_ENV=local; en AWS la cola invoca la Lambda.")
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    modulo_handler.CORREO = correo_desde_entorno()
     sqs = boto3.client(
         "sqs",
         region_name=os.environ.get("AWS_REGION", "us-east-1"),
         endpoint_url=os.environ["SQS_ENDPOINT"],
     )
-    cola_url = os.environ["COLA_AVISOS_URL"]
-    log.info("Escuchando %s", cola_url)
+    return sqs, os.environ["COLA_AVISOS_URL"]
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    sqs, cola_url = preparar()
+    log.info("Escuchando %s con correo %s", cola_url, type(modulo_handler.CORREO).__name__)
     while True:
         una_vuelta(sqs, cola_url)
 

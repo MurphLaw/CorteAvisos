@@ -57,6 +57,22 @@ def test_ca_00_9_crear_tablas_dos_veces_no_falla(dynamodb):
     assert len(dynamodb.list_tables()["TableNames"]) == 3
 
 
+def test_ca_00_11_script_con_csv_invalido_termina_con_error(tmp_path):
+    """CA-00.11: con un CSV inválido, el script termina con código distinto de 0 y nombra la fila.
+
+    La validación ocurre antes de conectarse a DynamoDB, así que no hace falta simularlo.
+    """
+    csv = tmp_path / "barrios.csv"
+    csv.write_text(f"{ENCABEZADO}\nel-ingenio,170,El Ingenio,17,barrio\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as salida:
+        main([str(csv)])
+
+    # sys.exit con un texto termina con código 1 y escribe el texto en stderr.
+    assert isinstance(salida.value.code, str)
+    assert "Fila 2" in salida.value.code
+
+
 def test_ca_00_9_script_se_niega_a_correr_fuera_de_local(monkeypatch):
     """CA-00.9: el script es solo para el entorno local; en prod las tablas las crea I03."""
     monkeypatch.setenv("APP_ENV", "prod")

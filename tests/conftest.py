@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 
 # Variables de specs/02-arquitectura.md que lee la app.
@@ -28,6 +30,17 @@ def credenciales_aws_falsas(monkeypatch):
     monkeypatch.setenv("AWS_SESSION_TOKEN", "testing")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
     monkeypatch.delenv("AWS_PROFILE", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def log_de_la_app_limpio():
+    """create_app() agrega un handler al logger "app"; cada prueba empieza y termina sin él."""
+    log = logging.getLogger("app")
+    log.handlers.clear()
+    log.setLevel(logging.NOTSET)
+    yield
+    log.handlers.clear()
+    log.setLevel(logging.NOTSET)
 
 
 @pytest.fixture(autouse=True)

@@ -72,7 +72,7 @@ docker compose up --build
 | `app` | 8080 | Servicio web: <http://localhost:8080/health> |
 | `notificador-local` | — | Consume la cola y llama al `handler` de la Lambda; los correos salen en su log |
 
-Mientras no exista `datos/barrios.csv` (tarea S1-08), usa la muestra:
+`inicializar` carga por defecto el catálogo real, `datos/barrios.csv`, con 342 barrios y sectores; su fuente está en [`datos/README.md`](datos/README.md). Para arrancar más rápido con solo 3 barrios, usa la muestra de las pruebas:
 
 ```bash
 BARRIOS_CSV=tests/datos/barrios_muestra.csv docker compose up --build
@@ -85,7 +85,7 @@ En PowerShell: `$env:BARRIOS_CSV="tests/datos/barrios_muestra.csv"; docker compo
 Con `docker compose up` corriendo, en otra terminal:
 
 1. La app responde:
-   `curl http://localhost:8080/health` → `{"estado":"ok"}`.
+   `curl http://localhost:8080/health` → `{"estado":"ok"}`. En cambio, `/docs` responde 404 (CA-00.16).
 2. Existen las tablas:
    `uv run python -c "import boto3; print(boto3.client('dynamodb', endpoint_url='http://localhost:8000', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').list_tables()['TableNames'])"`
    → `avisacorte-barrios`, `avisacorte-cortes` y `avisacorte-suscripciones`.
@@ -94,4 +94,4 @@ Con `docker compose up` corriendo, en otra terminal:
    → `avisacorte-avisos` y `avisacorte-avisos-dlq`.
 4. `notificador-local` consume la cola. Encola un mensaje de prueba:
    `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{\"version\": 1, \"tipo\": \"aviso\", \"corte_id\": \"PRUEBA\"}')"`
-   y revisa su log con `docker compose logs notificador-local`: debe mostrar el mensaje recibido. Mientras F03 no agregue manejadores, sale como "tipo sin manejador", se reintenta y, tras 3 recepciones, termina en la DLQ.
+   y revisa su log con `docker compose logs notificador-local`. Al arrancar debe decir `con correo CorreoLocal`, y después debe mostrar el mensaje recibido. Mientras F03 no agregue manejadores, sale como "tipo sin manejador", se reintenta y, tras 3 recepciones, termina en la DLQ.

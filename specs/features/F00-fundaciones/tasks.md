@@ -15,6 +15,18 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F00-T11** · Sam · CA-00.15 · Prueba de `una_vuelta` con moto; luego `lambda/notificador/local.py`
 - [x] **F00-T12** · Sam · CA-00.12 · `Dockerfile`, `docker-compose.yml`, `infra/local/elasticmq.conf` y procedimiento en `README.md`; ejecutar la verificación manual y anotar el resultado aquí
 
+Correcciones tras el primer `/verificar` (decisión 5 de la spec):
+
+- [x] **F00-T13** · Sam · CA-00.15 · `notificador-local` elige el correo con `correo_desde_entorno()` al arrancar y lo deja en `handler.CORREO`; prueba de que es `CorreoLocal`
+- [x] **F00-T14** · Sam · CA-00.5 · La app configura su log a nivel INFO en `create_app()`; prueba sin `caplog`
+- [x] **F00-T15** · Sam · CA-00.16 · Desactivar `/docs`, `/redoc` y `/openapi.json`; prueba de 404
+- [x] **F00-T16** · Sam · CA-00.17 · Guardia de imports de `lambda/notificador/`
+- [x] **F00-T17** · Sam · CA-00.1, CA-00.11, CA-00.14 · Arreglos menores:
+  - renombrar la prueba de CA-00.1;
+  - cambiar un correo de prueba de dominio real por uno de dominio reservado (`x.example`);
+  - probar el código de salida del script con un CSV inválido;
+  - poner al día el plan y el README.
+
 No hay tareas de Carlos: F00 no usa recursos de AWS.
 
 Verificación manual de F00-T12 (2026-11-16, Docker 28.5.1, con `BARRIOS_CSV=tests/datos/barrios_muestra.csv`):
@@ -25,5 +37,7 @@ Verificación manual de F00-T12 (2026-11-16, Docker 28.5.1, con `BARRIOS_CSV=tes
 4. Un mensaje `aviso` encolado a mano aparece en el log de `notificador-local` ("tipo sin manejador"); tras 3 recepciones (~75 s) pasa a la DLQ.
 
 Segunda corrida (2026-11-16, con el `datos/barrios.csv` real y el contrato ampliado, decisión 4 de la spec): `inicializar` cargó 342 barrios con sus cinco campos (por ejemplo `san-fernando-viejo` → `1910`, comuna `19`, `barrio`); `/health` 200; tablas y colas presentes; `notificador-local` procesó el mensaje de prueba.
+
+Tercera corrida (2026-11-16, tras F00-T13 a F00-T17, con la muestra): `/health` 200; `/docs` y `/openapi.json` 404 (CA-00.16); `notificador-local` arranca con "Escuchando … con correo CorreoLocal" (CA-00.15).
 
 Bloqueos: ninguno.

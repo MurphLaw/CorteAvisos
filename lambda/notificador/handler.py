@@ -8,11 +8,17 @@ import json
 import logging
 from collections.abc import Callable
 
+from notificador.correo import Correo
+
 log = logging.getLogger(__name__)
 log.setLevel(logging.INFO)
 
 # tipo de mensaje → función que lo procesa. Vacío hasta F03.
 MANEJADORES: dict[str, Callable[[dict], None]] = {}
+
+# Adaptador de correo que usan los manejadores. Se elige una vez:
+# notificador-local lo fija al arrancar (CA-00.15); en AWS lo fija F03 al cargar la Lambda.
+CORREO: Correo | None = None
 
 
 def procesar(registro: dict) -> bool:

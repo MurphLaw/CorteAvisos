@@ -1,9 +1,25 @@
+import logging
+import sys
+
 import boto3
 from fastapi import FastAPI
 
 from app.config import Settings
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
 from app.rutas import salud
+
+
+def configurar_logs() -> None:
+    """Log de app.* en INFO hacia stdout. Uvicorn solo configura sus propios loggers.
+
+    El formato JSON llega con S4-04.
+    """
+    log = logging.getLogger("app")
+    log.setLevel(logging.INFO)
+    if not log.handlers:
+        consola = logging.StreamHandler(sys.stdout)
+        consola.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        log.addHandler(consola)
 
 
 def crear_horarios(settings: Settings) -> Horarios:
@@ -20,8 +36,10 @@ def crear_horarios(settings: Settings) -> Horarios:
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Arma la app. Falla al arrancar si la configuración no es válida."""
     settings = settings or Settings()
+    configurar_logs()
 
-    app = FastAPI(title="AvisaCorte")
+    # Sin /docs, /redoc ni /openapi.json: no están en el contrato de rutas (CA-00.16).
+    app = FastAPI(title="AvisaCorte", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.horarios = crear_horarios(settings)
     app.include_router(salud.router)

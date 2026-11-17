@@ -53,7 +53,11 @@ def test_ca_00_14_local_enmascara_el_destinatario(caplog):
 
 @pytest.mark.parametrize(
     ("correo", "esperado"),
-    [("ana@ejemplo.com", "a***@ejemplo.com"), ("s@x.co", "s***@x.co"), ("sin-arroba", "***")],
+    [
+        ("ana@ejemplo.com", "a***@ejemplo.com"),
+        ("s@x.example", "s***@x.example"),
+        ("sin-arroba", "***"),
+    ],
 )
 def test_ca_00_14_enmascarar(correo, esperado):
     """CA-01.7: el correo se enmascara como s***@dominio.com."""
@@ -80,7 +84,7 @@ def test_ca_00_14_entorno_prod_elige_ses_con_remitente(monkeypatch):
 
 
 def test_ca_00_14_prod_sin_remitente_falla_nombrandolo(monkeypatch):
-    """CA-00.14: sin REMITENTE, la Lambda falla al cargar nombrando la variable."""
+    """CA-00.14: sin REMITENTE, correo_desde_entorno() falla nombrando la variable."""
     monkeypatch.setenv("APP_ENV", "prod")
 
     with pytest.raises(RuntimeError, match="REMITENTE"):

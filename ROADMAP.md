@@ -20,7 +20,7 @@ Hitos:
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [ ] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
-- [x] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 12 tareas) · ref: specs/features/F00-fundaciones/tasks.md
+- [x] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 17 tareas) · ref: specs/features/F00-fundaciones/tasks.md
 - [ ] **S1-10** · Carlos y Sam · Decidir la herramienta de infraestructura y aceptar o ajustar el ADR-0004 · ref: specs/decisiones/ADR-0004-terraform.md
 
 ## Semana 2 · Suscripciones (23–29 nov)
@@ -66,6 +66,15 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 - [ ] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
 - [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio
 - [ ] **X-03** · Sam · Responder las preguntas abiertas de F01, F02 y F03 (límite de barrios, aviso de corte actualizado, formato del correo)
+- [ ] **X-04** · Sam · F02: decidir `ActionAfterCompletion=DELETE` en los horarios únicos, o borrar y recrear al editar. Hoy los horarios quedan en el grupo después de dispararse, y reusar el nombre da `ConflictException` · ref: specs/features/F02-cortes-admin/spec.md
+- [ ] **X-05** · Sam · F01: decidir si `nombre` y `comuna` vacíos invalidan el catálogo. Hoy solo se valida `barrio_id` · ref: specs/features/F01-suscripcion/spec.md
+- [ ] **X-06** · Sam y Carlos · I03/I04: imagen de la app sin root, y `uvicorn` con `--proxy-headers`/`--forwarded-allow-ips` detrás del ALB para que las URLs salgan en `https` · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **X-07** · Sam · I04: empaquetar `lambda/` con la carpeta `notificador/` en la raíz del zip, y handler `notificador.handler.handler`; F03 fija `handler.CORREO` al cargar · ref: specs/infra/I04-entrega-continua.md
+- [ ] **X-08** · Sam · Menores de F00 · ref: specs/features/F00-fundaciones/plan.md
+  - `notificador-local` no revisa la respuesta de `delete_message_batch`.
+  - `arn_de_cola` toma la región de `AWS_REGION` y no de la URL.
+  - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
+  - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 
 ## Bitácora
 
@@ -88,3 +97,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · S1-08 · Catálogo `datos/barrios.csv` (342 barrios y sectores, 22 comunas) generado desde el Divipola de Planeación Municipal con `scripts/datos/generar_barrios.py`; fuente en `datos/README.md`.
 - 2026-11-16 · F00-T12 · Docker, compose y ElasticMQ; verificación manual CA-00.12 con el catálogo real. Contrato de `avisacorte-barrios` ampliado con `codigo_oficial` y `tipo`. 64 pruebas verdes. F00 completa (S1-09).
 - 2026-11-16 · `.gitattributes` con `eol=lf`: saltos de línea LF en todos los clones, también en Windows.
+- 2026-11-16 · F00-T13 a F00-T17 · Correcciones del primer `/verificar`: correo local conectado al arrancar `notificador-local`, log visible de la app, sin `/docs`, guardia de imports de la Lambda (CA-00.16 y CA-00.17 nuevos); faltantes X-04 a X-08. 82 pruebas verdes.

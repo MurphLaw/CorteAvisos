@@ -1,3 +1,6 @@
+import logging
+from datetime import UTC, datetime
+
 import pytest
 from pydantic import ValidationError
 
@@ -25,6 +28,41 @@ def test_ca_00_5_local_usa_horarios_local():
     app = create_app()
 
     assert isinstance(app.state.horarios, HorariosLocal)
+
+
+def test_ca_00_5_el_log_de_la_app_se_ve_en_consola():
+    """CA-00.5: create_app() deja el log de app.* en INFO con un handler a consola.
+
+    Sin esto, bajo uvicorn el log de HorariosLocal se pierde: la raíz queda en WARNING.
+    """
+    create_app()
+
+    log = logging.getLogger("app")
+    assert logging.getLogger("app.horarios").isEnabledFor(logging.INFO)
+    assert any(isinstance(h, logging.StreamHandler) for h in log.handlers)
+
+
+def test_ca_00_5_el_horario_local_sale_por_stdout(capsys):
+    """CA-00.5: tras create_app(), el log de HorariosLocal llega de verdad a stdout."""
+    app = create_app()
+
+    app.state.horarios.crear_unico(
+        "avisacorte-recordatorio-01JDPRUEBA",
+        datetime(2026, 12, 3, 13, 0, tzinfo=UTC),
+        {"version": 1, "tipo": "recordatorio", "corte_id": "01JDPRUEBA"},
+    )
+
+    salida = capsys.readouterr().out
+    assert "INFO app.horarios" in salida
+    assert "avisacorte-recordatorio-01JDPRUEBA" in salida
+
+
+def test_ca_00_5_create_app_no_duplica_el_handler_del_log():
+    """CA-00.5: crear la app varias veces no repite las líneas del log."""
+    create_app()
+    create_app()
+
+    assert len(logging.getLogger("app").handlers) == 1
 
 
 def test_ca_00_5_prod_usa_horarios_scheduler():

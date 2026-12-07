@@ -3,7 +3,7 @@
 Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina con pruebas pasando. El orden importa: primero las pruebas del criterio.
 
 - [x] **F01-T01** · Sam · CA-01.16 · Pruebas del cargador con `nombre` o `comuna` vacíos; luego la validación en `scripts/local/inicializar.py` y la nota en `datos/README.md`
-- [ ] **F01-T02** · Sam · CA-01.10, CA-01.11 · Pruebas de `app/tokens.py`: ida y vuelta, alterado, vencido, propósito cruzado, otra clave y malformado; luego el módulo
+- [x] **F01-T02** · Sam · CA-01.10, CA-01.11 · Pruebas de `app/tokens.py`: ida y vuelta, alterado, vencido, propósito cruzado, otra clave y malformado; luego el módulo
 - [ ] **F01-T03** · Sam · CA-01.12 · Pruebas de la clave (local sin SSM, `prod` con moto `ssm`, `prod` sin parámetro); luego `app/clave.py`, su conexión en `create_app()`, el extra `ssm` de moto y el ajuste de las pruebas de `prod` existentes
 - [ ] **F01-T04** · Sam · CA-01.14 · Pruebas del catálogo (una sola lectura, paginación, orden por comuna y por nombre); luego `app/catalogo.py` y su conexión en `create_app()`
 - [ ] **F01-T05** · Sam · CA-01.4, CA-01.5, CA-01.7, CA-01.8, CA-01.9 · Pruebas del repositorio con moto (normalizar, guardar sin tocar las `confirmada`, confirmar solo las que existen, baja por el índice `por-email`); luego `app/suscripciones.py` y `app/cola.py`

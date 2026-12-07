@@ -2,14 +2,17 @@ import logging
 import sys
 
 import boto3
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
-from app.aws import cliente_dynamodb
+from app.aws import cliente_dynamodb, cliente_sqs
 from app.catalogo import Catalogo
 from app.clave import leer_clave
 from app.config import Settings
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
-from app.rutas import salud
+from app.rutas import salud, suscripciones
+from app.suscripciones import Suscripciones
 
 
 def configurar_logs() -> None:
@@ -36,6 +39,22 @@ def crear_horarios(settings: Settings) -> Horarios:
     )
 
 
+def motivo_de_validacion(error: RequestValidationError) -> str:
+    """Motivo en español del primer error de FastAPI/Pydantic (CA-01.2)."""
+    primero = error.errors()[0]
+    ubicacion = primero.get("loc", ())
+    if primero.get("type") == "json_invalid" or tuple(ubicacion) == ("body",):
+        return "La petición debe ser JSON con los campos email y barrios."
+    campo = next((str(p) for p in ubicacion[1:] if isinstance(p, str)), "")
+    if primero.get("type") == "missing":
+        return f"Falta el campo {campo}."
+    return f"El campo {campo} no es válido."
+
+
+async def datos_invalidos(request: Request, error: RequestValidationError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"mensaje": motivo_de_validacion(error)})
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Arma la app. Falla al arrancar si la configuración no es válida."""
     settings = settings or Settings()
@@ -49,5 +68,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.dynamodb = cliente_dynamodb(settings)
     # Se lee la primera vez que se usa, no al arrancar (CA-01.14).
     app.state.catalogo = Catalogo(app.state.dynamodb, settings.tabla_barrios)
+    app.state.suscripciones = Suscripciones(app.state.dynamodb, settings.tabla_suscripciones)
+    app.state.sqs = cliente_sqs(settings)
+    app.add_exception_handler(RequestValidationError, datos_invalidos)
     app.include_router(salud.router)
+    app.include_router(suscripciones.router)
     return app

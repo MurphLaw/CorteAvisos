@@ -109,3 +109,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-06 · F01-T03 · Clave de tokens: constante en local, SSM `SecureString` descifrado una vez al arrancar en `prod` (CA-01.12); moto con `ssm`; 123 pruebas verdes.
 - 2026-12-06 · F01-T04 · Catálogo de barrios en memoria: una lectura por proceso, paginada y segura entre hilos, orden por comuna y por nombre sin tildes (CA-01.14); 132 pruebas verdes.
 - 2026-12-06 · F01-T05 · Repositorio de suscripciones (guardar sin tocar las confirmadas, confirmar sin crear, baja por `por-email`) y cola; formato de fecha UTC fijado en `02-arquitectura.md`; 160 pruebas verdes.
+- 2026-12-06 · F01-T06 · `POST /api/suscripciones`: 202, 422 con el motivo en español, 503 si fallan DynamoDB o SQS, y una sola lectura del catálogo (CA-01.1 a CA-01.6, CA-01.14); 183 pruebas verdes.

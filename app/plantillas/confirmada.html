@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Suscripción confirmada{% endblock %}
+{% block contenido %}
+<h1>Suscripción confirmada</h1>
+<p>Te avisaremos por correo de los cortes programados en:</p>
+<ul>
+  {% for nombre in barrios %}<li>{{ nombre }}</li>{% endfor %}
+</ul>
+<p>Cada aviso trae un enlace para darte de baja cuando quieras.</p>
+{% endblock %}

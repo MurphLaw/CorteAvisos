@@ -11,7 +11,7 @@ from app.catalogo import Catalogo
 from app.clave import leer_clave
 from app.config import Settings
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
-from app.rutas import salud, suscripciones
+from app.rutas import paginas, salud, suscripciones
 from app.suscripciones import Suscripciones
 
 
@@ -73,4 +73,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, datos_invalidos)
     app.include_router(salud.router)
     app.include_router(suscripciones.router)
+    app.include_router(paginas.router)
     return app

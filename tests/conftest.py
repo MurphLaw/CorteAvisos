@@ -1,6 +1,14 @@
+import json
 import logging
 
+import boto3
 import pytest
+from fastapi.testclient import TestClient
+from moto import mock_aws
+
+from app.config import Settings
+from app.main import create_app
+from scripts.local.inicializar import inicializar
 
 # Variables de specs/02-arquitectura.md que lee la app.
 VARIABLES_APP = [
@@ -56,8 +64,6 @@ CLAVE_PROD = "clave-de-prueba-para-prod"
 
 
 def settings_prod(**cambios):
-    from app.config import Settings
-
     valores = {
         "app_env": "prod",
         "cola_avisos_url": "https://sqs.us-east-1.amazonaws.com/123456789012/avisacorte-avisos",
@@ -71,10 +77,58 @@ def settings_prod(**cambios):
 @pytest.fixture
 def ssm_con_clave():
     """SSM simulado con el parámetro SecureString de la clave de tokens (CA-I03.3)."""
-    import boto3
-    from moto import mock_aws
-
     with mock_aws():
         ssm = boto3.client("ssm", region_name="us-east-1")
         ssm.put_parameter(Name=PARAM_CLAVE, Value=CLAVE_PROD, Type="SecureString")
         yield ssm
+
+
+# App en prod contra moto, para las pruebas de rutas de F01.
+ANA = "ana@ejemplo.com"
+TABLA_SUSCRIPCIONES = "avisacorte-suscripciones"
+CATALOGO = (
+    "barrio_id,codigo_oficial,nombre,comuna,tipo\n"
+    "alameda,0901,Alameda,9,barrio\n"
+    "el-ingenio,1709,El Ingenio,17,barrio\n"
+    "san-fernando-viejo,1910,San Fernando Viejo,19,barrio\n"
+    "granada,0201,Granada,2,barrio\n"
+    "versalles,0202,Versalles,2,barrio\n"
+    "el-lido,1901,El Lido,19,barrio\n"
+)
+
+
+class Entorno:
+    def __init__(self, dynamodb, sqs, cola_url, app):
+        self.dynamodb, self.sqs, self.cola_url, self.app = dynamodb, sqs, cola_url, app
+        self.cliente = TestClient(app)
+
+    def suscripciones(self) -> dict[tuple[str, str], dict[str, str]]:
+        items = self.dynamodb.scan(TableName=TABLA_SUSCRIPCIONES)["Items"]
+        return {
+            (i["barrio_id"]["S"], i["email"]["S"]): {
+                "estado": i["estado"]["S"],
+                "creado_en": i["creado_en"]["S"],
+            }
+            for i in items
+        }
+
+    def mensajes(self) -> list[dict]:
+        recibidos = []
+        while True:
+            lote = self.sqs.receive_message(QueueUrl=self.cola_url, MaxNumberOfMessages=10)
+            if not lote.get("Messages"):
+                return recibidos
+            recibidos += [json.loads(m["Body"]) for m in lote["Messages"]]
+
+
+@pytest.fixture
+def entorno(ssm_con_clave, tmp_path):
+    """App en prod contra moto: tablas, catálogo de 6 barrios, cola y clave en SSM."""
+    csv = tmp_path / "barrios.csv"
+    csv.write_text(CATALOGO, encoding="utf-8")
+    dynamodb = boto3.client("dynamodb", region_name="us-east-1")
+    inicializar(dynamodb, Settings(), csv)
+    sqs = boto3.client("sqs", region_name="us-east-1")
+    cola_url = sqs.create_queue(QueueName="avisacorte-avisos")["QueueUrl"]
+    app = create_app(settings_prod(cola_avisos_url=cola_url))
+    return Entorno(dynamodb, sqs, cola_url, app)

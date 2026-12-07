@@ -1,73 +1,17 @@
 """POST /api/suscripciones (F01, CA-01.1 a CA-01.6; CA-01.14 a través de la ruta)."""
 
-import json
 import logging
 import re
 
-import boto3
 import pytest
-from fastapi.testclient import TestClient
 
 from app.cola import mensaje_confirmacion
-from app.config import Settings
-from app.main import create_app
-from scripts.local.inicializar import inicializar
-from tests.conftest import settings_prod
+from tests.conftest import ANA, TABLA_SUSCRIPCIONES
 
 RUTA = "/api/suscripciones"
 REVISA = {"mensaje": "Revisa tu correo"}
-ANA = "ana@ejemplo.com"
-TABLA = "avisacorte-suscripciones"
 UTC_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 SEIS_BARRIOS = ["alameda", "el-ingenio", "san-fernando-viejo", "granada", "versalles", "el-lido"]
-CATALOGO = (
-    "barrio_id,codigo_oficial,nombre,comuna,tipo\n"
-    "alameda,0901,Alameda,9,barrio\n"
-    "el-ingenio,1709,El Ingenio,17,barrio\n"
-    "san-fernando-viejo,1910,San Fernando Viejo,19,barrio\n"
-    "granada,0201,Granada,2,barrio\n"
-    "versalles,0202,Versalles,2,barrio\n"
-    "el-lido,1901,El Lido,19,barrio\n"
-)
-
-
-class Entorno:
-    def __init__(self, dynamodb, sqs, cola_url, app):
-        self.dynamodb, self.sqs, self.cola_url, self.app = dynamodb, sqs, cola_url, app
-        self.cliente = TestClient(app)
-
-    def suscripciones(self) -> dict[tuple[str, str], dict[str, str]]:
-        items = self.dynamodb.scan(TableName=TABLA)["Items"]
-        return {
-            (i["barrio_id"]["S"], i["email"]["S"]): {
-                "estado": i["estado"]["S"],
-                "creado_en": i["creado_en"]["S"],
-            }
-            for i in items
-        }
-
-    def mensajes(self) -> list[dict]:
-        recibidos = []
-        while True:
-            lote = self.sqs.receive_message(QueueUrl=self.cola_url, MaxNumberOfMessages=10)
-            if not lote.get("Messages"):
-                return recibidos
-            recibidos += [json.loads(m["Body"]) for m in lote["Messages"]]
-
-
-@pytest.fixture
-def entorno(ssm_con_clave, tmp_path):
-    """App en prod contra moto: tablas, catálogo de 6 barrios, cola y clave en SSM."""
-    csv = tmp_path / "barrios.csv"
-    csv.write_text(CATALOGO, encoding="utf-8")
-    dynamodb = boto3.client("dynamodb", region_name="us-east-1")
-    inicializar(dynamodb, Settings(), csv)
-    sqs = boto3.client("sqs", region_name="us-east-1")
-    cola_url = sqs.create_queue(QueueName="avisacorte-avisos")["QueueUrl"]
-    app = create_app(settings_prod(cola_avisos_url=cola_url))
-    return Entorno(dynamodb, sqs, cola_url, app)
-
-
 # CA-01.1
 
 
@@ -235,7 +179,7 @@ def test_ca_01_6_si_falla_la_cola_responde_503_y_registra_enmascarado(entorno, c
     assert ANA not in caplog.text
 
 
-@pytest.mark.parametrize("tabla", [TABLA, "avisacorte-barrios"])
+@pytest.mark.parametrize("tabla", [TABLA_SUSCRIPCIONES, "avisacorte-barrios"])
 def test_ca_01_6_si_falla_dynamodb_responde_503(entorno, tabla):
     """CA-01.6: si falta la tabla de suscripciones o la del catálogo, 503 y nada encolado."""
     entorno.dynamodb.delete_table(TableName=tabla)

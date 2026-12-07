@@ -13,10 +13,14 @@ from tests.conftest import CLAVE_PROD, PARAM_CLAVE, settings_prod
 def test_ca_01_12_local_usa_la_clave_fija_sin_llamar_a_ssm(monkeypatch):
     """CA-01.12: con APP_ENV=local la clave es la constante y no se crea un cliente de SSM."""
 
-    def sin_aws(servicio, *args, **kwargs):
-        raise AssertionError(f"En local no se crea el cliente de {servicio}")
+    original = boto3.client
 
-    monkeypatch.setattr("app.clave.boto3.client", sin_aws)
+    def sin_ssm(servicio, *args, **kwargs):
+        if servicio == "ssm":
+            raise AssertionError("En local no se crea el cliente de SSM")
+        return original(servicio, *args, **kwargs)
+
+    monkeypatch.setattr("app.clave.boto3.client", sin_ssm)
 
     app = create_app(Settings())
 

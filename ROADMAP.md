@@ -107,3 +107,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-06 · F01-T01 · El cargador del catálogo rechaza filas con `nombre` o `comuna` vacíos (CA-01.16); 86 pruebas verdes.
 - 2026-12-06 · F01-T02 · `app/tokens.py`: firma y verificación HMAC con biblioteca estándar, formato fijado para F03 (CA-01.10, CA-01.11); 118 pruebas verdes.
 - 2026-12-06 · F01-T03 · Clave de tokens: constante en local, SSM `SecureString` descifrado una vez al arrancar en `prod` (CA-01.12); moto con `ssm`; 123 pruebas verdes.
+- 2026-12-06 · F01-T04 · Catálogo de barrios en memoria: una lectura por proceso, paginada y segura entre hilos, orden por comuna y por nombre sin tildes (CA-01.14); 132 pruebas verdes.

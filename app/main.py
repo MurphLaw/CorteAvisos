@@ -4,6 +4,8 @@ import sys
 import boto3
 from fastapi import FastAPI
 
+from app.aws import cliente_dynamodb
+from app.catalogo import Catalogo
 from app.clave import leer_clave
 from app.config import Settings
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
@@ -44,5 +46,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.horarios = crear_horarios(settings)
     app.state.clave = leer_clave(settings)
+    app.state.dynamodb = cliente_dynamodb(settings)
+    # Se lee la primera vez que se usa, no al arrancar (CA-01.14).
+    app.state.catalogo = Catalogo(app.state.dynamodb, settings.tabla_barrios)
     app.include_router(salud.router)
     return app

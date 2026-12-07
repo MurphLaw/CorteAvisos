@@ -29,11 +29,11 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 
 | Método y ruta | Quién | Respuesta |
 | --- | --- | --- |
-| `GET /` | Público | HTML con los próximos cortes y el formulario de suscripción |
+| `GET /` | Público | HTML con los próximos cortes (F04) y el formulario de suscripción (F01) |
 | `GET /cortes?barrio=<barrio_id>` | Público | HTML con los próximos cortes del barrio |
-| `POST /api/suscripciones` | Público | 202 con `{"mensaje": "Revisa tu correo"}`; 422 si los datos no son válidos |
-| `GET /confirmar?token=…` | Público | HTML de confirmación o de enlace inválido |
-| `GET /baja?token=…` | Público | HTML de baja confirmada o de enlace inválido |
+| `POST /api/suscripciones` | Público | Cuerpo JSON `{"email": "…", "barrios": ["<barrio_id>", …]}` (1 a 5 barrios distintos). 202 con `{"mensaje": "Revisa tu correo"}`; 422 con `{"mensaje": "<motivo>"}` si los datos no son válidos; 503 con `{"mensaje": …}` si fallan DynamoDB o SQS |
+| `GET /confirmar?token=…` | Público | HTML: 200 confirmada; 404 si ya no hay suscripciones que confirmar; 400 si el enlace no es válido |
+| `GET /baja?token=…` | Público | HTML: 200 baja confirmada (también si se repite); 400 si el enlace no es válido |
 | `GET /admin` | Admin (Cognito en el ALB) | HTML con la lista de cortes y el formulario |
 | `POST /admin/cortes` | Admin | Crea un corte; redirige a `/admin` |
 | `POST /admin/cortes/{corte_id}` | Admin | Edita un corte |
@@ -41,6 +41,19 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 | `GET /health` | ALB | 200 `{"estado": "ok"}` |
 
 En `/admin`, la app lee la identidad del encabezado `x-amzn-oidc-data` que agrega el ALB. En local (`APP_ENV=local`) usa un administrador simulado.
+
+El catálogo de barrios se lee de `avisacorte-barrios` una sola vez por proceso y queda en memoria (F01, CA-01.14).
+
+## Tokens de confirmación y baja
+
+Los firma la app (pruebas) y la Lambda (correos), y los verifica la app en `/confirmar` y `/baja` (F01, CA-01.10 y CA-01.11).
+
+- Formato: `<carga>.<firma>`, ambos en base64url sin relleno.
+- Carga: JSON con `p` (`confirmar` o `baja`), `e` (correo normalizado), `b` (lista de `barrio_id`, solo para `confirmar`) y `t` (emitido, segundos epoch, solo para `confirmar`).
+- Firma: HMAC-SHA256 de la carga (los bytes en base64url) con la clave del parámetro `PARAM_CLAVE_TOKENS`, comparada en tiempo constante.
+- Vigencia: `confirmar`, 48 h desde `t`; `baja`, no vence.
+- Solo biblioteca estándar. La app tiene `app/tokens.py` y la Lambda su propia copia, con una prueba que verifica que ambas producen y aceptan los mismos tokens.
+- La carga no va cifrada: el token no se escribe en los logs.
 
 ## Mensajes en la cola `avisacorte-avisos`
 
@@ -74,7 +87,7 @@ Todos llevan `"version": 1`.
 | `COLA_AVISOS_URL` | URL de SQS | Cola de avisos |
 | `SCHEDULER_GRUPO` | `avisacorte` | Grupo de horarios |
 | `SCHEDULER_ROL_ARN` | ARN del rol que usa Scheduler para escribir en la cola | Destino de los recordatorios |
-| `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro de SSM |
+| `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro `SecureString` de SSM, que se lee una vez al arrancar. Con `APP_ENV=local` no se lee: se usa una clave fija de desarrollo, que no es secreta |
 | `REMITENTE` | `avisos@cortes.tu-dominio.com` | Remitente de SES (solo Lambda) |
 | `URL_PUBLICA` | `https://cortes.tu-dominio.com` | Enlaces en los correos |
 | `HORAS_RECORDATORIO` | `12` | Anticipación del recordatorio; se baja para la demo |
@@ -95,5 +108,5 @@ Todos llevan `"version": 1`.
 - En local, Scheduler y SES se reemplazan por adaptadores que escriben en el log. El adaptador local de SES lo usa `notificador-local`, así que los correos se ven en su consola.
 - La Lambda se prueba con pytest y moto. En local no hay emulación de Lambda: `notificador-local` hace polling a ElasticMQ y llama al mismo `handler`, borrando los mensajes que no quedan en `batchItemFailures`.
 - La Lambda depende solo de la biblioteca estándar y de boto3. Lee su configuración de `os.environ`.
-- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,codigo_oficial,nombre,comuna,tipo`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), `codigo_oficial` tiene 4 dígitos y `tipo` es `barrio` o `sector`. Lo genera `scripts/datos/generar_barrios.py` (ver `datos/README.md`).
+- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,codigo_oficial,nombre,comuna,tipo`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), `codigo_oficial` tiene 4 dígitos, `nombre` y `comuna` no están vacíos y `tipo` es `barrio` o `sector`. Lo genera `scripts/datos/generar_barrios.py` (ver `datos/README.md`).
 - El destino de los horarios de Scheduler es el ARN de la cola, derivado de `COLA_AVISOS_URL`.

@@ -25,7 +25,7 @@ Hitos:
 
 ## Semana 2 · Suscripciones (23–29 nov)
 
-- [ ] **S2-01** · Sam · `/planificar` y `/implementar` F01: suscripción, confirmación y baja · ref: specs/features/F01-suscripcion/
+- [ ] **S2-01** · Sam · `/implementar` F01: suscripción, confirmación y baja (plan listo, 10 tareas de código y 2 de Carlos) · ref: specs/features/F01-suscripcion/tasks.md
 - [ ] **S2-02** · Sam · `ci.yml`: ruff y pytest en cada pull request · ref: specs/infra/I04-entrega-continua.md
 - [ ] **S2-03** · Carlos · Explorar DynamoDB y SSM en la consola, y validar el modelo de datos con Sam · ref: specs/02-arquitectura.md
 - [ ] **S2-04** · Carlos · Terraform `datos/`: bucket de estado, tablas e índices, parámetro de la clave de tokens · ref: specs/infra/I03-plataforma-de-la-app.md
@@ -75,6 +75,8 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - `arn_de_cola` toma la región de `AWS_REGION` y no de la URL.
   - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
+- [ ] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda · ref: specs/features/F01-suscripcion/plan.md
+- [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. El script de carga solo corre en local: decidir entre `aws_dynamodb_table_item` en Terraform o un script de carga para `prod` · ref: specs/infra/I03-plataforma-de-la-app.md
 
 ## Bitácora
 
@@ -101,3 +103,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · F00 · `/verificar` aprobado en la segunda revisión de `revisor-spec`, sin hallazgos bloqueantes ni importantes. Spec en estado "Implementada".
 - 2026-12-06 · S1-07 · Spec F01 refinada y en revisión: 15 criterios (antes 7), con formato de token, idempotencia, clave local y catálogo en memoria; 3 preguntas abiertas.
 - 2026-12-06 · S1-07 · F01 aprobada por Sam: límite de 5 barrios, clave fija en local y validación de `nombre` y `comuna` en el catálogo (CA-01.16, cierra X-05). Faltan F02–F04.
+- 2026-12-06 · S2-01 · F01 planificada: `plan.md` y `tasks.md` (F01-T01 a F01-T12); contratos de `POST /api/suscripciones`, códigos de `/confirmar` y `/baja` y formato del token en `02-arquitectura.md`; faltantes X-09 (tokens en la Lambda) y X-10 (catálogo en AWS).

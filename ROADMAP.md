@@ -65,9 +65,9 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 
 - [ ] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
 - [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio
-- [ ] **X-03** · Sam · Responder las preguntas abiertas de F01, F02 y F03 (límite de barrios, aviso de corte actualizado, formato del correo)
+- [ ] **X-03** · Sam · Responder las preguntas abiertas de F02 y F03 (aviso de corte actualizado, formato del correo). Las de F01 se resolvieron el 2026-12-06
 - [ ] **X-04** · Sam · F02: decidir `ActionAfterCompletion=DELETE` en los horarios únicos, o borrar y recrear al editar. Hoy los horarios quedan en el grupo después de dispararse, y reusar el nombre da `ConflictException` · ref: specs/features/F02-cortes-admin/spec.md
-- [ ] **X-05** · Sam · F01: decidir si `nombre` y `comuna` vacíos invalidan el catálogo. Hoy solo se valida `barrio_id` · ref: specs/features/F01-suscripcion/spec.md
+- [x] **X-05** · Sam · F01: decidir si `nombre` y `comuna` vacíos invalidan el catálogo. Decidido: sí, en CA-01.16 de F01 · ref: specs/features/F01-suscripcion/spec.md
 - [ ] **X-06** · Sam y Carlos · I03/I04: imagen de la app sin root, y `uvicorn` con `--proxy-headers`/`--forwarded-allow-ips` detrás del ALB para que las URLs salgan en `https` · ref: specs/infra/I03-plataforma-de-la-app.md
 - [ ] **X-07** · Sam · I04: empaquetar `lambda/` con la carpeta `notificador/` en la raíz del zip, y handler `notificador.handler.handler`; F03 fija `handler.CORREO` al cargar · ref: specs/infra/I04-entrega-continua.md
 - [ ] **X-08** · Sam · Menores de F00 · ref: specs/features/F00-fundaciones/plan.md
@@ -99,3 +99,5 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-11-16 · `.gitattributes` con `eol=lf`: saltos de línea LF en todos los clones, también en Windows.
 - 2026-11-16 · F00-T13 a F00-T17 · Correcciones del primer `/verificar`: correo local conectado al arrancar `notificador-local`, log visible de la app, sin `/docs`, guardia de imports de la Lambda (CA-00.16 y CA-00.17 nuevos); faltantes X-04 a X-08. 82 pruebas verdes.
 - 2026-11-16 · F00 · `/verificar` aprobado en la segunda revisión de `revisor-spec`, sin hallazgos bloqueantes ni importantes. Spec en estado "Implementada".
+- 2026-12-06 · S1-07 · Spec F01 refinada y en revisión: 15 criterios (antes 7), con formato de token, idempotencia, clave local y catálogo en memoria; 3 preguntas abiertas.
+- 2026-12-06 · S1-07 · F01 aprobada por Sam: límite de 5 barrios, clave fija en local y validación de `nombre` y `comuna` en el catálogo (CA-01.16, cierra X-05). Faltan F02–F04.

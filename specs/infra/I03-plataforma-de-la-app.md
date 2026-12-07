@@ -12,7 +12,7 @@ Semana 2:
 
 - **CA-I03.1** Estado remoto de Terraform en un bucket S3 `avisacorte-tfstate-<id>` con versionado y cifrado, y bloqueo de estado.
 - **CA-I03.2** Tablas `avisacorte-barrios`, `avisacorte-suscripciones` (índice `por-email`) y `avisacorte-cortes` (índice `por-mes`), en modo on-demand.
-- **CA-I03.3** Parámetro `SecureString` `/avisacorte/clave-tokens` en SSM con un valor aleatorio de 32 bytes, generado fuera del repositorio.
+- **CA-I03.3** Parámetro `SecureString` `/avisacorte/clave-tokens` en SSM con un valor aleatorio de 32 bytes codificado en base64 (por ejemplo, `openssl rand -base64 32`), generado fuera del repositorio. La app y la Lambda usan ese texto tal cual como clave, sin decodificarlo (contrato "Tokens" de `specs/02-arquitectura.md`).
 
 Semana 3:
 
@@ -24,7 +24,7 @@ Semana 3:
 
 Semana 4:
 
-- **CA-I03.9** Clúster de ECS `avisacorte` y servicio `web` en Fargate (0,25 vCPU, 0,5 GB), en subredes públicas de la VPC por defecto con IP pública, y grupo de seguridad que solo acepta tráfico del ALB.
+- **CA-I03.9** Clúster de ECS `avisacorte` y servicio `web` en Fargate (0,25 vCPU, 0,5 GB), en subredes públicas de la VPC por defecto con IP pública, y grupo de seguridad que solo acepta tráfico del ALB. La definición de tarea fija `APP_ENV=prod` de forma explícita: si falta, la app arranca en modo local y firma los tokens con la clave de desarrollo, que es pública.
 - **CA-I03.10** ALB `avisacorte-alb` en dos zonas: el listener 80 redirige a 443; el 443 usa el certificado de I02; la regla `/admin*` autentica con Cognito antes de reenviar; el health check es `/health`.
 - **CA-I03.11** El servicio usa rolling update (mínimo 100 %, máximo 200 %) con circuit breaker y rollback activados.
 - **CA-I03.12** Roles en la ruta `/avisacorte/` con el límite de permisos: ejecución de tareas (ECR y logs), tarea web (tablas, cola, Scheduler, SSM y `iam:PassRole` solo sobre el rol del Scheduler) y Lambda (tablas en lectura, cola, SES, SSM y logs).

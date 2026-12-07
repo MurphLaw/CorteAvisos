@@ -18,7 +18,7 @@ Deja el esqueleto sobre el que se construyen F01–F04: proyecto Python reproduc
   - Esqueleto de `lambda/notificador/` con su `handler` y pruebas con moto.
 - Fuera:
   - Lógica de negocio: suscripciones, cortes, fan-out y plantillas de correo (F01–F04).
-  - Logs en JSON (S4-04) y enmascarado de correos en la app (CA-01.7, F01). La Lambda ya enmascara el destinatario en su correo local (CA-00.14), porque ese correo va al log.
+  - Logs en JSON (S4-04) y enmascarado de correos en la app (CA-01.15, F01). La Lambda ya enmascara el destinatario en su correo local (CA-00.14), porque ese correo va al log.
   - Lectura de la clave de tokens desde SSM (llega con F01).
   - CI en GitHub Actions (S2-02) y empaquetado o despliegue de la imagen y la Lambda (I04).
   - Infraestructura real en AWS (I03).

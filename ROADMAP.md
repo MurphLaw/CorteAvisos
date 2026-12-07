@@ -76,6 +76,7 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 - [ ] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda · ref: specs/features/F01-suscripcion/plan.md
+- [ ] **X-11** · Carlos · Revisar y aceptar el ADR-0006 (`Scan` del catálogo, una vez por proceso) y los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
 - [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. El script de carga solo corre en local: decidir entre `aws_dynamodb_table_item` en Terraform o un script de carga para `prod` · ref: specs/infra/I03-plataforma-de-la-app.md
 
 ## Bitácora
@@ -113,4 +114,6 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-06 · F01-T07 · `GET /confirmar` (200, 404, 400) y `GET /baja` (200, 400) con plantillas Jinja2; dependencia `jinja2` (CA-01.7 a CA-01.10); 203 pruebas verdes.
 - 2026-12-06 · F01-T08 · `GET /` con el formulario (casillas por comuna y `fetch` a la API) y el pie que cita el Divipola (CA-01.13, CA-01.14); 209 pruebas verdes.
 - 2026-12-06 · F01-T09 · Logs sin correos completos ni tokens: `FiltroTokens` en el log de acceso de uvicorn (comprobado con uvicorn real) y `configurar_logs()` en `app/logs.py` (CA-01.15); 220 pruebas verdes.
-- 2026-12-06 · F01-T10 · Verificación manual en `docker compose` con el catálogo real: suscripción, confirmación, baja y logs según la spec; procedimiento en `README.md`. Falta el clic en un navegador real. F01-T01 a F01-T10 completas; quedan F01-T11 y F01-T12 (Carlos).
+- 2026-12-06 · F01-T10 · Verificación manual en `docker compose` con el catálogo real: suscripción, confirmación, baja y logs según la spec; procedimiento en `README.md`. Falta el clic en un navegador real, así que F01-T10 sigue abierta. Quedan F01-T11 y F01-T12 (Carlos).
+- 2026-12-06 · F01 · `/verificar`: pruebas y lint verdes, 16/16 criterios con prueba; `revisor-spec` no aprueba todavía (Scan del catálogo sin ADR, F01-T10 incompleta, `t` sin tipo en el contrato de tokens). Spec sigue en "Aprobada".
+- 2026-12-06 · F01-T13 a F01-T17 · Correcciones del primer `/verificar`: ADR-0006 (Scan del catálogo, falta Carlos), contrato de tokens precisado, CA-01.17 (503 en español en las páginas), `no-referrer`, motivo del 422 recortado, horas del recordatorio configurables y trazabilidad; faltante X-11. 228 pruebas verdes.

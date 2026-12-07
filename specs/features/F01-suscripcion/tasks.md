@@ -11,7 +11,16 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F01-T07** · Sam · CA-01.7, CA-01.8, CA-01.9, CA-01.10 · Pruebas de `GET /confirmar` y `GET /baja`; luego `app/rutas/paginas.py`, `jinja2` y las plantillas de resultado
 - [x] **F01-T08** · Sam · CA-01.13 · Prueba de `GET /`; luego `inicio.html` (casillas por comuna y `fetch`) y `base.html` con el pie que cita la fuente del catálogo
 - [x] **F01-T09** · Sam · CA-01.15 · Pruebas de `enmascarar`, de `FiltroTokens` y de los flujos sin correo completo ni token en los logs; luego `app/logs.py` (`configurar_logs()` pasa allí desde `main.py`)
-- [x] **F01-T10** · Sam · CA-01.1, CA-01.7, CA-01.9 · Verificación manual en `docker compose`: suscribirse desde el navegador, ver el mensaje `confirmacion` en `notificador-local` (irá a la DLQ hasta F03) y la suscripción `pendiente`, y abrir `/confirmar` y `/baja` con tokens firmados a mano con la clave local. Anotar el procedimiento en `README.md` y el resultado aquí
+- [ ] **F01-T10** · Sam · CA-01.1, CA-01.7, CA-01.9, CA-01.13 (JavaScript) · Verificación manual en `docker compose`: suscribirse desde el navegador, ver el mensaje `confirmacion` en `notificador-local` (irá a la DLQ hasta F03) y la suscripción `pendiente`, y abrir `/confirmar` y `/baja` con tokens firmados a mano con la clave local. Anotar el procedimiento en `README.md` y el resultado aquí
+
+Correcciones tras el primer `/verificar` (decisión 5 de la spec):
+
+- [x] **F01-T13** · Sam · CA-01.14 · ADR-0006, que autoriza el `Scan` del catálogo (falta el visto bueno de Carlos, X-11); excepción anotada en ADR-0002, en `02-arquitectura.md` y en la checklist de `/verificar`
+- [x] **F01-T14** · Sam · CA-01.11 · Contrato de tokens: `t` entero, clave tal cual sin decodificar, forma de los enlaces y lectura también desde la Lambda. I03: clave en base64 y `APP_ENV=prod` explícito. Referencias corregidas en F00, F02, F03 y `lambda/notificador/correo.py`
+- [x] **F01-T15** · Sam · CA-01.17 · Pruebas de 503 en `GET /`, `/confirmar` y `/baja`; luego el manejador de errores de AWS, la plantilla y `app/rutas/errores.py` (solo el código del error en el log)
+- [x] **F01-T16** · Sam · CA-01.15, CA-01.2, CA-01.13 · `no-referrer` en `base.html`; el motivo del 422 recorta los `barrio_id` largos; la portada toma las horas de `HORAS_RECORDATORIO`
+- [x] **F01-T17** · Sam · CA-01.6, CA-01.16, CA-01.13 · Trazabilidad: la prueba del 503 por DynamoDB revisa el log; prueba de CA-01.16 sobre el catálogo real; el pie pasa a ser parte de CA-01.13
+
 - [ ] **F01-T11** · Carlos · (infra) · Tablas y parámetro `SecureString` `/avisacorte/clave-tokens` → I03 (CA-I03.2, CA-I03.3), tarea S2-04
 - [ ] **F01-T12** · Carlos · (infra) · Rol de la tarea web con `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro, y escritura en `avisacorte-suscripciones` y en la cola → I03 (CA-I03.12), tarea S4-01
 

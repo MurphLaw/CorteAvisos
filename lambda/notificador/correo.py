@@ -18,7 +18,7 @@ class Correo(Protocol):
 
 
 def enmascarar(correo: str) -> str:
-    """ana@ejemplo.com → a***@ejemplo.com (CA-01.7)."""
+    """ana@ejemplo.com → a***@ejemplo.com (CA-01.15)."""
     usuario, arroba, dominio = correo.partition("@")
     if not arroba or not usuario:
         return "***"

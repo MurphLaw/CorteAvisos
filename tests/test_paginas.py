@@ -1,13 +1,16 @@
 """GET /confirmar y GET /baja (F01, CA-01.7 a CA-01.10)."""
 
+import logging
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 
 import pytest
+from fastapi.testclient import TestClient
 
+from app.main import create_app
 from app.suscripciones import CONFIRMADA, PENDIENTE
 from app.tokens import firmar_baja, firmar_confirmacion
-from tests.conftest import ANA, CLAVE_PROD
+from tests.conftest import ANA, CLAVE_PROD, settings_prod
 
 CLAVE = CLAVE_PROD.encode("utf-8")
 LUIS = "luis@ejemplo.com"
@@ -307,3 +310,75 @@ def test_ca_01_14_inicio_y_suscripciones_leen_el_catalogo_una_vez(entorno):
     entorno.cliente.post("/api/suscripciones", json={"email": ANA, "barrios": ["el-ingenio"]})
 
     assert len(scans) == 1
+
+
+# CA-01.13: horas del recordatorio
+
+
+@pytest.mark.parametrize(("horas", "texto"), [(12, "12 horas antes"), (1, "1 hora antes")])
+def test_ca_01_13_la_portada_usa_las_horas_configuradas(entorno, horas, texto):
+    """CA-01.13 (apoyo): la portada dice las horas de HORAS_RECORDATORIO, que se bajan para la
+    demo, en lugar de un 12 fijo."""
+    app = create_app(settings_prod(cola_avisos_url=entorno.cola_url, horas_recordatorio=horas))
+
+    assert texto in TestClient(app).get("/").text
+
+
+# CA-01.15: Referer
+
+
+def test_ca_01_15_las_paginas_no_envian_el_referer(entorno):
+    """CA-01.15: las páginas piden no enviar el Referer, para que el token de la URL no salga
+    hacia los enlaces externos (el pie enlaza a cali.gov.co)."""
+    guardar(entorno, ANA, ["el-ingenio"])
+    respuestas = [
+        entorno.cliente.get("/"),
+        entorno.cliente.get(
+            "/confirmar", params={"token": token_confirmacion(ANA, ["el-ingenio"])}
+        ),
+        entorno.cliente.get("/confirmar", params={"token": "no-es-un-token"}),
+        entorno.cliente.get("/baja", params={"token": firmar_baja(CLAVE, ANA)}),
+    ]
+
+    for respuesta in respuestas:
+        assert '<meta name="referrer" content="no-referrer">' in respuesta.text
+
+
+# CA-01.17: errores de DynamoDB en las páginas
+
+
+NO_DISPONIBLE = "Intenta de nuevo en unos minutos"
+
+
+def test_ca_01_17_inicio_sin_catalogo_da_503_en_espanol(entorno, caplog):
+    """CA-01.17: si falla DynamoDB en GET /, 503 con la página en español y el error en el log."""
+    entorno.dynamodb.delete_table(TableName="avisacorte-barrios")
+    caplog.set_level(logging.INFO)
+
+    respuesta = entorno.cliente.get("/")
+
+    assert respuesta.status_code == 503
+    assert respuesta.headers["content-type"].startswith("text/html")
+    assert NO_DISPONIBLE in respuesta.text
+    assert any(r.levelno == logging.ERROR for r in caplog.records)
+
+
+@pytest.mark.parametrize("ruta", ["/confirmar", "/baja"])
+def test_ca_01_17_confirmar_y_baja_sin_tabla_dan_503_sin_correo_ni_token(entorno, caplog, ruta):
+    """CA-01.17: si falla DynamoDB con un token válido, 503 en español; el error queda en el log
+    sin el correo completo ni el token."""
+    if ruta == "/confirmar":
+        token = token_confirmacion(ANA, ["el-ingenio"])
+    else:
+        token = firmar_baja(CLAVE, ANA)
+    entorno.dynamodb.delete_table(TableName="avisacorte-suscripciones")
+    caplog.set_level(logging.INFO)
+
+    respuesta = entorno.cliente.get(ruta, params={"token": token})
+
+    assert respuesta.status_code == 503
+    assert NO_DISPONIBLE in respuesta.text
+    texto = " | ".join(r.getMessage() for r in caplog.records if r.name != "httpx")
+    assert any(r.levelno == logging.ERROR for r in caplog.records)
+    assert ANA not in texto
+    assert token not in texto

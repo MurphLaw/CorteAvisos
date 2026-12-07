@@ -2,7 +2,7 @@
 {% block titulo %}Avisos de cortes en tu barrio{% endblock %}
 {% block contenido %}
 <h1>Te avisamos cuando haya un corte en tu barrio</h1>
-<p>Recibe por correo los cortes programados de agua y energía en Cali, y un recordatorio 12 horas antes.</p>
+<p>Recibe por correo los cortes programados de agua y energía en Cali, y un recordatorio {{ horas }} {{ "hora" if horas == 1 else "horas" }} antes.</p>
 
 <form id="suscripcion">
   <p>

@@ -63,8 +63,12 @@ El cuerpo es JSON: `{"email": "ana@ejemplo.com", "barrios": ["san-fernando-viejo
 
 ### Formulario (`GET /`)
 
-- **CA-01.13** Dado el catálogo cargado, cuando se abre `GET /`, entonces la respuesta es 200 con HTML en español. El formulario tiene un campo de correo y una lista con todos los barrios del catálogo, agrupados por comuna y ordenados por nombre, sin campo de texto libre. Al enviarlo, la página llama a `POST /api/suscripciones` y muestra el `mensaje` de la respuesta.
+- **CA-01.13** Dado el catálogo cargado, cuando se abre `GET /`, entonces la respuesta es 200 con HTML en español. El formulario tiene un campo de correo y una lista con todos los barrios del catálogo, agrupados por comuna y ordenados por nombre, sin campo de texto libre. Al enviarlo, la página llama a `POST /api/suscripciones` y muestra el `mensaje` de la respuesta. Todas las páginas llevan un pie que cita la fuente del catálogo (`datos/README.md`). **Verificación mixta:** el HTML se prueba de forma automática; que el JavaScript envíe el formulario y muestre el mensaje se verifica a mano en un navegador (F01-T10).
 - **CA-01.14** Dado que el catálogo ya se leyó una vez en el proceso, cuando llegan más peticiones a `GET /` o a `POST /api/suscripciones`, entonces no se vuelve a consultar `avisacorte-barrios`. Esto protege la latencia p95 durante la prueba de carga (punto 4 del objetivo final).
+
+### Errores en las páginas
+
+- **CA-01.17** Dado que falla DynamoDB, cuando se abre `GET /`, `/confirmar` o `/baja`, entonces la respuesta es 503 con una página en español que pide intentar de nuevo, y se registra el error sin el correo completo ni el token.
 
 ### Catálogo
 
@@ -72,7 +76,7 @@ El cuerpo es JSON: `{"email": "ana@ejemplo.com", "barrios": ["san-fernando-viejo
 
 ### Logs
 
-- **CA-01.15** En los flujos de suscripción, confirmación y baja, ningún log de la app contiene un correo completo ni un token. El correo aparece enmascarado: primera letra, `***` y el dominio (`a***@ejemplo.com`), igual que en la Lambda.
+- **CA-01.15** En los flujos de suscripción, confirmación y baja, ningún log de la app contiene un correo completo ni un token. El correo aparece enmascarado: primera letra, `***` y el dominio (`a***@ejemplo.com`), igual que en la Lambda. Además, las páginas piden al navegador que no envíe el `Referer` (`<meta name="referrer" content="no-referrer">`), para que el token de la URL no salga hacia los enlaces externos.
 
 ## Reglas y validaciones
 
@@ -109,6 +113,12 @@ El cuerpo es JSON: `{"email": "ana@ejemplo.com", "barrios": ["san-fernando-viejo
 2. En local la clave de tokens es una constante de desarrollo en el código, válida solo con `APP_ENV=local` (CA-01.12). No se agrega una variable de entorno.
 3. (X-05) El cargador del catálogo rechaza filas con `nombre` o `comuna` vacíos (CA-01.16). Es una tarea pequeña dentro de F01.
 4. Fuente del catálogo de barrios y comunas: Divipola de Planeación Municipal, hoja "Urbano" (S1-08, ver `datos/README.md`).
+5. (2026-12-06, Sam, tras el primer `/verificar`) Se corrigen los hallazgos de `revisor-spec` (tareas F01-T13 a F01-T17):
+   - El `Scan` del catálogo se autoriza con el ADR-0006 (pendiente del visto bueno de Carlos).
+   - La parte de JavaScript de CA-01.13 se verifica a mano (F01-T10). El pie que cita la fuente pasa a ser parte de CA-01.13.
+   - Nuevo CA-01.17: 503 con una página en español si falla DynamoDB en las páginas.
+   - CA-01.15 incluye `no-referrer`.
+   - Se precisa el contrato de tokens: `t` entero, clave tal cual sin decodificar, forma de los enlaces. También se ajustan I03 (clave en base64, `APP_ENV=prod` explícito) y las referencias en F00, F02 y F03.
 
 ## Preguntas abiertas
 

@@ -25,7 +25,7 @@ Es el único componente que envía correos. Convierte cada evento de la cola en 
 
 - La concurrencia reservada de la Lambda se configura en infraestructura para no superar la cuota de envío de SES (1 por segundo en sandbox).
 - Asunto de los correos: "Corte de agua en San Fernando el 3 de diciembre", "Recordatorio: …", "Cancelado: …".
-- El enlace de baja usa el mismo firmado que F01 (CA-01.6).
+- Los enlaces de confirmación y de baja usan el formato de tokens de F01 (CA-01.11) y la sección "Tokens de confirmación y baja" de `specs/02-arquitectura.md`. La Lambda tiene su propia copia del módulo de tokens, con una prueba de interoperabilidad con `app/tokens.py` (X-09).
 
 ## Dependencias
 

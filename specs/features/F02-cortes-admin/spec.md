@@ -31,6 +31,7 @@ Permite registrar en minutos cada corte anunciado y que el aviso y el recordator
 
 - Infraestructura: tabla `avisacorte-cortes`, cola, grupo y rol de Scheduler, Cognito y regla del ALB (I03).
 - F03 procesa `aviso`, `recordatorio` y `cancelacion`.
+- F01 dejó en `create_app()` un manejador global de `RequestValidationError` que responde 422 con `{"mensaje": …}` en JSON. Al planificar F02 hay que decidir si los formularios de `/admin` lo usan o necesitan otra respuesta (por ejemplo, volver a mostrar el formulario con el error).
 
 ## Preguntas abiertas
 

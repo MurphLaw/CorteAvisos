@@ -180,15 +180,33 @@ def test_ca_01_6_si_falla_la_cola_responde_503_y_registra_enmascarado(entorno, c
 
 
 @pytest.mark.parametrize("tabla", [TABLA_SUSCRIPCIONES, "avisacorte-barrios"])
-def test_ca_01_6_si_falla_dynamodb_responde_503(entorno, tabla):
-    """CA-01.6: si falta la tabla de suscripciones o la del catálogo, 503 y nada encolado."""
+def test_ca_01_6_si_falla_dynamodb_responde_503(entorno, tabla, caplog):
+    """CA-01.6: si falta la tabla de suscripciones o la del catálogo, 503, nada encolado y el
+    error en el log con el correo enmascarado."""
     entorno.dynamodb.delete_table(TableName=tabla)
+    caplog.set_level(logging.INFO)
 
     respuesta = entorno.cliente.post(RUTA, json={"email": ANA, "barrios": ["el-ingenio"]})
 
     assert respuesta.status_code == 503
     assert respuesta.json() == {"mensaje": "No pudimos registrar tu suscripción. Intenta de nuevo."}
     assert entorno.mensajes() == []
+    errores = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert errores and "a***@ejemplo.com" in errores[0].getMessage()
+    assert ANA not in caplog.text
+
+
+def test_ca_01_2_el_motivo_no_repite_entradas_largas(entorno):
+    """CA-01.2: el motivo nombra el barrio que no está en el catálogo, pero recortado: la
+    respuesta no repite sin límite lo que manda el cliente."""
+    largo = "x" * 5000
+
+    respuesta = entorno.cliente.post(RUTA, json={"email": ANA, "barrios": [largo, "y" * 5000]})
+
+    assert respuesta.status_code == 422
+    mensaje = respuesta.json()["mensaje"]
+    assert "xxxxxxxx" in mensaje
+    assert len(mensaje) < 300
 
 
 # CA-01.14 a través de la ruta

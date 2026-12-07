@@ -1,4 +1,5 @@
 import boto3
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -56,6 +57,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.suscripciones = Suscripciones(app.state.dynamodb, settings.tabla_suscripciones)
     app.state.sqs = cliente_sqs(settings)
     app.add_exception_handler(RequestValidationError, datos_invalidos)
+    # DynamoDB caído en una página: 503 en español (CA-01.17). La API maneja sus propios errores.
+    app.add_exception_handler(ClientError, paginas.servicio_no_disponible)
+    app.add_exception_handler(BotoCoreError, paginas.servicio_no_disponible)
     app.include_router(salud.router)
     app.include_router(suscripciones.router)
     app.include_router(paginas.router)

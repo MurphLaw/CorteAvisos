@@ -125,6 +125,14 @@ def test_ca_00_10_el_catalogo_del_repositorio_es_valido():
     assert {b["comuna"] for b in barrios} == {str(n) for n in range(1, 23)}
 
 
+def test_ca_01_16_el_catalogo_del_repositorio_sigue_siendo_valido():
+    """CA-01.16: con la validación de nombre y comuna, datos/barrios.csv sigue pasando."""
+    barrios = leer_barrios(CATALOGO_REAL)
+
+    assert len(barrios) == 342
+    assert all(b["nombre"] and b["comuna"] for b in barrios)
+
+
 @pytest.mark.parametrize(
     ("filas", "fila"),
     [

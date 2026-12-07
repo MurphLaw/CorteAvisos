@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.logs import enmascarar
+from app.rutas.errores import codigo_de_error
 from app.rutas.suscripciones import MAXIMO_BARRIOS
 from app.tokens import BAJA, CONFIRMAR, TokenInvalido, verificar
 
@@ -25,7 +26,8 @@ def _pagina(request: Request, nombre: str, estado: int, **contexto) -> HTMLRespo
 def inicio(request: Request) -> HTMLResponse:
     """Formulario de suscripción (CA-01.13). F04 agrega aquí los próximos cortes."""
     comunas = request.app.state.catalogo.por_comuna()
-    return _pagina(request, "inicio.html", 200, comunas=comunas, maximo=MAXIMO_BARRIOS)
+    horas = request.app.state.settings.horas_recordatorio
+    return _pagina(request, "inicio.html", 200, comunas=comunas, maximo=MAXIMO_BARRIOS, horas=horas)
 
 
 # token es opcional: si falta, se muestra la página de enlace inválido y no el 422 de FastAPI.
@@ -57,3 +59,12 @@ def baja(request: Request, token: str = "") -> HTMLResponse:
     borradas = estado.suscripciones.dar_de_baja(carga.email)
     log.info("Baja de %s: %d suscripción(es) borradas", enmascarar(carga.email), borradas)
     return _pagina(request, "baja.html", 200)
+
+
+def servicio_no_disponible(request: Request, error: Exception) -> HTMLResponse:
+    """503 en español si DynamoDB falla en una página (CA-01.17).
+
+    Registra la ruta sin la query string, para no dejar el token en el log.
+    """
+    log.error("DynamoDB no respondió en %s: %s", request.url.path, codigo_de_error(error))
+    return _pagina(request, "servicio_no_disponible.html", 503)

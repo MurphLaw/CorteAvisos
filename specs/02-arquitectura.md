@@ -29,11 +29,11 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 
 | Método y ruta | Quién | Respuesta |
 | --- | --- | --- |
-| `GET /` | Público | HTML con los próximos cortes (F04) y el formulario de suscripción (F01) |
+| `GET /` | Público | HTML con los próximos cortes (F04) y el formulario de suscripción (F01); 503 si falla DynamoDB |
 | `GET /cortes?barrio=<barrio_id>` | Público | HTML con los próximos cortes del barrio |
 | `POST /api/suscripciones` | Público | Cuerpo JSON `{"email": "…", "barrios": ["<barrio_id>", …]}` (1 a 5 barrios distintos). 202 con `{"mensaje": "Revisa tu correo"}`; 422 con `{"mensaje": "<motivo>"}` si los datos no son válidos; 503 con `{"mensaje": …}` si fallan DynamoDB o SQS |
-| `GET /confirmar?token=…` | Público | HTML: 200 confirmada; 404 si ya no hay suscripciones que confirmar; 400 si el enlace no es válido |
-| `GET /baja?token=…` | Público | HTML: 200 baja confirmada (también si se repite); 400 si el enlace no es válido |
+| `GET /confirmar?token=…` | Público | HTML: 200 confirmada; 404 si ya no hay suscripciones que confirmar; 400 si el enlace no es válido; 503 si falla DynamoDB |
+| `GET /baja?token=…` | Público | HTML: 200 baja confirmada (también si se repite); 400 si el enlace no es válido; 503 si falla DynamoDB |
 | `GET /admin` | Admin (Cognito en el ALB) | HTML con la lista de cortes y el formulario |
 | `POST /admin/cortes` | Admin | Crea un corte; redirige a `/admin` |
 | `POST /admin/cortes/{corte_id}` | Admin | Edita un corte |
@@ -42,16 +42,18 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 
 En `/admin`, la app lee la identidad del encabezado `x-amzn-oidc-data` que agrega el ALB. En local (`APP_ENV=local`) usa un administrador simulado.
 
-El catálogo de barrios se lee de `avisacorte-barrios` una sola vez por proceso y queda en memoria (F01, CA-01.14).
+El catálogo de barrios se lee de `avisacorte-barrios` con un `Scan` paginado, una sola vez por proceso, y queda en memoria (F01, CA-01.14). Es la única excepción a la regla de no hacer `Scan` (ADR-0006).
 
 ## Tokens de confirmación y baja
 
 Los firma la app (pruebas) y la Lambda (correos), y los verifica la app en `/confirmar` y `/baja` (F01, CA-01.10 y CA-01.11).
 
 - Formato: `<carga>.<firma>`, ambos en base64url sin relleno.
-- Carga: JSON con `p` (`confirmar` o `baja`), `e` (correo normalizado), `b` (lista de `barrio_id`, solo para `confirmar`) y `t` (emitido, segundos epoch, solo para `confirmar`).
-- Firma: HMAC-SHA256 de la carga (los bytes en base64url) con la clave del parámetro `PARAM_CLAVE_TOKENS`, comparada en tiempo constante. La clave es el valor descifrado del parámetro, tomado como texto UTF-8.
+- Carga: JSON con `p` (`confirmar` o `baja`), `e` (correo normalizado), `b` (lista de `barrio_id`, solo para `confirmar`) y `t` (emitido, segundos epoch como número **entero**, sin decimales, solo para `confirmar`; por ejemplo `int(time.time())`).
+- Firma: HMAC-SHA256 de la carga (los bytes en base64url) con la clave del parámetro `PARAM_CLAVE_TOKENS`, comparada en tiempo constante. La clave es el valor descifrado del parámetro tal cual, como texto UTF-8 y sin decodificarlo (el parámetro guarda 32 bytes aleatorios en base64; nadie los pasa de base64 a bytes).
 - Vigencia: `confirmar`, 48 h desde `t`; `baja`, no vence.
+- Enlaces en los correos: `URL_PUBLICA + "/confirmar?token=" + token` y `URL_PUBLICA + "/baja?token=" + token`.
+- La app y la Lambda leen la misma clave de `PARAM_CLAVE_TOKENS`.
 - Solo biblioteca estándar. La app tiene `app/tokens.py` y la Lambda su propia copia, con una prueba que verifica que ambas producen y aceptan los mismos tokens.
 - La carga no va cifrada: el token no se escribe en los logs.
 
@@ -89,7 +91,7 @@ Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC 
 | `COLA_AVISOS_URL` | URL de SQS | Cola de avisos |
 | `SCHEDULER_GRUPO` | `avisacorte` | Grupo de horarios |
 | `SCHEDULER_ROL_ARN` | ARN del rol que usa Scheduler para escribir en la cola | Destino de los recordatorios |
-| `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro `SecureString` de SSM, que se lee una vez al arrancar. Con `APP_ENV=local` no se lee: se usa una clave fija de desarrollo, que no es secreta |
+| `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro `SecureString` de SSM, que la app y la Lambda leen una vez al arrancar. Con `APP_ENV=local` no se lee: se usa una clave fija de desarrollo, que no es secreta |
 | `REMITENTE` | `avisos@cortes.tu-dominio.com` | Remitente de SES (solo Lambda) |
 | `URL_PUBLICA` | `https://cortes.tu-dominio.com` | Enlaces en los correos |
 | `HORAS_RECORDATORIO` | `12` | Anticipación del recordatorio; se baja para la demo |

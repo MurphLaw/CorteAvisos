@@ -4,9 +4,9 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from app.config import Settings
 from app.horarios import HorariosLocal, HorariosScheduler
 from app.main import create_app
+from tests.conftest import settings_prod
 
 
 def test_ca_00_4_create_app_local_con_valores_por_defecto():
@@ -65,17 +65,12 @@ def test_ca_00_5_create_app_no_duplica_el_handler_del_log():
     assert len(logging.getLogger("app").handlers) == 1
 
 
-def test_ca_00_5_prod_usa_horarios_scheduler():
-    """CA-00.5: con APP_ENV=prod, create_app() elige el adaptador de EventBridge Scheduler."""
-    app = create_app(
-        Settings(
-            app_env="prod",
-            cola_avisos_url="https://sqs.us-east-1.amazonaws.com/123456789012/avisacorte-avisos",
-            scheduler_rol_arn="arn:aws:iam::123456789012:role/avisacorte/avisacorte-scheduler",
-            param_clave_tokens="/avisacorte/clave-tokens",
-            url_publica="https://cortes.tu-dominio.com",
-        )
-    )
+def test_ca_00_5_prod_usa_horarios_scheduler(ssm_con_clave):
+    """CA-00.5: con APP_ENV=prod, create_app() elige el adaptador de EventBridge Scheduler.
+
+    En prod, create_app() también lee la clave de SSM (CA-01.12), por eso usa ssm_con_clave.
+    """
+    app = create_app(settings_prod())
 
     horarios = app.state.horarios
     assert isinstance(horarios, HorariosScheduler)

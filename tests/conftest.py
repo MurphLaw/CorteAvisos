@@ -48,3 +48,33 @@ def entorno_limpio(monkeypatch):
     """Las pruebas no dependen de las variables de la máquina que las corre."""
     for nombre in VARIABLES_APP:
         monkeypatch.delenv(nombre, raising=False)
+
+
+# Configuración de prod con valores de ejemplo (sin cuenta real) y el parámetro de la clave.
+PARAM_CLAVE = "/avisacorte/clave-tokens"
+CLAVE_PROD = "clave-de-prueba-para-prod"
+
+
+def settings_prod(**cambios):
+    from app.config import Settings
+
+    valores = {
+        "app_env": "prod",
+        "cola_avisos_url": "https://sqs.us-east-1.amazonaws.com/123456789012/avisacorte-avisos",
+        "scheduler_rol_arn": "arn:aws:iam::123456789012:role/avisacorte/avisacorte-scheduler",
+        "param_clave_tokens": PARAM_CLAVE,
+        "url_publica": "https://cortes.tu-dominio.com",
+    }
+    return Settings(**(valores | cambios))
+
+
+@pytest.fixture
+def ssm_con_clave():
+    """SSM simulado con el parámetro SecureString de la clave de tokens (CA-I03.3)."""
+    import boto3
+    from moto import mock_aws
+
+    with mock_aws():
+        ssm = boto3.client("ssm", region_name="us-east-1")
+        ssm.put_parameter(Name=PARAM_CLAVE, Value=CLAVE_PROD, Type="SecureString")
+        yield ssm

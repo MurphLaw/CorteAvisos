@@ -48,7 +48,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
-    { name = "moto", extra = ["dynamodb"] },
+    { name = "moto", extra = ["dynamodb", "ssm"] },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -65,7 +65,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "moto", extras = ["dynamodb", "scheduler", "ses", "sqs"], specifier = ">=5.2.5" },
+    { name = "moto", extras = ["dynamodb", "scheduler", "ses", "sqs", "ssm"], specifier = ">=5.2.5" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.5" },
 ]
@@ -380,6 +380,9 @@ wheels = [
 dynamodb = [
     { name = "docker" },
     { name = "py-partiql-parser" },
+]
+ssm = [
+    { name = "pyyaml" },
 ]
 
 [[package]]

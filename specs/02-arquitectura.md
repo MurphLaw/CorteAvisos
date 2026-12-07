@@ -50,7 +50,7 @@ Los firma la app (pruebas) y la Lambda (correos), y los verifica la app en `/con
 
 - Formato: `<carga>.<firma>`, ambos en base64url sin relleno.
 - Carga: JSON con `p` (`confirmar` o `baja`), `e` (correo normalizado), `b` (lista de `barrio_id`, solo para `confirmar`) y `t` (emitido, segundos epoch, solo para `confirmar`).
-- Firma: HMAC-SHA256 de la carga (los bytes en base64url) con la clave del parámetro `PARAM_CLAVE_TOKENS`, comparada en tiempo constante.
+- Firma: HMAC-SHA256 de la carga (los bytes en base64url) con la clave del parámetro `PARAM_CLAVE_TOKENS`, comparada en tiempo constante. La clave es el valor descifrado del parámetro, tomado como texto UTF-8.
 - Vigencia: `confirmar`, 48 h desde `t`; `baja`, no vence.
 - Solo biblioteca estándar. La app tiene `app/tokens.py` y la Lambda su propia copia, con una prueba que verifica que ambas producen y aceptan los mismos tokens.
 - La carga no va cifrada: el token no se escribe en los logs.

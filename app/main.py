@@ -4,6 +4,7 @@ import sys
 import boto3
 from fastapi import FastAPI
 
+from app.clave import leer_clave
 from app.config import Settings
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
 from app.rutas import salud
@@ -42,5 +43,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="AvisaCorte", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.horarios = crear_horarios(settings)
+    app.state.clave = leer_clave(settings)
     app.include_router(salud.router)
     return app

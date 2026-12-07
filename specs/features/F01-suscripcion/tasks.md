@@ -4,7 +4,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 
 - [x] **F01-T01** · Sam · CA-01.16 · Pruebas del cargador con `nombre` o `comuna` vacíos; luego la validación en `scripts/local/inicializar.py` y la nota en `datos/README.md`
 - [x] **F01-T02** · Sam · CA-01.10, CA-01.11 · Pruebas de `app/tokens.py`: ida y vuelta, alterado, vencido, propósito cruzado, otra clave y malformado; luego el módulo
-- [ ] **F01-T03** · Sam · CA-01.12 · Pruebas de la clave (local sin SSM, `prod` con moto `ssm`, `prod` sin parámetro); luego `app/clave.py`, su conexión en `create_app()`, el extra `ssm` de moto y el ajuste de las pruebas de `prod` existentes
+- [x] **F01-T03** · Sam · CA-01.12 · Pruebas de la clave (local sin SSM, `prod` con moto `ssm`, `prod` sin parámetro); luego `app/clave.py`, su conexión en `create_app()`, el extra `ssm` de moto y el ajuste de las pruebas de `prod` existentes
 - [ ] **F01-T04** · Sam · CA-01.14 · Pruebas del catálogo (una sola lectura, paginación, orden por comuna y por nombre); luego `app/catalogo.py` y su conexión en `create_app()`
 - [ ] **F01-T05** · Sam · CA-01.4, CA-01.5, CA-01.7, CA-01.8, CA-01.9 · Pruebas del repositorio con moto (normalizar, guardar sin tocar las `confirmada`, confirmar solo las que existen, baja por el índice `por-email`); luego `app/suscripciones.py` y `app/cola.py`
 - [ ] **F01-T06** · Sam · CA-01.1, CA-01.2, CA-01.3, CA-01.4, CA-01.5, CA-01.6 · Pruebas de `POST /api/suscripciones`; luego `app/rutas/suscripciones.py` y el manejador de 422 en español en `create_app()`

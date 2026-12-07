@@ -171,9 +171,7 @@ def test_ca_00_11_csv_invalido_no_carga_nada(dynamodb, tmp_path, filas, fila):
     ],
     ids=["nombre-vacio", "nombre-espacios", "comuna-vacia", "comuna-espacios"],
 )
-def test_ca_01_16_nombre_o_comuna_vacios_no_cargan_nada(
-    dynamodb, tmp_path, fila_invalida, campo
-):
+def test_ca_01_16_nombre_o_comuna_vacios_no_cargan_nada(dynamodb, tmp_path, fila_invalida, campo):
     """CA-01.16: una fila con nombre o comuna vacíos hace fallar la carga, que indica la fila
     y el campo, y no carga ningún barrio (tampoco los válidos de antes)."""
     csv = tmp_path / "barrios.csv"

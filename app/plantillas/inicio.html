@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Avisos de cortes en tu barrio{% endblock %}
+{% block contenido %}
+<h1>Te avisamos cuando haya un corte en tu barrio</h1>
+<p>Recibe por correo los cortes programados de agua y energía en Cali, y un recordatorio 12 horas antes.</p>
+
+<form id="suscripcion">
+  <p>
+    <label for="email">Tu correo</label><br>
+    <input type="email" name="email" id="email" required maxlength="254" autocomplete="email">
+  </p>
+  <fieldset>
+    <legend>Elige hasta {{ maximo }} barrios</legend>
+    {% for comuna, barrios in comunas %}
+    <details>
+      <summary>Comuna {{ comuna }}</summary>
+      {% for barrio in barrios %}
+      <label><input type="checkbox" name="barrios" value="{{ barrio.barrio_id }}"> {{ barrio.nombre }}</label><br>
+      {% endfor %}
+    </details>
+    {% endfor %}
+  </fieldset>
+  <p><button type="submit">Suscribirme</button></p>
+  <p id="resultado" role="status" aria-live="polite"></p>
+</form>
+<p>Te enviaremos un correo para confirmar. Sin confirmación no recibirás avisos.</p>
+
+<script>
+  const formulario = document.getElementById("suscripcion");
+  const resultado = document.getElementById("resultado");
+  formulario.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const barrios = [...formulario.querySelectorAll('input[name="barrios"]:checked')].map((c) => c.value);
+    try {
+      const respuesta = await fetch("/api/suscripciones", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: formulario.email.value, barrios }),
+      });
+      const datos = await respuesta.json();
+      resultado.textContent = datos.mensaje;
+      if (respuesta.ok) formulario.reset();
+    } catch {
+      resultado.textContent = "No pudimos enviar tu suscripción. Intenta de nuevo.";
+    }
+  });
+</script>
+{% endblock %}

@@ -9,7 +9,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F01-T05** · Sam · CA-01.4, CA-01.5, CA-01.7, CA-01.8, CA-01.9 · Pruebas del repositorio con moto (normalizar, guardar sin tocar las `confirmada`, confirmar solo las que existen, baja por el índice `por-email`); luego `app/suscripciones.py` y `app/cola.py`
 - [x] **F01-T06** · Sam · CA-01.1, CA-01.2, CA-01.3, CA-01.4, CA-01.5, CA-01.6 · Pruebas de `POST /api/suscripciones`; luego `app/rutas/suscripciones.py` y el manejador de 422 en español en `create_app()`
 - [x] **F01-T07** · Sam · CA-01.7, CA-01.8, CA-01.9, CA-01.10 · Pruebas de `GET /confirmar` y `GET /baja`; luego `app/rutas/paginas.py`, `jinja2` y las plantillas de resultado
-- [ ] **F01-T08** · Sam · CA-01.13 · Prueba de `GET /`; luego `inicio.html` (casillas por comuna y `fetch`) y `base.html` con el pie que cita la fuente del catálogo
+- [x] **F01-T08** · Sam · CA-01.13 · Prueba de `GET /`; luego `inicio.html` (casillas por comuna y `fetch`) y `base.html` con el pie que cita la fuente del catálogo
 - [ ] **F01-T09** · Sam · CA-01.15 · Pruebas de `enmascarar`, de `FiltroTokens` y de los flujos sin correo completo ni token en los logs; luego `app/logs.py` (`configurar_logs()` pasa allí desde `main.py`)
 - [ ] **F01-T10** · Sam · CA-01.1, CA-01.7, CA-01.9 · Verificación manual en `docker compose`: suscribirse desde el navegador, ver el mensaje `confirmacion` en `notificador-local` (irá a la DLQ hasta F03) y la suscripción `pendiente`, y abrir `/confirmar` y `/baja` con tokens firmados a mano con la clave local. Anotar el procedimiento en `README.md` y el resultado aquí
 - [ ] **F01-T11** · Carlos · (infra) · Tablas y parámetro `SecureString` `/avisacorte/clave-tokens` → I03 (CA-I03.2, CA-I03.3), tarea S2-04

@@ -1,6 +1,7 @@
 """GET /confirmar y GET /baja (F01, CA-01.7 a CA-01.10)."""
 
 from datetime import UTC, datetime, timedelta
+from html.parser import HTMLParser
 
 import pytest
 
@@ -11,6 +12,14 @@ from tests.conftest import ANA, CLAVE_PROD
 CLAVE = CLAVE_PROD.encode("utf-8")
 LUIS = "luis@ejemplo.com"
 INVALIDO = "El enlace no es válido"
+BARRIOS_DEL_CATALOGO = [
+    "alameda",
+    "el-ingenio",
+    "san-fernando-viejo",
+    "granada",
+    "versalles",
+    "el-lido",
+]
 
 
 def token_confirmacion(email, barrios, hace=timedelta(minutes=5), clave=CLAVE):
@@ -196,3 +205,105 @@ def test_ca_01_10_enlace_invalido_da_400_y_no_cambia_nada(entorno, indice):
     assert respuesta.headers["content-type"].startswith("text/html")
     assert INVALIDO in respuesta.text
     assert entorno.suscripciones() == antes
+
+
+# CA-01.13 y CA-01.14: GET /
+
+
+class Formulario(HTMLParser):
+    """Recoge los controles del HTML: inputs (tipo, nombre, valor), textarea y select."""
+
+    def __init__(self):
+        super().__init__()
+        self.inputs, self.otros = [], []
+
+    def handle_starttag(self, etiqueta, atributos):
+        atributos = dict(atributos)
+        if etiqueta == "input":
+            self.inputs.append(atributos)
+        elif etiqueta in ("textarea", "select"):
+            self.otros.append(etiqueta)
+
+
+def controles(html: str) -> Formulario:
+    formulario = Formulario()
+    formulario.feed(html)
+    return formulario
+
+
+def test_ca_01_13_inicio_muestra_el_formulario_con_todos_los_barrios(entorno):
+    """CA-01.13: GET / da 200 en HTML con un campo de correo y una casilla por barrio."""
+    respuesta = entorno.cliente.get("/")
+
+    assert respuesta.status_code == 200
+    assert respuesta.headers["content-type"].startswith("text/html")
+    assert '<html lang="es">' in respuesta.text
+    casillas = [i for i in controles(respuesta.text).inputs if i.get("type") == "checkbox"]
+    assert {c["name"] for c in casillas} == {"barrios"}
+    assert sorted(c["value"] for c in casillas) == sorted(BARRIOS_DEL_CATALOGO)
+
+
+def test_ca_01_13_el_unico_texto_libre_es_el_correo(entorno):
+    """CA-01.13: no hay campo de texto libre para barrios: el único texto es el correo."""
+    formulario = controles(entorno.cliente.get("/").text)
+
+    de_texto = [i for i in formulario.inputs if i.get("type") not in ("checkbox", "submit")]
+    assert len(de_texto) == 1
+    correo = de_texto[0]
+    assert (correo["type"], correo["name"], correo.get("maxlength")) == ("email", "email", "254")
+    assert formulario.otros == []
+
+
+def test_ca_01_13_agrupa_por_comuna_en_orden_y_por_nombre(entorno):
+    """CA-01.13: comunas en orden numérico, barrios por nombre dentro de cada una."""
+    html = entorno.cliente.get("/").text
+
+    posiciones = [
+        html.index(texto)
+        for texto in [
+            "Comuna 2",
+            "Granada",
+            "Versalles",
+            "Comuna 9",
+            "Alameda",
+            "Comuna 17",
+            "El Ingenio",
+            "Comuna 19",
+            "El Lido",
+            "San Fernando Viejo",
+        ]
+    ]
+    assert posiciones == sorted(posiciones)
+
+
+def test_ca_01_13_el_formulario_llama_a_la_api_y_muestra_el_mensaje(entorno):
+    """CA-01.13: al enviar, la página hace fetch a POST /api/suscripciones con JSON y muestra
+    el mensaje de la respuesta."""
+    html = entorno.cliente.get("/").text
+
+    assert 'fetch("/api/suscripciones"' in html
+    assert '"Content-Type": "application/json"' in html
+    assert "datos.mensaje" in html
+    assert 'id="resultado"' in html
+
+
+def test_ca_01_13_el_pie_cita_la_fuente_del_catalogo(entorno):
+    """CA-01.13 (datos/README.md): el pie cita el Divipola de Planeación Municipal."""
+    html = entorno.cliente.get("/").text
+
+    assert "Departamento Administrativo de Planeación Municipal" in html
+    assert "datos-divipola-idesc" in html
+
+
+def test_ca_01_14_inicio_y_suscripciones_leen_el_catalogo_una_vez(entorno):
+    """CA-01.14: varias visitas a GET / y una suscripción hacen un solo Scan del catálogo."""
+    scans = []
+    entorno.app.state.dynamodb.meta.events.register(
+        "before-call.dynamodb.Scan", lambda **kwargs: scans.append(1)
+    )
+
+    for _ in range(5):
+        assert entorno.cliente.get("/").status_code == 200
+    entorno.cliente.post("/api/suscripciones", json={"email": ANA, "barrios": ["el-ingenio"]})
+
+    assert len(scans) == 1

@@ -1,4 +1,4 @@
-"""Páginas públicas de F01: GET /confirmar y GET /baja (CA-01.7 a CA-01.10)."""
+"""Páginas públicas de F01: GET /, GET /confirmar y GET /baja (CA-01.7 a CA-01.10, CA-01.13)."""
 
 import logging
 from datetime import UTC, datetime
@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.logs import enmascarar
+from app.rutas.suscripciones import MAXIMO_BARRIOS
 from app.tokens import BAJA, CONFIRMAR, TokenInvalido, verificar
 
 router = APIRouter()
@@ -18,6 +19,13 @@ log = logging.getLogger(__name__)
 
 def _pagina(request: Request, nombre: str, estado: int, **contexto) -> HTMLResponse:
     return plantillas.TemplateResponse(request, nombre, contexto, status_code=estado)
+
+
+@router.get("/", response_class=HTMLResponse)
+def inicio(request: Request) -> HTMLResponse:
+    """Formulario de suscripción (CA-01.13). F04 agrega aquí los próximos cortes."""
+    comunas = request.app.state.catalogo.por_comuna()
+    return _pagina(request, "inicio.html", 200, comunas=comunas, maximo=MAXIMO_BARRIOS)
 
 
 # token es opcional: si falta, se muestra la página de enlace inválido y no el 422 de FastAPI.

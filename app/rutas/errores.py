@@ -3,8 +3,12 @@
 from botocore.exceptions import ClientError
 
 
-def codigo_de_error(error: Exception) -> str:
-    """Solo el código del error de AWS: el mensaje completo podría repetir datos (CA-01.15)."""
+def describir_error(error: Exception) -> str:
+    """Operación y código del error de AWS para el log, por ejemplo "PutItem: ResourceNotFound".
+
+    No incluye el mensaje completo, que podría repetir datos de la petición (CA-01.15).
+    """
     if isinstance(error, ClientError):
-        return error.response.get("Error", {}).get("Code", "ClientError")
+        codigo = error.response.get("Error", {}).get("Code", "ClientError")
+        return f"{error.operation_name}: {codigo}"
     return type(error).__name__

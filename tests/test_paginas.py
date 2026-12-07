@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 
 import pytest
+from botocore.exceptions import ClientError, EndpointConnectionError
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -360,11 +361,14 @@ def test_ca_01_17_inicio_sin_catalogo_da_503_en_espanol(entorno, caplog):
     assert respuesta.status_code == 503
     assert respuesta.headers["content-type"].startswith("text/html")
     assert NO_DISPONIBLE in respuesta.text
-    assert any(r.levelno == logging.ERROR for r in caplog.records)
+    errores = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+    assert errores and "Scan" in errores[0]
 
 
-@pytest.mark.parametrize("ruta", ["/confirmar", "/baja"])
-def test_ca_01_17_confirmar_y_baja_sin_tabla_dan_503_sin_correo_ni_token(entorno, caplog, ruta):
+@pytest.mark.parametrize(("ruta", "operacion"), [("/confirmar", "UpdateItem"), ("/baja", "Query")])
+def test_ca_01_17_confirmar_y_baja_sin_tabla_dan_503_sin_correo_ni_token(
+    entorno, caplog, ruta, operacion
+):
     """CA-01.17: si falla DynamoDB con un token válido, 503 en español; el error queda en el log
     sin el correo completo ni el token."""
     if ruta == "/confirmar":
@@ -379,6 +383,53 @@ def test_ca_01_17_confirmar_y_baja_sin_tabla_dan_503_sin_correo_ni_token(entorno
     assert respuesta.status_code == 503
     assert NO_DISPONIBLE in respuesta.text
     texto = " | ".join(r.getMessage() for r in caplog.records if r.name != "httpx")
-    assert any(r.levelno == logging.ERROR for r in caplog.records)
+    errores = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+    assert errores and operacion in errores[0]
     assert ANA not in texto
     assert token not in texto
+
+
+@pytest.mark.parametrize(
+    ("ruta", "metodo"),
+    [
+        ("/", "catalogo.por_comuna"),
+        ("/confirmar", "suscripciones.confirmar"),
+        ("/baja", "suscripciones.dar_de_baja"),
+    ],
+)
+def test_ca_01_17_sin_conexion_a_dynamodb_da_503(entorno, monkeypatch, caplog, ruta, metodo):
+    """CA-01.17: también si DynamoDB no responde (BotoCoreError, el fallo típico en Fargate)."""
+    objeto, nombre = metodo.split(".")
+
+    def sin_conexion(*args, **kwargs):
+        raise EndpointConnectionError(endpoint_url="https://dynamodb.us-east-1.amazonaws.com")
+
+    monkeypatch.setattr(getattr(entorno.app.state, objeto), nombre, sin_conexion)
+    caplog.set_level(logging.INFO)
+    if ruta == "/confirmar":
+        params = {"token": token_confirmacion(ANA, ["el-ingenio"])}
+    elif ruta == "/baja":
+        params = {"token": firmar_baja(CLAVE, ANA)}
+    else:
+        params = {}
+
+    respuesta = entorno.cliente.get(ruta, params=params)
+
+    assert respuesta.status_code == 503
+    assert NO_DISPONIBLE in respuesta.text
+    errores = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+    assert errores and "EndpointConnectionError" in errores[0]
+
+
+def test_ca_01_17_la_pagina_503_es_solo_de_las_paginas_publicas(entorno):
+    """CA-01.17: el 503 en HTML vale para GET /, /confirmar y /baja. Otra ruta que deje escapar
+    un error de AWS (por ejemplo, de /admin en F02) no recibe esa página pública."""
+
+    @entorno.app.get("/otra-ruta")
+    def otra_ruta():
+        raise ClientError({"Error": {"Code": "Boom"}}, "CreateSchedule")
+
+    respuesta = TestClient(entorno.app, raise_server_exceptions=False).get("/otra-ruta")
+
+    assert respuesta.status_code == 500
+    assert NO_DISPONIBLE not in respuesta.text

@@ -42,7 +42,7 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 
 En `/admin`, la app lee la identidad del encabezado `x-amzn-oidc-data` que agrega el ALB. En local (`APP_ENV=local`) usa un administrador simulado.
 
-El catálogo de barrios se lee de `avisacorte-barrios` con un `Scan` paginado, una sola vez por proceso, y queda en memoria (F01, CA-01.14). Es la única excepción a la regla de no hacer `Scan` (ADR-0006).
+El catálogo de barrios se lee de `avisacorte-barrios` con un `Scan` paginado, una sola vez por proceso, y queda en memoria (F01, CA-01.14). Es la única excepción a la regla de no hacer `Scan` (ADR-0006, pendiente del visto bueno de Carlos en X-11).
 
 ## Tokens de confirmación y baja
 

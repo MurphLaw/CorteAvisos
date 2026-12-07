@@ -25,7 +25,7 @@ Hitos:
 
 ## Semana 2 · Suscripciones (23–29 nov)
 
-- [ ] **S2-01** · Sam · `/implementar` F01: suscripción, confirmación y baja (plan listo, 10 tareas de código y 2 de Carlos) · ref: specs/features/F01-suscripcion/tasks.md
+- [ ] **S2-01** · Sam · `/implementar` F01: suscripción, confirmación y baja (16 tareas de código, F01-T01 a F01-T10 y F01-T13 a F01-T18, y 2 de Carlos) · ref: specs/features/F01-suscripcion/tasks.md
 - [ ] **S2-02** · Sam · `ci.yml`: ruff y pytest en cada pull request · ref: specs/infra/I04-entrega-continua.md
 - [ ] **S2-03** · Carlos · Explorar DynamoDB y SSM en la consola, y validar el modelo de datos con Sam · ref: specs/02-arquitectura.md
 - [ ] **S2-04** · Carlos · Terraform `datos/`: bucket de estado, tablas e índices, parámetro de la clave de tokens · ref: specs/infra/I03-plataforma-de-la-app.md
@@ -118,3 +118,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-06 · F01 · `/verificar`: pruebas y lint verdes, 16/16 criterios con prueba; `revisor-spec` no aprueba todavía (Scan del catálogo sin ADR, F01-T10 incompleta, `t` sin tipo en el contrato de tokens). Spec sigue en "Aprobada".
 - 2026-12-06 · F01-T13 a F01-T17 · Correcciones del primer `/verificar`: ADR-0006 (Scan del catálogo, falta Carlos), contrato de tokens precisado, CA-01.17 (503 en español en las páginas), `no-referrer`, motivo del 422 recortado, horas del recordatorio configurables y trazabilidad; faltante X-11. 228 pruebas verdes.
 - 2026-12-06 · F01 · Segundo `/verificar`: las correcciones resuelven los hallazgos y el código no tiene bloqueantes (228 pruebas verdes, 17/17 criterios con prueba). Falta para "Implementada": F01-T10 (clic en el navegador, Sam) y X-11 (ADR-0006, Carlos). Quedan menores: manejador global del 503, prueba de `BotoCoreError` y de `t` con decimales, y trazabilidad del plan.
+- 2026-12-06 · F01-T18 · Correcciones del segundo `/verificar`: 503 en HTML solo en las páginas públicas (sin manejador global), log con la operación de AWS, `t` fuera de rango da 400, pruebas de `BotoCoreError` y de `t` con decimales, y trazabilidad al día; 236 pruebas verdes.

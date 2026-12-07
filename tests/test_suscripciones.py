@@ -176,11 +176,14 @@ def test_ca_01_6_si_falla_la_cola_responde_503_y_registra_enmascarado(entorno, c
     assert respuesta.json() == {"mensaje": "No pudimos registrar tu suscripción. Intenta de nuevo."}
     errores = [r for r in caplog.records if r.levelno == logging.ERROR]
     assert errores and "a***@ejemplo.com" in errores[0].getMessage()
+    assert "SendMessage" in errores[0].getMessage()
     assert ANA not in caplog.text
 
 
-@pytest.mark.parametrize("tabla", [TABLA_SUSCRIPCIONES, "avisacorte-barrios"])
-def test_ca_01_6_si_falla_dynamodb_responde_503(entorno, tabla, caplog):
+@pytest.mark.parametrize(
+    ("tabla", "operacion"), [(TABLA_SUSCRIPCIONES, "PutItem"), ("avisacorte-barrios", "Scan")]
+)
+def test_ca_01_6_si_falla_dynamodb_responde_503(entorno, tabla, operacion, caplog):
     """CA-01.6: si falta la tabla de suscripciones o la del catálogo, 503, nada encolado y el
     error en el log con el correo enmascarado."""
     entorno.dynamodb.delete_table(TableName=tabla)
@@ -193,6 +196,7 @@ def test_ca_01_6_si_falla_dynamodb_responde_503(entorno, tabla, caplog):
     assert entorno.mensajes() == []
     errores = [r for r in caplog.records if r.levelno == logging.ERROR]
     assert errores and "a***@ejemplo.com" in errores[0].getMessage()
+    assert operacion in errores[0].getMessage()
     assert ANA not in caplog.text
 
 

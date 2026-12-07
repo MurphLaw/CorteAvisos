@@ -183,6 +183,10 @@ def test_ca_01_10_token_malformado(token):
         b'{"p": "confirmar", "e": "ana@ejemplo.com", "b": [1], "t": 1}',
         b'{"p": "confirmar", "e": "ana@ejemplo.com", "b": ["el-ingenio"]}',
         b'{"p": "confirmar", "e": "ana@ejemplo.com", "b": ["el-ingenio"], "t": "ayer"}',
+        b'{"p": "confirmar", "e": "ana@ejemplo.com", "b": ["el-ingenio"], "t": 1796610000.5}',
+        b'{"p": "confirmar", "e": "ana@ejemplo.com", "b": ["el-ingenio"], "t": true}',
+        b'{"p": "confirmar", "e": "a@x.example", "b": [], "t": 100000000000000000000}',
+        b'{"p": "confirmar", "e": "a@x.example", "b": [], "t": -100000000000000000000}',
         b"\xff\xfe",
     ],
     ids=[
@@ -195,6 +199,10 @@ def test_ca_01_10_token_malformado(token):
         "barrio-no-texto",
         "sin-emision",
         "emision-no-numero",
+        "emision-con-decimales",
+        "emision-booleana",
+        "emision-fuera-de-rango",
+        "emision-negativa-fuera-de-rango",
         "no-utf8",
     ],
 )

@@ -20,6 +20,11 @@ Correcciones tras el primer `/verificar` (decisión 5 de la spec):
 - [x] **F01-T15** · Sam · CA-01.17 · Pruebas de 503 en `GET /`, `/confirmar` y `/baja`; luego el manejador de errores de AWS, la plantilla y `app/rutas/errores.py` (solo el código del error en el log)
 - [x] **F01-T16** · Sam · CA-01.15, CA-01.2, CA-01.13 · `no-referrer` en `base.html`; el motivo del 422 recorta los `barrio_id` largos; la portada toma las horas de `HORAS_RECORDATORIO`
 - [x] **F01-T17** · Sam · CA-01.6, CA-01.16, CA-01.13 · Trazabilidad: la prueba del 503 por DynamoDB revisa el log; prueba de CA-01.16 sobre el catálogo real; el pie pasa a ser parte de CA-01.13
+- [x] **F01-T18** · Sam · CA-01.17, CA-01.6, CA-01.10 · Correcciones del segundo `/verificar`:
+  - el 503 en HTML queda solo en `GET /`, `/confirmar` y `/baja`, sin manejador global;
+  - el log nombra la operación de AWS que falló;
+  - pruebas de `BotoCoreError` y de `t` con decimales, booleano o fuera de rango (que ahora da 400);
+  - trazabilidad del plan y del roadmap, y "(pendiente X-11)" donde se cita el ADR-0006.
 
 - [ ] **F01-T11** · Carlos · (infra) · Tablas y parámetro `SecureString` `/avisacorte/clave-tokens` → I03 (CA-I03.2, CA-I03.3), tarea S2-04
 - [ ] **F01-T12** · Carlos · (infra) · Rol de la tarea web con `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro, y escritura en `avisacorte-suscripciones` y en la cola → I03 (CA-I03.12), tarea S4-01

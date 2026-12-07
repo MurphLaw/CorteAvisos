@@ -89,7 +89,10 @@ def verificar(clave: bytes, token: str, proposito: str, ahora: datetime) -> Carg
     # bool es subclase de int en Python; no es una fecha válida.
     if not isinstance(emitido, int) or isinstance(emitido, bool):
         raise TokenInvalido("emisión")
-    emitido_en = datetime.fromtimestamp(emitido, tz=UTC)
+    try:
+        emitido_en = datetime.fromtimestamp(emitido, tz=UTC)
+    except (OverflowError, OSError, ValueError) as error:
+        raise TokenInvalido("emisión fuera de rango") from error
     if ahora - emitido_en >= VIGENCIA_CONFIRMACION:
         raise TokenInvalido("vencido")
     return Carga(proposito=CONFIRMAR, email=email, barrios=barrios, emitido=emitido_en)

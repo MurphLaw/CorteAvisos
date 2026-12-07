@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from app.cola import encolar, mensaje_confirmacion
 from app.logs import enmascarar
-from app.rutas.errores import codigo_de_error
+from app.rutas.errores import describir_error
 from app.suscripciones import email_valido, normalizar
 
 router = APIRouter()
@@ -64,7 +64,7 @@ def suscribir(solicitud: SolicitudSuscripcion, request: Request) -> JSONResponse
         log.error(
             "No se pudo registrar la suscripción de %s: %s",
             enmascarar(email),
-            codigo_de_error(error),
+            describir_error(error),
         )
         return _respuesta(503, NO_PUDIMOS)
 

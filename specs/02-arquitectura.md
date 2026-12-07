@@ -77,6 +77,8 @@ Todos llevan `"version": 1`.
 | `avisacorte-suscripciones` | `barrio_id` (S) + `email` (S) | `estado` (`pendiente`, `confirmada`), `creado_en` | `por-email`: `email` + `barrio_id` |
 | `avisacorte-cortes` | `corte_id` (S, ULID) | `servicio`, `barrios` (L), `inicio`, `fin`, `descripcion`, `fuente_url`, `estado` (`programado`, `cancelado`), `horario` (nombre del horario de Scheduler), `creado_por`, `mes` (`YYYY-MM` de `inicio`) | `por-mes`: `mes` + `inicio` |
 
+Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC con `Z` y precisión de segundos (`2026-12-06T15:30:00Z`). Con un formato fijo, el orden alfabético coincide con el cronológico, que es lo que necesita el índice `por-mes`.
+
 ## Variables de entorno
 
 | Variable | Ejemplo | Uso |

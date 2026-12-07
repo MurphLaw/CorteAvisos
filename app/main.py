@@ -1,6 +1,3 @@
-import logging
-import sys
-
 import boto3
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -11,21 +8,9 @@ from app.catalogo import Catalogo
 from app.clave import leer_clave
 from app.config import Settings
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
+from app.logs import configurar_logs
 from app.rutas import paginas, salud, suscripciones
 from app.suscripciones import Suscripciones
-
-
-def configurar_logs() -> None:
-    """Log de app.* en INFO hacia stdout. Uvicorn solo configura sus propios loggers.
-
-    El formato JSON llega con S4-04.
-    """
-    log = logging.getLogger("app")
-    log.setLevel(logging.INFO)
-    if not log.handlers:
-        consola = logging.StreamHandler(sys.stdout)
-        consola.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
-        log.addHandler(consola)
 
 
 def crear_horarios(settings: Settings) -> Horarios:

@@ -95,3 +95,21 @@ Con `docker compose up` corriendo, en otra terminal:
 4. `notificador-local` consume la cola. Encola un mensaje de prueba:
    `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{\"version\": 1, \"tipo\": \"aviso\", \"corte_id\": \"PRUEBA\"}')"`
    y revisa su log con `docker compose logs notificador-local`. Al arrancar debe decir `con correo CorreoLocal`, y después debe mostrar el mensaje recibido. Mientras F03 no agregue manejadores, sale como "tipo sin manejador", se reintenta y, tras 3 recepciones, termina en la DLQ.
+
+### Verificación manual (F01 · suscripción, confirmación y baja)
+
+Con `docker compose up --build` corriendo (catálogo real) y en otra terminal. Usa un correo de dominio reservado, como `prueba@avisacorte.example`: en local no sale ningún correo.
+
+1. Formulario: abre <http://localhost:8080/>. Debe mostrar 342 barrios agrupados en las comunas 1 a 22 y, en el pie, la fuente del catálogo.
+2. Suscripción (CA-01.1): marca dos barrios, escribe el correo y pulsa "Suscribirme". Debe aparecer "Revisa tu correo". Sin navegador:
+   `curl -X POST http://localhost:8080/api/suscripciones -H "Content-Type: application/json" -d '{"email":"prueba@avisacorte.example","barrios":["san-fernando-viejo","el-ingenio"]}'` → 202.
+3. Suscripciones `pendiente`:
+   `uv run python -c "import boto3; d=boto3.client('dynamodb', endpoint_url='http://localhost:8000', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local'); print([(i['barrio_id']['S'], i['estado']['S']) for i in d.scan(TableName='avisacorte-suscripciones')['Items']])"`.
+4. Mensaje `confirmacion`: `docker compose logs notificador-local` lo muestra. Hasta que F03 lo maneje, sale como "tipo sin manejador" y termina en la DLQ.
+5. Confirmación (CA-01.7): mientras F03 no envíe el correo, firma el enlace con la clave local:
+   `uv run python -c "from datetime import UTC, datetime; from app.clave import CLAVE_LOCAL; from app.tokens import firmar_confirmacion; print('http://localhost:8080/confirmar?token=' + firmar_confirmacion(CLAVE_LOCAL, 'prueba@avisacorte.example', ['san-fernando-viejo', 'el-ingenio'], datetime.now(UTC)))"`.
+   Abre el enlace: "Suscripción confirmada" con los dos barrios, y en la tabla quedan `confirmada`.
+6. Baja (CA-01.9):
+   `uv run python -c "from app.clave import CLAVE_LOCAL; from app.tokens import firmar_baja; print('http://localhost:8080/baja?token=' + firmar_baja(CLAVE_LOCAL, 'prueba@avisacorte.example'))"`.
+   Abre el enlace: "Te diste de baja", y la tabla queda vacía. Si lo abres otra vez, ves la misma página.
+7. Logs (CA-01.15): `docker compose logs app` muestra el correo como `p***@avisacorte.example` y los enlaces como `token=***`.

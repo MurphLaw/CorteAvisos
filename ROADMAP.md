@@ -113,3 +113,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-06 · F01-T07 · `GET /confirmar` (200, 404, 400) y `GET /baja` (200, 400) con plantillas Jinja2; dependencia `jinja2` (CA-01.7 a CA-01.10); 203 pruebas verdes.
 - 2026-12-06 · F01-T08 · `GET /` con el formulario (casillas por comuna y `fetch` a la API) y el pie que cita el Divipola (CA-01.13, CA-01.14); 209 pruebas verdes.
 - 2026-12-06 · F01-T09 · Logs sin correos completos ni tokens: `FiltroTokens` en el log de acceso de uvicorn (comprobado con uvicorn real) y `configurar_logs()` en `app/logs.py` (CA-01.15); 220 pruebas verdes.
+- 2026-12-06 · F01-T10 · Verificación manual en `docker compose` con el catálogo real: suscripción, confirmación, baja y logs según la spec; procedimiento en `README.md`. Falta el clic en un navegador real. F01-T01 a F01-T10 completas; quedan F01-T11 y F01-T12 (Carlos).

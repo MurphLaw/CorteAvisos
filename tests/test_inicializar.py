@@ -162,6 +162,34 @@ def test_ca_00_11_csv_invalido_no_carga_nada(dynamodb, tmp_path, filas, fila):
 
 
 @pytest.mark.parametrize(
+    ("fila_invalida", "campo"),
+    [
+        ("el-ingenio,1709,,17,barrio", "nombre"),
+        ("el-ingenio,1709,   ,17,barrio", "nombre"),
+        ("el-ingenio,1709,El Ingenio,,barrio", "comuna"),
+        ("el-ingenio,1709,El Ingenio, ,barrio", "comuna"),
+    ],
+    ids=["nombre-vacio", "nombre-espacios", "comuna-vacia", "comuna-espacios"],
+)
+def test_ca_01_16_nombre_o_comuna_vacios_no_cargan_nada(
+    dynamodb, tmp_path, fila_invalida, campo
+):
+    """CA-01.16: una fila con nombre o comuna vacíos hace fallar la carga, que indica la fila
+    y el campo, y no carga ningún barrio (tampoco los válidos de antes)."""
+    csv = tmp_path / "barrios.csv"
+    csv.write_text(
+        f"{ENCABEZADO}\nsan-fernando-viejo,1910,San Fernando Viejo,19,barrio\n{fila_invalida}\n",
+        encoding="utf-8",
+    )
+    crear_tablas(dynamodb, Settings())
+
+    with pytest.raises(ErrorCatalogo, match=f"Fila 3: {campo} vacío"):
+        inicializar(dynamodb, Settings(), csv)
+
+    assert barrios_en_tabla(dynamodb) == {}
+
+
+@pytest.mark.parametrize(
     "encabezado",
     ["id,nombre", "barrio_id,nombre,comuna", "barrio_id,nombre,codigo_oficial,comuna,tipo"],
 )

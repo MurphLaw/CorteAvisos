@@ -105,6 +105,10 @@ def leer_barrios(ruta: Path) -> list[dict[str, str]]:
                 raise ErrorCatalogo(
                     f"Fila {numero}: codigo_oficial '{barrio['codigo_oficial']}' no tiene 4 dígitos"
                 )
+            # El formulario muestra el nombre y agrupa por comuna (CA-01.16).
+            for campo in ("nombre", "comuna"):
+                if not barrio[campo]:
+                    raise ErrorCatalogo(f"Fila {numero}: {campo} vacío")
             if barrio["tipo"] not in TIPOS:
                 raise ErrorCatalogo(
                     f"Fila {numero}: tipo '{barrio['tipo']}' no es barrio ni sector"

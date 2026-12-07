@@ -104,3 +104,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-06 · S1-07 · Spec F01 refinada y en revisión: 15 criterios (antes 7), con formato de token, idempotencia, clave local y catálogo en memoria; 3 preguntas abiertas.
 - 2026-12-06 · S1-07 · F01 aprobada por Sam: límite de 5 barrios, clave fija en local y validación de `nombre` y `comuna` en el catálogo (CA-01.16, cierra X-05). Faltan F02–F04.
 - 2026-12-06 · S2-01 · F01 planificada: `plan.md` y `tasks.md` (F01-T01 a F01-T12); contratos de `POST /api/suscripciones`, códigos de `/confirmar` y `/baja` y formato del token en `02-arquitectura.md`; faltantes X-09 (tokens en la Lambda) y X-10 (catálogo en AWS).
+- 2026-12-06 · F01-T01 · El cargador del catálogo rechaza filas con `nombre` o `comuna` vacíos (CA-01.16); 86 pruebas verdes.

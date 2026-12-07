@@ -16,6 +16,8 @@ uv run scripts/datos/generar_barrios.py
 | `comuna` | `19` | Número de comuna (1 a 22). |
 | `tipo` | `barrio` | `sector` si el nombre oficial empieza por "Sector"; si no, `barrio`. |
 
+Todas las columnas son obligatorias: el script de carga (`scripts/local/inicializar.py`) rechaza el archivo completo si una fila tiene un campo vacío o inválido, e indica la fila.
+
 El archivo tiene 342 filas (324 barrios y 18 sectores) en 22 comunas. Está en UTF-8, sin BOM y con saltos de línea LF. Si Excel en Windows muestra mal las tildes, ábrelo con *Datos → Desde texto/CSV* en lugar de doble clic.
 
 ## Fuente

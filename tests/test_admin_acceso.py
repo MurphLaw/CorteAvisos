@@ -16,7 +16,12 @@ from app.acceso import (
 ENCABEZADO = "x-amzn-oidc-data"
 URL_PUBLICA = "https://cortes.tu-dominio.com"
 # Rutas de /admin que ya existen; T07 a T09 agregan las demás.
-RUTAS_ADMIN = [("get", "/admin"), ("post", "/admin/cortes")]
+RUTAS_ADMIN = [
+    ("get", "/admin"),
+    ("post", "/admin/cortes"),
+    ("get", "/admin/cortes/01JEXAMPLE"),
+    ("post", "/admin/cortes/01JEXAMPLE"),
+]
 
 
 def _b64(datos: bytes) -> str:
@@ -162,7 +167,7 @@ FORMULARIO = {
 }
 
 
-@pytest.mark.parametrize("ruta", ["/admin/cortes"])
+@pytest.mark.parametrize("ruta", ["/admin/cortes", "/admin/cortes/01JEXAMPLE"])
 def test_ca_02_13_post_desde_otro_sitio_da_403_y_no_cambia_nada(entorno_local, ruta):
     """CA-02.13: la ruta rechaza el POST de otro origen antes de guardar o encolar."""
     respuesta = entorno_local.cliente.post(

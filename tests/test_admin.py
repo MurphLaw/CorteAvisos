@@ -283,6 +283,7 @@ def admin_prod(entorno):
     entorno.scheduler.create_schedule_group(Name="avisacorte")
     entorno.app.state.reloj = lambda: AHORA
     entorno.cliente.headers[ENCABEZADO] = jwt_del_alb("sam@ejemplo.com")
+    entorno.cortes_repo = Cortes(entorno.dynamodb, TABLA_CORTES)
     return entorno
 
 
@@ -334,3 +335,225 @@ def test_ca_02_6_formulario_invalido_no_crea_horario(admin_prod):
     respuesta = admin_prod.cliente.post("/admin/cortes", data=FORMULARIO | {"servicio": ""})
     assert respuesta.status_code == 422
     assert admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"] == []
+
+
+# CA-02.8 a CA-02.10: edición (GET y POST /admin/cortes/{corte_id})
+
+EDICION = {
+    "servicio": "agua",
+    "barrios": ["el-ingenio", "san-fernando-viejo"],
+    "inicio": "2026-12-10T08:00",
+    "fin": "2026-12-10T18:00",
+    "descripcion": "Corte FUTURO",
+    "fuente_url": "",
+}
+
+
+def test_ca_02_8_formulario_de_edicion_con_los_datos_en_hora_de_colombia(admin):
+    """CA-02.8: el formulario trae servicio, barrios marcados, horas de Colombia y textos."""
+    admin.cortes.crear(corte("FUTURO", servicio="energia", fuente_url="https://a.example/anuncio"))
+
+    respuesta = admin.cliente.get("/admin/cortes/FUTURO")
+
+    assert respuesta.status_code == 200
+    html = respuesta.text
+    assert 'action="/admin/cortes/FUTURO"' in html
+    assert re.search(r'<option value="energia"\s+selected>', html)
+    assert sorted(re.findall(r'value="([^"]+)" checked>', html)) == [
+        "el-ingenio",
+        "san-fernando-viejo",
+    ]
+    assert 'value="2026-12-10T08:00"' in html and 'value="2026-12-10T18:00"' in html
+    assert ">Corte FUTURO</textarea>" in html
+    assert 'value="https://a.example/anuncio"' in html
+    assert '<meta name="referrer" content="same-origin">' in html
+
+
+def editar(entorno, corte_id: str, **cambios):
+    return entorno.cliente.post(
+        f"/admin/cortes/{corte_id}", data=EDICION | cambios, follow_redirects=False
+    )
+
+
+def test_ca_02_9_actualiza_los_campos_y_el_mes_y_conserva_el_resto(admin):
+    """CA-02.9: campos y mes nuevos; corte_id, creado_por y estado no cambian."""
+    admin.cortes.crear(corte("FUTURO", creado_por="carlos@ejemplo.com"))
+
+    respuesta = editar(
+        admin,
+        "FUTURO",
+        servicio="energia",
+        barrios=["alameda"],
+        inicio="2027-01-05T08:00",
+        fin="2027-01-05T12:00",
+        descripcion="Nuevo horario",
+        fuente_url="https://a.example/nuevo",
+    )
+
+    assert respuesta.status_code == 303
+    assert respuesta.headers["location"] == "/admin"
+    assert admin.cortes.obtener("FUTURO") == Corte(
+        corte_id="FUTURO",
+        servicio="energia",
+        barrios=["alameda"],
+        inicio="2027-01-05T13:00:00Z",
+        fin="2027-01-05T17:00:00Z",
+        descripcion="Nuevo horario",
+        estado=PROGRAMADO,
+        creado_por="carlos@ejemplo.com",
+        mes="2027-01",
+        fuente_url="https://a.example/nuevo",
+        horario="avisacorte-recordatorio-FUTURO",
+    )
+
+
+@pytest.mark.parametrize(
+    "cambios",
+    [
+        {"barrios": ["el-ingenio", "san-fernando-viejo", "alameda"]},
+        {"barrios": ["el-ingenio"]},
+        {"inicio": "2026-12-10T09:00"},
+        {"fin": "2026-12-10T19:00"},
+    ],
+)
+def test_ca_02_9_encola_un_aviso_si_cambian_barrios_o_fechas(admin, cambios):
+    """CA-02.9 (decisión 6): cambiar barrios, inicio o fin vuelve a encolar el aviso."""
+    admin.cortes.crear(corte("FUTURO"))
+
+    editar(admin, "FUTURO", **cambios)
+
+    assert admin.mensajes() == [{"version": 1, "tipo": "aviso", "corte_id": "FUTURO"}]
+
+
+@pytest.mark.parametrize(
+    "cambios",
+    [
+        {"descripcion": "Otra descripción"},
+        {"servicio": "energia"},
+        {"fuente_url": "https://a.example"},
+        {"barrios": ["san-fernando-viejo", "el-ingenio"]},
+    ],
+)
+def test_ca_02_9_sin_aviso_si_no_cambian_barrios_ni_fechas(admin, cambios):
+    """CA-02.9 (decisión 6): servicio, descripción, fuente u orden de barrios no re-avisan."""
+    admin.cortes.crear(corte("FUTURO"))
+
+    respuesta = editar(admin, "FUTURO", **cambios)
+
+    assert respuesta.status_code == 303
+    assert admin.mensajes() == []
+
+
+def test_ca_02_9_formulario_invalido_da_422_y_no_cambia_nada(admin):
+    """CA-02.9: con errores, 422 con el formulario de edición; el corte sigue igual."""
+    original = corte("FUTURO")
+    admin.cortes.crear(original)
+
+    respuesta = editar(admin, "FUTURO", fin="2026-12-10T07:00", descripcion="Cambiada")
+
+    assert respuesta.status_code == 422
+    assert "El fin debe ser posterior al inicio." in respuesta.text
+    assert 'action="/admin/cortes/FUTURO"' in respuesta.text
+    assert ">Cambiada</textarea>" in respuesta.text
+    assert admin.cortes.obtener("FUTURO") == original
+    assert admin.mensajes() == []
+
+
+# CA-02.10: cortes que no se pueden editar
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+def test_ca_02_10_editar_un_corte_inexistente_da_404(admin, metodo):
+    """CA-02.10: corte_id desconocido → 404 en español, sin crear nada."""
+    respuesta = admin.cliente.request(metodo, "/admin/cortes/NOEXISTE", data=EDICION)
+
+    assert respuesta.status_code == 404
+    assert "no existe" in respuesta.text
+    assert cortes_guardados(admin) == []
+    assert admin.mensajes() == []
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+@pytest.mark.parametrize(
+    ("cambios", "motivo"),
+    [
+        ({"estado": CANCELADO}, "El corte está cancelado."),
+        ({"inicio": "2026-12-07T13:00:00Z", "fin": "2026-12-07T20:00:00Z"}, "El corte ya empezó."),
+    ],
+)
+def test_ca_02_10_editar_un_corte_no_editable_da_409_con_el_motivo(admin, metodo, cambios, motivo):
+    """CA-02.10: cancelado o ya empezado → 409 con el motivo; nada cambia ni se encola."""
+    original = corte("NOEDITABLE", **cambios)
+    admin.cortes.crear(original)
+
+    respuesta = admin.cliente.request(metodo, "/admin/cortes/NOEDITABLE", data=EDICION)
+
+    assert respuesta.status_code == 409
+    assert motivo in respuesta.text
+    assert admin.cortes.obtener("NOEDITABLE") == original
+    assert admin.mensajes() == []
+
+
+def test_ca_02_10_si_lo_cancelan_mientras_se_edita_da_409(admin, monkeypatch):
+    """CA-02.10: la escritura condicional falla (otro lo canceló en medio) → 409 sin aviso."""
+    admin.cortes.crear(corte("FUTURO"))
+    repo = admin.app.state.cortes
+    reemplazar = repo.reemplazar
+
+    def cancelar_antes(editado):
+        repo.cancelar(editado.corte_id)
+        reemplazar(editado)
+
+    monkeypatch.setattr(repo, "reemplazar", cancelar_antes)
+
+    respuesta = editar(admin, "FUTURO", inicio="2026-12-11T08:00", fin="2026-12-11T18:00")
+
+    assert respuesta.status_code == 409
+    assert admin.cortes.obtener("FUTURO").estado == CANCELADO
+    assert admin.mensajes() == []
+
+
+# CA-02.9 en prod: el horario se reemplaza en Scheduler
+
+
+def registrar_en_prod(entorno, **cambios) -> str:
+    entorno.cliente.post("/admin/cortes", data=FORMULARIO | cambios, follow_redirects=False)
+    [guardado] = cortes_guardados(entorno)
+    entorno.mensajes()  # Descarta el aviso del registro.
+    return guardado.corte_id
+
+
+def test_ca_02_9_reemplaza_el_horario_de_recordatorio(admin_prod):
+    """CA-02.9: se borra el horario anterior y se crea otro, con el mismo nombre."""
+    corte_id = registrar_en_prod(admin_prod)
+
+    editar(admin_prod, corte_id, inicio="2026-12-12T08:00", fin="2026-12-12T18:00")
+
+    h = admin_prod.scheduler.get_schedule(
+        Name=f"avisacorte-recordatorio-{corte_id}", GroupName="avisacorte"
+    )
+    assert h["ScheduleExpression"] == "at(2026-12-11T20:00:00)"
+    assert h["ActionAfterCompletion"] == "DELETE"
+    assert len(admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"]) == 1
+
+
+def test_ca_02_9_si_scheduler_ya_borro_el_horario_no_es_un_error(admin_prod):
+    """CA-02.9: el recordatorio ya se envió (Scheduler lo borró); editar crea uno nuevo."""
+    corte_id = registrar_en_prod(admin_prod)
+    nombre = f"avisacorte-recordatorio-{corte_id}"
+    admin_prod.scheduler.delete_schedule(Name=nombre, GroupName="avisacorte")
+
+    respuesta = editar(admin_prod, corte_id, inicio="2026-12-12T08:00", fin="2026-12-12T18:00")
+
+    assert respuesta.status_code == 303
+    assert admin_prod.scheduler.get_schedule(Name=nombre, GroupName="avisacorte")
+
+
+def test_ca_02_9_si_el_nuevo_inicio_esta_cerca_queda_sin_horario(admin_prod):
+    """CA-02.9 con CA-02.5: el horario se borra y no se crea otro; el corte queda sin horario."""
+    corte_id = registrar_en_prod(admin_prod)
+
+    editar(admin_prod, corte_id, inicio="2026-12-07T20:00", fin="2026-12-07T23:00")
+
+    assert admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"] == []
+    assert admin_prod.cortes_repo.obtener(corte_id).horario is None

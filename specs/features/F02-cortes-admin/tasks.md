@@ -18,6 +18,20 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [ ] **F02-T13** · Carlos · (infra) · Pool `avisacorte-admins` con los usuarios de Sam y Carlos y un cliente de aplicación que permita los alcances `openid` y `email`; regla `/admin*` del ALB con `authenticate-cognito` y alcance `openid email`, para que `x-amzn-oidc-data` traiga el correo → I03 (CA-I03.8, CA-I03.10), tareas S3-04 y S4-01
 - [ ] **F02-T14** · Carlos · (infra) · Permisos del rol de la tarea web para F02: `dynamodb:PutItem`, `GetItem`, `UpdateItem` y `Query` en `avisacorte-cortes` y su índice; `scheduler:CreateSchedule` y `scheduler:DeleteSchedule` sobre `schedule/avisacorte/*`; `iam:PassRole` solo sobre `avisacorte-scheduler`; `sqs:SendMessage` en la cola → I03 (CA-I03.12), tarea S4-01
 
+Verificación manual de F02-T10 (2026-12-08, Docker 29.7.2, catálogo real, procedimiento en `README.md`), con `curl` y el `Origin` que envía el navegador:
+
+1. `inicializar` cargó 342 barrios. `GET /admin` dio 200 con 342 casillas, la política de referrer `same-origin` y "No hay cortes registrados este mes ni el siguiente".
+2. `POST /admin/cortes` (agua, San Fernando Viejo y El Ingenio, 15 de diciembre de 08:00 a 18:00) dio 303 a `/admin`. El corte quedó con un ULID, `inicio` `2026-12-15T13:00:00Z`, `fin` `2026-12-15T23:00:00Z`, `mes` `2026-12`, `creado_por` `admin@avisacorte.local`, su `fuente_url` y `horario`.
+3. El log de la app mostró `Horario local avisacorte-recordatorio-<id> at(2026-12-14T20:00:00) America/Bogota` con el mensaje `recordatorio`, y `Corte <id> registrado: agua en 2 barrio(s), por a***@avisacorte.local`. `notificador-local` recibió el `aviso` ("tipo sin manejador" hasta F03).
+4. La lista mostró "San Fernando Viejo, El Ingenio", "15 de diciembre de 2026, 8:00 a. m." y "6:00 p. m.", el estado `programado` y los enlaces de editar y cancelar.
+5. Un formulario con servicio `gas`, sin barrios, con inicio pasado, fin anterior y sin descripción dio 422 con los cinco errores junto a sus campos.
+6. Un `POST` con `Origin: http://127.0.0.1:8080` dio 403, con la línea "desde otro origen" en el log.
+7. El formulario de edición trajo `agua` elegido, los dos barrios marcados y las horas `2026-12-15T08:00` y `2026-12-15T18:00`. Editar solo la descripción dio 303 sin un `aviso` nuevo. Cambiar las fechas dio 303, un segundo `aviso` (otro ID de mensaje) y el horario borrado y creado otra vez a `at(2026-12-15T20:00:00)`.
+8. Cancelar dio 303: el horario se borró, `notificador-local` recibió la `cancelacion` y la lista mostró `cancelado` sin enlaces. Cancelar otra vez y abrir la edición dieron 409 con "El corte está cancelado.". Un `corte_id` inexistente dio 404.
+9. El log de la app no tiene ningún correo completo (0 apariciones de `admin@avisacorte.local`).
+
+Pendiente de Sam: hacer el mismo recorrido con clics en un navegador real (pasos 1, 2, 5, 6 y 7 del procedimiento): el formulario, los `datetime-local`, los errores en pantalla y el botón "Cancelar". Aquí se probó con `curl`, porque la sesión no tenía navegador. Cuando esté hecho, se marca F02-T10.
+
 Bloqueos:
 
 - Ninguno para implementar F02-T01 a F02-T10: todo corre con moto y `docker compose`.

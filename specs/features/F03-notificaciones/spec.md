@@ -35,3 +35,4 @@ Es el único componente que envía correos. Convierte cada evento de la cola en 
 ## Preguntas abiertas
 
 - [NECESITA ACLARACIÓN] ¿Correo en HTML y texto plano, o solo texto plano para la demo?
+- [PROPUESTA desde F02, primer `/verificar`] Ampliar CA-03.4: un `aviso` o un `recordatorio` de un corte `cancelado` no encola correos. Cubre la carrera entre editar y cancelar de F02, en la que puede llegar un `aviso` después de la `cancelacion`.

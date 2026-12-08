@@ -27,6 +27,7 @@ Permite registrar en minutos cada corte anunciado y que el aviso y el recordator
   - Avisar a los suscriptores de un barrio que se quitó de un corte al editarlo.
   - Evitar cortes repetidos por doble envío del formulario. Si pasa, el administrador cancela uno.
   - Paginación de la lista: en el prototipo hay pocos cortes por mes.
+  - Responder en HTML a peticiones que un navegador no envía (multipart mal formado o campos enviados como archivo): dan 400 o 422 en JSON, incluso sin identidad. En `prod` no llegan a la app sin pasar por el login del ALB.
 
 ## Criterios de aceptación
 
@@ -91,9 +92,9 @@ El formulario envía `servicio`, `barrios` (uno o varios `barrio_id`), `inicio` 
 
 ### Errores y seguridad
 
-- **CA-02.12** Dado que falla DynamoDB, SQS o Scheduler en cualquier ruta de `/admin`, cuando se procesa la petición, entonces la respuesta es 503 con una página en español que pide intentar de nuevo, y se registra el error con la operación de AWS que falló. Los pasos van en este orden: guardar el corte, crear o borrar el horario y encolar el mensaje. Si falla un paso, los anteriores quedan hechos y no se deshacen (ver "Reglas").
+- **CA-02.12** Dado que falla DynamoDB, SQS o Scheduler en cualquier ruta de `/admin`, cuando se procesa la petición, entonces la respuesta es 503 con una página en español que pide intentar de nuevo, y se registra el error con la operación de AWS que falló (con un error de conexión, que no trae operación, se registra el tipo de error). Los pasos van en este orden: guardar el corte, crear o borrar el horario y encolar el mensaje. Si falla un paso, los anteriores quedan hechos y no se deshacen (ver "Reglas").
 - **CA-02.13** Dado un `POST` a una ruta de `/admin` con encabezado `Origin` distinto del origen de `URL_PUBLICA`, cuando se procesa, entonces la respuesta es 403 y no cambia nada. Sin encabezado `Origin`, la petición sigue.
-- **CA-02.14** En las rutas de `/admin`, ningún log contiene un correo completo: `creado_por` aparece enmascarado (`s***@dominio.com`), igual que en F01 (CA-01.15). Cada registro, edición o cancelación deja una línea de log con `corte_id`, servicio y número de barrios, que sirve para la métrica "cortes publicados" de S5-04.
+- **CA-02.14** En las rutas de `/admin`, ningún log contiene un correo completo: el del administrador que hace la operación (en el registro, `creado_por`) aparece enmascarado (`s***@dominio.com`), igual que en F01 (CA-01.15). Cada registro, edición o cancelación deja una línea de log con `corte_id`, servicio y número de barrios, que sirve para la métrica "cortes publicados" de S5-04.
 
 ## Reglas y validaciones
 
@@ -104,8 +105,9 @@ El formulario envía `servicio`, `barrios` (uno o varios `barrio_id`), `inicio` 
 - El horario de recordatorio tiene un nombre fijo por corte (`avisacorte-recordatorio-<corte_id>`, 50 caracteres, dentro del límite de 64 de Scheduler). Como Scheduler lo borra al ejecutarse y la app lo borra antes de crearlo otra vez, reusar el nombre no da `ConflictException` (X-04).
 - Si el recordatorio ya se envió y luego se edita el corte con un `inicio` más lejano, se crea un horario nuevo y llega un segundo recordatorio. Se acepta.
 - F02 no envía correos (invariante 3): solo guarda, encola y programa. F03 lee los datos actuales del corte al procesar cada mensaje, así que un recordatorio de un corte editado usa las horas nuevas, y uno de un corte cancelado no envía nada (CA-03.4).
-- Estados parciales aceptados por el orden de CA-02.12: si falla la cola después de guardar, el corte queda sin `aviso` (y con su horario); si falla Scheduler, el corte queda sin horario ni `aviso`. El administrador ve el corte en la lista y puede cancelarlo y registrarlo otra vez. No se agregan reintentos ni transacciones en el prototipo.
-- Los formularios de `/admin` no usan el manejador global de `RequestValidationError` de F01 (422 en JSON): leen los campos como texto, validan en la ruta y responden HTML (CA-02.6). Los errores de AWS se capturan en cada ruta, como en las páginas públicas de F01 (CA-01.17).
+- Estados parciales aceptados por el orden de CA-02.12: si falla la cola después de guardar, el corte queda sin `aviso` (y con su horario); si falla Scheduler, el corte queda sin horario en Scheduler y sin `aviso` (su atributo `horario` ya nombra el horario, que no existe; borrarlo después no es un error). Al editar, si falla borrar el horario queda el anterior; si falla crearlo, el corte queda sin horario. Al cancelar, si falla la cola el corte queda cancelado sin `cancelacion`. El administrador ve el corte en la lista y puede cancelarlo y registrarlo otra vez. No se agregan reintentos ni transacciones en el prototipo.
+- Los formularios de `/admin` no usan el manejador global de `RequestValidationError` de F01 (422 en JSON): leen los campos como texto, validan en la ruta y responden HTML (CA-02.6). Los errores de AWS se capturan en la clase de ruta del router de `/admin` (`RutaAdmin`), que responde la página 503 del panel; las páginas públicas tienen la suya (CA-01.17).
+- Si un administrador edita un corte y otro lo cancela casi al mismo tiempo, la edición puede volver a crear el horario y encolar un `aviso` después de la `cancelacion`. Se acepta: F03 lee el corte al procesar cada mensaje y no debe enviar nada de un corte `cancelado` (propuesta para ampliar CA-03.4 a `aviso`).
 - Para la demo (criterio de éxito 3): con `HORAS_RECORDATORIO=1`, un corte registrado con inicio dentro de 1 hora y 5 minutos dispara su recordatorio a los 5 minutos.
 
 ## Dependencias
@@ -137,6 +139,8 @@ Las decisiones 1 a 4 se aprobaron con la spec (Sam, 2026-12-07). Las siguientes 
 5. La app no verifica la firma de `x-amzn-oidc-data`: decodifica la carga y confía en que solo el ALB llega a la tarea (invariante 5: el grupo de seguridad solo acepta tráfico del ALB) y en que toda ruta `/admin` pasa por la regla `/admin*`, que autentica con Cognito y pone el encabezado. Riesgo aceptado: si alguien llega a `/admin` sin pasar por esa regla, puede inventar el encabezado. Verificar la firma (ES256, llave pública del ALB, campo `signer`) es trabajo futuro.
 6. (X-03, parte de F02) Al editar un corte se encola otra vez el mismo mensaje `aviso` si cambian `barrios`, `inicio` o `fin` (CA-02.9). El contrato de mensajes no cambia. Los suscriptores de barrios que se quitaron no se enteran.
 7. Se comprueba `Origin` en los `POST` de `/admin` contra CSRF (CA-02.13).
+
+Precisiones tras el primer `/verificar` (2026-12-08, F02-T17), sin cambio de comportamiento: redacción de CA-02.12 (errores de conexión) y CA-02.14 (correo de quien hace la operación), estados parciales al editar y cancelar, captura de errores en `RutaAdmin`, peticiones fabricadas en "Fuera" y la carrera entre editar y cancelar. Las reglas de F02-T15 (fecha fuera de rango, saltos de línea y forma del `corte_id`) están en `02-arquitectura.md`.
 
 ## Preguntas abiertas
 

@@ -15,7 +15,7 @@ from app.acceso import (
 
 ENCABEZADO = "x-amzn-oidc-data"
 URL_PUBLICA = "https://cortes.tu-dominio.com"
-# Rutas de /admin que ya existen; T07 a T09 agregan las demás.
+# Las cinco rutas de /admin.
 RUTAS_ADMIN = [
     ("get", "/admin"),
     ("post", "/admin/cortes"),

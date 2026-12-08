@@ -20,7 +20,9 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 ## Flujos
 
 1. **Suscripción**: `POST /api/suscripciones` → guarda pares barrio–correo `pendiente` → encola `confirmacion` → la Lambda envía el correo con el enlace firmado → `GET /confirmar?token=…` → `confirmada`.
-2. **Publicación de corte**: `POST /admin/cortes` → guarda el corte → encola `aviso` → si faltan más de 12 h, crea un horario único `at(inicio − 12 h)` cuyo destino es la cola, con el mensaje `recordatorio`.
+2. **Publicación de corte** (F02): `POST /admin/cortes` → guarda el corte → si `inicio − HORAS_RECORDATORIO` está al menos 1 minuto en el futuro, crea el horario único `avisacorte-recordatorio-<corte_id>` con `at(inicio − HORAS_RECORDATORIO)` en `America/Bogota`, destino la cola, mensaje `recordatorio` y `ActionAfterCompletion = DELETE` → encola `aviso`. Si un paso falla, los anteriores no se deshacen.
+   - **Edición**: guarda los cambios → borra el horario (si ya no existe, no es un error) y lo crea otra vez con las mismas reglas → encola `aviso` solo si cambiaron los barrios, el inicio o el fin.
+   - **Cancelación**: `estado = cancelado` → borra el horario → encola `cancelacion`.
 3. **Fan-out**: la Lambda recibe `aviso`, `recordatorio` o `cancelacion` → consulta los suscriptores confirmados de cada barrio → deduplica → encola un `correo` por destinatario, en lotes de 10.
 4. **Envío**: la Lambda recibe `correo` → SES. Tras 3 recepciones fallidas, el mensaje pasa a la DLQ.
 5. **Consulta pública**: `GET /` y `GET /cortes?barrio=…` leen el índice por mes de la tabla `cortes`.
@@ -34,13 +36,20 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 | `POST /api/suscripciones` | Público | Cuerpo JSON `{"email": "…", "barrios": ["<barrio_id>", …]}` (1 a 5 barrios distintos). 202 con `{"mensaje": "Revisa tu correo"}`; 422 con `{"mensaje": "<motivo>"}` si los datos no son válidos; 503 con `{"mensaje": …}` si fallan DynamoDB o SQS |
 | `GET /confirmar?token=…` | Público | HTML: 200 confirmada; 404 si ya no hay suscripciones que confirmar; 400 si el enlace no es válido; 503 si falla DynamoDB |
 | `GET /baja?token=…` | Público | HTML: 200 baja confirmada (también si se repite); 400 si el enlace no es válido; 503 si falla DynamoDB |
-| `GET /admin` | Admin (Cognito en el ALB) | HTML con la lista de cortes y el formulario |
-| `POST /admin/cortes` | Admin | Crea un corte; redirige a `/admin` |
-| `POST /admin/cortes/{corte_id}` | Admin | Edita un corte |
-| `POST /admin/cortes/{corte_id}/cancelar` | Admin | Cancela un corte |
+| `GET /admin` | Admin (Cognito en el ALB) | HTML con los cortes del mes actual y del siguiente (UTC) y el formulario de corte nuevo |
+| `POST /admin/cortes` | Admin | Formulario (abajo). 303 a `/admin`; 422 con el formulario, los errores y los valores escritos |
+| `GET /admin/cortes/{corte_id}` | Admin | HTML con el formulario de edición; 404 si no existe; 409 si no es editable |
+| `POST /admin/cortes/{corte_id}` | Admin | Edita un corte. 303 a `/admin`; 422 como al crear; 404; 409 si no es editable |
+| `POST /admin/cortes/{corte_id}/cancelar` | Admin | Cancela un corte. 303 a `/admin`; 404; 409 si no es cancelable |
 | `GET /health` | ALB | 200 `{"estado": "ok"}` |
 
-En `/admin`, la app lee la identidad del encabezado `x-amzn-oidc-data` que agrega el ALB. En local (`APP_ENV=local`) usa un administrador simulado.
+En `/admin` (F02):
+
+- **Identidad**: la app lee `email` de la carga del JWT del encabezado `x-amzn-oidc-data` que agrega el ALB, sin verificar la firma (decisión 5 de F02). En `prod`, sin encabezado o con uno ilegible, la respuesta es 401. En local (`APP_ENV=local`) usa el administrador simulado `admin@avisacorte.local`. La regla `/admin*` del ALB debe pedir el alcance `openid email`.
+- **Origen**: un `POST` con encabezado `Origin` distinto del origen de `URL_PUBLICA` (también `null`) da 403. Por eso las páginas de `/admin` usan la política de referrer `same-origin`; las públicas usan `no-referrer`.
+- **Formulario de corte** (`application/x-www-form-urlencoded`): `servicio` (`agua` o `energia`), `barrios` (uno o varios `barrio_id`, repetible), `inicio` y `fin` en hora de Colombia sin zona (`2026-12-10T08:00`), `descripcion` (1 a 500 caracteres) y `fuente_url` (opcional, `http://` o `https://`, hasta 500 caracteres).
+- **Errores**: 503 en HTML si fallan DynamoDB, SQS o Scheduler.
+- **Editable y cancelable**: un corte es editable si está `programado` y su `inicio` no ha pasado, y cancelable si está `programado` y su `fin` no ha pasado.
 
 El catálogo de barrios se lee de `avisacorte-barrios` con un `Scan` paginado, una sola vez por proceso, y queda en memoria (F01, CA-01.14). Es la única excepción a la regla de no hacer `Scan` (ADR-0006, pendiente del visto bueno de Carlos en X-11).
 
@@ -71,6 +80,8 @@ Todos llevan `"version": 1`.
 
 `plantilla` toma los valores `aviso`, `recordatorio` o `cancelacion`.
 
+`aviso` sale al registrar un corte y al editar sus barrios o sus fechas (F02). `recordatorio` lo envía Scheduler a la cola. `cancelacion` sale al cancelar.
+
 ## Tablas de DynamoDB
 
 | Tabla | Clave | Atributos | Índices |
@@ -78,6 +89,8 @@ Todos llevan `"version": 1`.
 | `avisacorte-barrios` | `barrio_id` (S) | `codigo_oficial` (Divipola, 4 dígitos), `nombre`, `comuna`, `tipo` (`barrio`, `sector`) | — |
 | `avisacorte-suscripciones` | `barrio_id` (S) + `email` (S) | `estado` (`pendiente`, `confirmada`), `creado_en` | `por-email`: `email` + `barrio_id` |
 | `avisacorte-cortes` | `corte_id` (S, ULID) | `servicio`, `barrios` (L), `inicio`, `fin`, `descripcion`, `fuente_url`, `estado` (`programado`, `cancelado`), `horario` (nombre del horario de Scheduler), `creado_por`, `mes` (`YYYY-MM` de `inicio`) | `por-mes`: `mes` + `inicio` |
+
+En `avisacorte-cortes`, `fuente_url` y `horario` pueden faltar. `mes` se calcula del `inicio` en UTC. Editar y cancelar son escrituras condicionales (`estado = programado`).
 
 Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC con `Z` y precisión de segundos (`2026-12-06T15:30:00Z`). Con un formato fijo, el orden alfabético coincide con el cronológico, que es lo que necesita el índice `por-mes`.
 

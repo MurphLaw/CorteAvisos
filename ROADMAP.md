@@ -32,7 +32,7 @@ Hitos:
 
 ## Semana 3 · Cortes y avisos (30 nov–6 dic)
 
-- [ ] **S3-01** · Sam · `/planificar` y `/implementar` F02: panel de cortes y horarios de recordatorio · ref: specs/features/F02-cortes-admin/
+- [ ] **S3-01** · Sam · `/implementar` F02: panel de cortes y horarios de recordatorio (10 tareas de código, F02-T01 a F02-T10, y 4 de Carlos, F02-T11 a F02-T14) · ref: specs/features/F02-cortes-admin/tasks.md
 - [ ] **S3-02** · Sam · `/planificar` y `/implementar` F03: Lambda notificador con fan-out · ref: specs/features/F03-notificaciones/
 - [ ] **S3-03** · Sam · `/planificar` y `/implementar` F04: consulta pública y `/health` · ref: specs/features/F04-consulta-publica/
 - [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md
@@ -122,3 +122,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-07 · S1-07 · Spec F02 refinada y en revisión: 14 criterios (antes 7), con ruta nueva `GET /admin/cortes/{corte_id}`, nombre fijo del horario y `ActionAfterCompletion = DELETE` (propuesta para cerrar X-04), cortes editables y cancelables, 503 por paso y orden de los pasos; 3 preguntas abiertas (re-aviso al editar, firma del JWT del ALB, `Origin` contra CSRF).
 - 2026-12-07 · S1-07 · Preguntas de F02 resueltas por Sam: al editar se encola otra vez el `aviso` si cambian barrios o fechas (X-03, parte de F02), la app no verifica la firma del JWT del ALB (riesgo aceptado, trabajo futuro) y se comprueba `Origin` contra CSRF (CA-02.13). Spec sigue en revisión, sin preguntas abiertas.
 - 2026-12-07 · S1-07 · F02 aprobada por Sam, con las decisiones 1 a 7 (cierra X-04). Faltan F03 y F04.
+- 2026-12-07 · S3-01 · F02 planificada: `plan.md` y `tasks.md` (F02-T01 a F02-T14); contratos de `/admin` (ruta `GET /admin/cortes/{corte_id}`, formulario, códigos, identidad sin firma, `Origin`), flujo de publicación, edición y cancelación, y horario con `ActionAfterCompletion = DELETE` en `02-arquitectura.md`. Para Carlos: alcance `openid email` en la regla `/admin*` (F02-T13) y permisos de Scheduler en el rol web (F02-T14).

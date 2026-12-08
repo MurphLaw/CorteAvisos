@@ -7,7 +7,7 @@ import boto3
 import pytest
 from moto import mock_aws
 
-from app.cola import encolar, mensaje_confirmacion
+from app.cola import encolar, mensaje_confirmacion, mensaje_corte
 from app.config import Settings
 from app.suscripciones import (
     CONFIRMADA,
@@ -247,3 +247,19 @@ def test_ca_01_1_encolar_envia_el_mensaje_como_json():
         assert [json.loads(m["Body"]) for m in mensajes] == [
             mensaje_confirmacion(ANA, ["el-ingenio"])
         ]
+
+
+@pytest.mark.parametrize("tipo", ["aviso", "recordatorio", "cancelacion"])
+def test_ca_02_4_mensajes_de_corte_siguen_el_contrato(tipo):
+    """CA-02.4, CA-02.5 y CA-02.11: {"version": 1, "tipo": …, "corte_id": …}."""
+    assert mensaje_corte(tipo, "01JDPRUEBA") == {
+        "version": 1,
+        "tipo": tipo,
+        "corte_id": "01JDPRUEBA",
+    }
+
+
+def test_ca_02_4_mensaje_de_corte_con_tipo_desconocido_es_un_error():
+    """CA-02.4: solo aviso, recordatorio y cancelacion (specs/02-arquitectura.md)."""
+    with pytest.raises(ValueError):
+        mensaje_corte("correo", "01JDPRUEBA")

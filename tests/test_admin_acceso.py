@@ -21,6 +21,7 @@ RUTAS_ADMIN = [
     ("post", "/admin/cortes"),
     ("get", "/admin/cortes/01JEXAMPLE"),
     ("post", "/admin/cortes/01JEXAMPLE"),
+    ("post", "/admin/cortes/01JEXAMPLE/cancelar"),
 ]
 
 
@@ -167,7 +168,9 @@ FORMULARIO = {
 }
 
 
-@pytest.mark.parametrize("ruta", ["/admin/cortes", "/admin/cortes/01JEXAMPLE"])
+@pytest.mark.parametrize(
+    "ruta", ["/admin/cortes", "/admin/cortes/01JEXAMPLE", "/admin/cortes/01JEXAMPLE/cancelar"]
+)
 def test_ca_02_13_post_desde_otro_sitio_da_403_y_no_cambia_nada(entorno_local, ruta):
     """CA-02.13: la ruta rechaza el POST de otro origen antes de guardar o encolar."""
     respuesta = entorno_local.cliente.post(

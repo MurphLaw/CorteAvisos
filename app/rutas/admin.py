@@ -8,8 +8,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.routing import APIRoute
 from fastapi.templating import Jinja2Templates
 
 from app.acceso import NoAutorizado, OrigenNoPermitido, administrador, mismo_origen
@@ -32,13 +34,45 @@ from app.fechas import (
 from app.formulario_corte import DatosCorte, validar_corte
 from app.horarios import cuando_recordar, programar_recordatorio
 from app.logs import enmascarar
+from app.rutas.errores import describir_error
 from app.ulid import nuevo_ulid
+
+plantillas = Jinja2Templates(directory=Path(__file__).resolve().parent.parent / "plantillas")
+log = logging.getLogger(__name__)
+ERRORES_DE_AWS = (BotoCoreError, ClientError)
+
+
+class RutaAdmin(APIRoute):
+    """Si AWS falla en una ruta de /admin, 503 con una página del panel (CA-02.12).
+
+    Solo vale para este router: las páginas públicas tienen su propio 503 (CA-01.17) y el
+    resto de la app no tiene manejador global. Los pasos que ya pasaron no se deshacen.
+    """
+
+    def get_route_handler(self):
+        original = super().get_route_handler()
+
+        async def manejar(request: Request) -> Response:
+            try:
+                return await original(request)
+            except ERRORES_DE_AWS as error:
+                ruta = request.url.path
+                log.error(
+                    "AWS no respondió en %s %s: %s", request.method, ruta, describir_error(error)
+                )
+                texto = "Tuvimos un problema con AWS. Revisa el panel antes de intentar de nuevo."
+                return _mensaje(request, 503, "No pudimos completar la operación", texto)
+
+        return manejar
+
 
 # Primero la identidad (401) y luego el origen (403), antes de leer o cambiar nada. Las rutas
 # que necesitan el correo declaran administrador otra vez: FastAPI lo calcula una sola vez.
-router = APIRouter(prefix="/admin", dependencies=[Depends(administrador), Depends(mismo_origen)])
-plantillas = Jinja2Templates(directory=Path(__file__).resolve().parent.parent / "plantillas")
-log = logging.getLogger(__name__)
+router = APIRouter(
+    prefix="/admin",
+    dependencies=[Depends(administrador), Depends(mismo_origen)],
+    route_class=RutaAdmin,
+)
 
 SERVICIOS = {"agua": "Agua", "energia": "Energía"}
 FORMULARIO_VACIO = {
@@ -257,4 +291,25 @@ def editar(request: Request, corte_id: str, admin: Admin, campos: Campos):
     if cambio:
         encolar(estado.sqs, estado.settings.cola_avisos_url, mensaje_corte("aviso", corte_id))
     _registrar_en_log("editado", corte, admin)
+    return RedirectResponse("/admin", status_code=303)
+
+
+@router.post("/cortes/{corte_id}/cancelar", response_class=HTMLResponse)
+def cancelar(request: Request, corte_id: str, admin: Admin):
+    """Cancela el corte, borra su horario y encola la cancelacion (CA-02.11, CA-02.10)."""
+    estado = request.app.state
+    corte = estado.cortes.obtener(corte_id)
+    if corte is None:
+        return _no_existe(request)
+    if motivo := cancelable(corte, estado.reloj()):
+        return _mensaje(request, 409, "No se puede cancelar el corte", motivo)
+    try:
+        estado.cortes.cancelar(corte_id)
+    except CorteNoModificable:
+        motivo = "El corte cambió mientras lo cancelabas: ya no está programado."
+        return _mensaje(request, 409, "No se puede cancelar el corte", motivo)
+    # Orden de CA-02.12: guardar, horario, cola.
+    estado.horarios.borrar(nombre_horario(corte_id))
+    encolar(estado.sqs, estado.settings.cola_avisos_url, mensaje_corte("cancelacion", corte_id))
+    _registrar_en_log("cancelado", corte, admin)
     return RedirectResponse("/admin", status_code=303)

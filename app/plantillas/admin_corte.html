@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block referrer %}same-origin{% endblock %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if errores %}<p><strong class="error">Revisa los campos marcados.</strong></p>{% endif %}
+{% include "_formulario_corte.html" %}
+<p><a href="/admin">Volver al panel</a></p>
+{% endblock %}

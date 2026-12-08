@@ -16,7 +16,7 @@ from app.acceso import (
 ENCABEZADO = "x-amzn-oidc-data"
 URL_PUBLICA = "https://cortes.tu-dominio.com"
 # Rutas de /admin que ya existen; T07 a T09 agregan las demás.
-RUTAS_ADMIN = [("get", "/admin")]
+RUTAS_ADMIN = [("get", "/admin"), ("post", "/admin/cortes")]
 
 
 def _b64(datos: bytes) -> str:
@@ -150,3 +150,37 @@ def test_ca_02_13_las_paginas_de_admin_envian_el_referer_al_mismo_origen(entorno
 def test_ca_02_13_la_pagina_401_tambien_usa_same_origin(entorno):
     """CA-02.13: todas las páginas de /admin, también las de error."""
     assert 'content="same-origin"' in entorno.cliente.get("/admin").text
+
+
+FORMULARIO = {
+    "servicio": "agua",
+    "barrios": ["el-ingenio"],
+    "inicio": "2030-12-10T08:00",
+    "fin": "2030-12-10T18:00",
+    "descripcion": "Mantenimiento",
+    "fuente_url": "",
+}
+
+
+@pytest.mark.parametrize("ruta", ["/admin/cortes"])
+def test_ca_02_13_post_desde_otro_sitio_da_403_y_no_cambia_nada(entorno_local, ruta):
+    """CA-02.13: la ruta rechaza el POST de otro origen antes de guardar o encolar."""
+    respuesta = entorno_local.cliente.post(
+        ruta, data=FORMULARIO, headers={"origin": "https://otro-sitio.example"}
+    )
+
+    assert respuesta.status_code == 403
+    assert "rechazada" in respuesta.text
+    assert entorno_local.dynamodb.scan(TableName="avisacorte-cortes")["Items"] == []
+    assert entorno_local.mensajes() == []
+
+
+def test_ca_02_13_post_desde_el_panel_pasa(entorno_local):
+    """CA-02.13: el mismo origen de URL_PUBLICA (local: http://localhost:8080) registra."""
+    respuesta = entorno_local.cliente.post(
+        "/admin/cortes",
+        data=FORMULARIO,
+        headers={"origin": "http://localhost:8080"},
+        follow_redirects=False,
+    )
+    assert respuesta.status_code == 303

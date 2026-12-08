@@ -1,8 +1,11 @@
 """Panel de cortes /admin (F02), en local con el administrador simulado y moto."""
 
+import base64
+import json
 import re
 from datetime import UTC, datetime
 
+import boto3
 import pytest
 
 from app.cortes import CANCELADO, PROGRAMADO, Corte, Cortes
@@ -153,3 +156,181 @@ def test_ca_02_3_la_lista_usa_el_indice_por_mes_y_nunca_un_scan_de_cortes(admin,
 
     assert ("query", TABLA_CORTES, "por-mes") in llamadas
     assert not [c for c in llamadas if c[0] == "scan" and c[1] == TABLA_CORTES]
+
+
+# CA-02.4 a CA-02.6: registro (POST /admin/cortes)
+
+FORMULARIO = {
+    "servicio": "agua",
+    "barrios": ["el-ingenio", "san-fernando-viejo", "el-ingenio"],
+    "inicio": "2026-12-10T08:00",
+    "fin": "2026-12-10T18:00",
+    "descripcion": "Mantenimiento de redes",
+    "fuente_url": "",
+}
+
+
+def cortes_guardados(entorno) -> list[Corte]:
+    items = entorno.dynamodb.scan(TableName=TABLA_CORTES)["Items"]
+    return [Cortes(entorno.dynamodb, TABLA_CORTES).obtener(i["corte_id"]["S"]) for i in items]
+
+
+def test_ca_02_4_registra_el_corte_encola_el_aviso_y_redirige(admin):
+    """CA-02.4: corte guardado con todos sus campos, un único aviso y 303 a /admin."""
+    respuesta = admin.cliente.post("/admin/cortes", data=FORMULARIO, follow_redirects=False)
+
+    assert respuesta.status_code == 303
+    assert respuesta.headers["location"] == "/admin"
+    [guardado] = cortes_guardados(admin)
+    assert re.fullmatch(r"[0-9A-HJKMNP-TV-Z]{26}", guardado.corte_id)
+    assert guardado == Corte(
+        corte_id=guardado.corte_id,
+        servicio="agua",
+        barrios=["el-ingenio", "san-fernando-viejo"],
+        inicio="2026-12-10T13:00:00Z",
+        fin="2026-12-10T23:00:00Z",
+        descripcion="Mantenimiento de redes",
+        estado=PROGRAMADO,
+        creado_por="admin@avisacorte.local",
+        mes="2026-12",
+        fuente_url=None,
+        horario=f"avisacorte-recordatorio-{guardado.corte_id}",
+    )
+    assert admin.mensajes() == [{"version": 1, "tipo": "aviso", "corte_id": guardado.corte_id}]
+
+
+def test_ca_02_4_guarda_la_fuente_si_viene(admin):
+    """CA-02.4: fuente_url se guarda cuando el formulario la trae."""
+    datos = FORMULARIO | {"fuente_url": "https://www.emcali.com.co/anuncio"}
+    admin.cliente.post("/admin/cortes", data=datos, follow_redirects=False)
+    [guardado] = cortes_guardados(admin)
+    assert guardado.fuente_url == "https://www.emcali.com.co/anuncio"
+
+
+def test_ca_02_4_el_corte_registrado_aparece_en_la_lista(admin):
+    """CA-02.4 y CA-02.3: después de la redirección, el corte está en /admin."""
+    respuesta = admin.cliente.post("/admin/cortes", data=FORMULARIO)
+    assert respuesta.status_code == 200
+    assert "Mantenimiento de redes" in respuesta.text
+
+
+@pytest.mark.parametrize(
+    ("cambios", "mensaje"),
+    [
+        ({"servicio": "gas"}, "Elige agua o energía."),
+        ({"barrios": []}, "Elige al menos un barrio."),
+        ({"inicio": "2026-12-06T08:00"}, "El inicio debe ser en el futuro."),
+        ({"fin": "2026-12-10T07:00"}, "El fin debe ser posterior al inicio."),
+        ({"descripcion": ""}, "Escribe una descripción."),
+        ({"fuente_url": "ftp://a.example"}, "El enlace debe empezar por http:// o https://."),
+    ],
+)
+def test_ca_02_6_formulario_invalido_da_422_con_el_error_y_no_guarda_nada(admin, cambios, mensaje):
+    """CA-02.6: 422 en HTML con el error en español; nada guardado ni encolado."""
+    respuesta = admin.cliente.post("/admin/cortes", data=FORMULARIO | cambios)
+
+    assert respuesta.status_code == 422
+    assert respuesta.headers["content-type"].startswith("text/html")
+    assert mensaje in respuesta.text
+    assert cortes_guardados(admin) == []
+    assert admin.mensajes() == []
+
+
+def test_ca_02_6_el_formulario_vuelve_con_los_valores_escritos(admin):
+    """CA-02.6: servicio elegido, barrios marcados, fechas y textos como se escribieron."""
+    datos = FORMULARIO | {
+        "servicio": "energia",
+        "descripcion": "Texto <b>escrito</b>",
+        "fuente_url": "www.sin-esquema.example",
+    }
+    html = admin.cliente.post("/admin/cortes", data=datos).text
+
+    assert re.search(r'<option value="energia"\s+selected>', html)
+    marcados = re.findall(r'value="([^"]+)" checked>', html)
+    assert sorted(marcados) == ["el-ingenio", "san-fernando-viejo"]
+    assert 'value="2026-12-10T08:00"' in html and 'value="2026-12-10T18:00"' in html
+    assert "Texto &lt;b&gt;escrito&lt;/b&gt;" in html
+    assert 'value="www.sin-esquema.example"' in html
+    assert 'action="/admin/cortes"' in html
+    assert '<meta name="referrer" content="same-origin">' in html
+
+
+def test_ca_02_6_formulario_vacio_da_422_y_no_el_422_en_json(admin):
+    """CA-02.6: sin ningún campo no responde el 422 en JSON de F01, sino el formulario."""
+    respuesta = admin.cliente.post("/admin/cortes", data={})
+    assert respuesta.status_code == 422
+    assert respuesta.headers["content-type"].startswith("text/html")
+    assert "Elige al menos un barrio." in respuesta.text
+
+
+# CA-02.2 y CA-02.5 en prod: identidad del ALB y Scheduler (moto)
+
+ENCABEZADO = "x-amzn-oidc-data"
+ROL_SCHEDULER = "arn:aws:iam::123456789012:role/avisacorte/avisacorte-scheduler"
+
+
+def jwt_del_alb(correo: str) -> str:
+    def b64(datos: dict) -> str:
+        return base64.urlsafe_b64encode(json.dumps(datos).encode()).decode().rstrip("=")
+
+    return f"{b64({'alg': 'ES256'})}.{b64({'email': correo})}.firma"
+
+
+@pytest.fixture
+def admin_prod(entorno):
+    """App en prod contra moto, con el grupo de Scheduler y la identidad de Sam en el ALB."""
+    entorno.scheduler = boto3.client("scheduler", region_name="us-east-1")
+    entorno.scheduler.create_schedule_group(Name="avisacorte")
+    entorno.app.state.reloj = lambda: AHORA
+    entorno.cliente.headers[ENCABEZADO] = jwt_del_alb("sam@ejemplo.com")
+    return entorno
+
+
+def test_ca_02_2_creado_por_es_el_correo_del_encabezado_del_alb(admin_prod):
+    """CA-02.2: en prod, creado_por toma el email de x-amzn-oidc-data."""
+    respuesta = admin_prod.cliente.post("/admin/cortes", data=FORMULARIO, follow_redirects=False)
+    assert respuesta.status_code == 303
+    [guardado] = cortes_guardados(admin_prod)
+    assert guardado.creado_por == "sam@ejemplo.com"
+
+
+def test_ca_02_5_crea_el_horario_de_recordatorio_en_scheduler(admin_prod):
+    """CA-02.5: horario único del corte, 12 h antes, en Bogotá, hacia la cola, que se borra."""
+    admin_prod.cliente.post("/admin/cortes", data=FORMULARIO, follow_redirects=False)
+    [guardado] = cortes_guardados(admin_prod)
+
+    nombre = f"avisacorte-recordatorio-{guardado.corte_id}"
+    assert guardado.horario == nombre
+    h = admin_prod.scheduler.get_schedule(Name=nombre, GroupName="avisacorte")
+    # Inicio 10 dic 08:00 en Colombia; 12 h antes es el 9 a las 20:00.
+    assert h["ScheduleExpression"] == "at(2026-12-09T20:00:00)"
+    assert h["ScheduleExpressionTimezone"] == "America/Bogota"
+    assert h["Target"]["Arn"] == "arn:aws:sqs:us-east-1:123456789012:avisacorte-avisos"
+    assert h["Target"]["RoleArn"] == ROL_SCHEDULER
+    assert json.loads(h["Target"]["Input"]) == {
+        "version": 1,
+        "tipo": "recordatorio",
+        "corte_id": guardado.corte_id,
+    }
+    assert h["ActionAfterCompletion"] == "DELETE"
+
+
+def test_ca_02_5_sin_horario_si_el_inicio_esta_cerca_pero_con_aviso(admin_prod):
+    """CA-02.5: inicio a menos de 12 h y 1 min: sin horario ni atributo horario; aviso igual."""
+    # AHORA es 7 dic 10:00 en Colombia; inicio a las 20:00 del mismo día.
+    datos = FORMULARIO | {"inicio": "2026-12-07T20:00", "fin": "2026-12-07T23:00"}
+
+    respuesta = admin_prod.cliente.post("/admin/cortes", data=datos, follow_redirects=False)
+
+    assert respuesta.status_code == 303
+    [guardado] = cortes_guardados(admin_prod)
+    assert guardado.horario is None
+    assert admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"] == []
+    assert admin_prod.mensajes() == [{"version": 1, "tipo": "aviso", "corte_id": guardado.corte_id}]
+
+
+def test_ca_02_6_formulario_invalido_no_crea_horario(admin_prod):
+    """CA-02.6: con errores no se crea ningún horario."""
+    respuesta = admin_prod.cliente.post("/admin/cortes", data=FORMULARIO | {"servicio": ""})
+    assert respuesta.status_code == 422
+    assert admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"] == []

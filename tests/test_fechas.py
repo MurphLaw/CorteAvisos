@@ -28,10 +28,19 @@ def test_ca_02_7_acepta_segundos_del_campo_datetime_local():
 
 @pytest.mark.parametrize(
     "texto",
-    ["", "mañana", "2026-13-01T08:00", "2026-12-10", "2026-12-10T08:00Z", "2026-12-10T08:00-05:00"],
+    [
+        "",
+        "mañana",
+        "2026-13-01T08:00",
+        "2026-12-10",
+        "2026-12-10T08:00Z",
+        "2026-12-10T08:00-05:00",
+        "9999-12-31T23:00",
+    ],
 )
 def test_ca_02_7_rechaza_formatos_que_no_son_hora_de_colombia_sin_zona(texto):
-    """CA-02.7 (y CA-02.6): vacío, inválido, sin hora o con zona lanzan ValueError."""
+    """CA-02.7 (y CA-02.6): vacío, inválido, sin hora, con zona o fuera de rango en UTC lanzan
+    ValueError."""
     with pytest.raises(ValueError):
         desde_hora_colombia(texto)
 

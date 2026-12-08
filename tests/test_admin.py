@@ -464,6 +464,20 @@ def test_ca_02_9_formulario_invalido_da_422_y_no_cambia_nada(admin):
 # CA-02.10: cortes que no se pueden editar
 
 
+@pytest.mark.parametrize(
+    ("metodo", "ruta"),
+    [("get", ""), ("post", ""), ("post", "/cancelar")],
+)
+def test_ca_02_10_un_corte_id_muy_largo_da_404(admin, metodo, ruta):
+    """CA-02.10: un corte_id que DynamoDB rechazaría (más de 2048 bytes) da 404, no 503."""
+    corte_id = "A" * 3000
+    respuesta = admin.cliente.request(metodo, f"/admin/cortes/{corte_id}{ruta}", data=EDICION)
+
+    assert respuesta.status_code == 404
+    assert "no existe" in respuesta.text
+    assert admin.mensajes() == []
+
+
 @pytest.mark.parametrize("metodo", ["get", "post"])
 def test_ca_02_10_editar_un_corte_inexistente_da_404(admin, metodo):
     """CA-02.10: corte_id desconocido → 404 en español, sin crear nada."""

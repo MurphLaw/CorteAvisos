@@ -77,6 +77,16 @@ def test_ca_02_6_acepta_textos_de_500_caracteres():
     assert len(datos.fuente_url) == 500
 
 
+def test_ca_02_6_un_salto_de_linea_del_navegador_cuenta_como_un_caracter():
+    """CA-02.6: el navegador cuenta cada salto como uno para maxlength, pero lo envía como CRLF."""
+    descripcion = ("d" * 99 + "\r\n") * 4 + "d" * 100  # 500 caracteres para el navegador
+
+    datos, errores = validar_corte(campos(descripcion=descripcion), CATALOGO, AHORA)
+
+    assert errores == {}
+    assert datos.descripcion == ("d" * 99 + "\n") * 4 + "d" * 100
+
+
 @pytest.mark.parametrize(
     ("cambios", "campo"),
     [
@@ -88,6 +98,8 @@ def test_ca_02_6_acepta_textos_de_500_caracteres():
         ({"inicio": "mañana"}, "inicio"),
         ({"fin": ""}, "fin"),
         ({"fin": "2026-12-10"}, "fin"),
+        ({"inicio": "9999-12-31T23:00"}, "inicio"),
+        ({"fin": "9999-12-31T23:00"}, "fin"),
         ({"inicio": "2026-12-06T08:00", "fin": "2026-12-06T18:00"}, "inicio"),
         ({"inicio": "2026-12-07T10:00"}, "inicio"),
         ({"fin": "2026-12-10T08:00"}, "fin"),

@@ -57,7 +57,8 @@ def validar_corte(
     elif inicio is not None and fin <= inicio:
         errores["fin"] = "El fin debe ser posterior al inicio."
 
-    descripcion = campos["descripcion"].strip()
+    # El navegador envía cada salto de línea como CRLF, pero para maxlength cuenta uno.
+    descripcion = campos["descripcion"].replace("\r\n", "\n").strip()
     if not descripcion:
         errores["descripcion"] = "Escribe una descripción."
     elif len(descripcion) > LARGO_MAXIMO:

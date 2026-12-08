@@ -3,6 +3,7 @@
 Los errores de DynamoDB se propagan: la ruta decide qué responder (CA-02.12).
 """
 
+import re
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -12,6 +13,8 @@ PROGRAMADO = "programado"
 CANCELADO = "cancelado"
 SERVICIOS = ("agua", "energia")
 INDICE_POR_MES = "por-mes"
+# Forma de un corte_id: un ULID cumple. Lo demás no existe y no se lee (CA-02.10).
+FORMA_CORTE_ID = re.compile(r"[0-9A-Z]{1,26}")
 
 
 class CorteNoModificable(Exception):
@@ -92,6 +95,10 @@ class Cortes:
         )
 
     def obtener(self, corte_id: str) -> Corte | None:
+        """El corte, o None si no existe. Un corte_id con otra forma no se lee: DynamoDB
+        rechaza claves de más de 2048 bytes con un error, y eso sería un 503."""
+        if not FORMA_CORTE_ID.fullmatch(corte_id):
+            return None
         respuesta = self._dynamodb.get_item(
             TableName=self._tabla, Key=self._clave(corte_id), ConsistentRead=True
         )

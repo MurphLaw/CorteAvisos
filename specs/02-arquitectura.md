@@ -47,7 +47,8 @@ En `/admin` (F02):
 
 - **Identidad**: la app lee `email` de la carga del JWT del encabezado `x-amzn-oidc-data` que agrega el ALB, sin verificar la firma (decisión 5 de F02). En `prod`, sin encabezado o con uno ilegible, la respuesta es 401. En local (`APP_ENV=local`) usa el administrador simulado `admin@avisacorte.local`. La regla `/admin*` del ALB debe pedir el alcance `openid email`.
 - **Origen**: un `POST` con encabezado `Origin` distinto del origen de `URL_PUBLICA` (también `null`) da 403. Por eso las páginas de `/admin` usan la política de referrer `same-origin`; las públicas usan `no-referrer`.
-- **Formulario de corte** (`application/x-www-form-urlencoded`): `servicio` (`agua` o `energia`), `barrios` (uno o varios `barrio_id`, repetible), `inicio` y `fin` en hora de Colombia sin zona (`2026-12-10T08:00`), `descripcion` (1 a 500 caracteres) y `fuente_url` (opcional, `http://` o `https://`, hasta 500 caracteres).
+- **Formulario de corte** (`application/x-www-form-urlencoded`): `servicio` (`agua` o `energia`), `barrios` (uno o varios `barrio_id`, repetible), `inicio` y `fin` en hora de Colombia sin zona (`2026-12-10T08:00`), `descripcion` (1 a 500 caracteres; cada salto de línea cuenta como uno, aunque el navegador lo envíe como `\r\n`) y `fuente_url` (opcional, `http://` o `https://`, hasta 500 caracteres). Una fecha que en UTC se sale del rango (año 10000) es un formato inválido (422).
+- **`corte_id` en la ruta**: solo se busca si tiene hasta 26 mayúsculas o dígitos, como un ULID; si no, da 404 sin leer DynamoDB, que rechaza con error las claves de más de 2048 bytes.
 - **Errores**: 503 en HTML si fallan DynamoDB, SQS o Scheduler.
 - **Editable y cancelable**: un corte es editable si está `programado` y su `inicio` no ha pasado, y cancelable si está `programado` y su `fin` no ha pasado.
 

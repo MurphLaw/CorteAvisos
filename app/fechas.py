@@ -38,14 +38,18 @@ def desde_texto_utc(texto_utc: str) -> datetime:
 def desde_hora_colombia(texto: str) -> datetime:
     """'2026-12-10T08:00' (campo datetime-local, sin zona) → datetime en UTC.
 
-    Lanza ValueError si el texto no tiene fecha y hora, o si trae zona.
+    Lanza ValueError si el texto no tiene fecha y hora, si trae zona o si en UTC se sale del
+    rango de fechas (9999-12-31T23:00 en Colombia ya es el año 10000 en UTC).
     """
     if "T" not in texto:
         raise ValueError("Falta la hora")
     momento = datetime.fromisoformat(texto)
     if momento.tzinfo is not None:
         raise ValueError("La hora no debe traer zona")
-    return momento.replace(tzinfo=HORA_COLOMBIA).astimezone(UTC)
+    try:
+        return momento.replace(tzinfo=HORA_COLOMBIA).astimezone(UTC)
+    except OverflowError as error:
+        raise ValueError("Fecha fuera de rango") from error
 
 
 def mes_de(texto_utc: str) -> str:

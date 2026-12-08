@@ -92,6 +92,20 @@ def test_ca_02_10_obtener_un_corte_inexistente_da_none(repo):
     assert repo.obtener("NOEXISTE") is None
 
 
+class DynamoDBQueNoSeUsa:
+    def __getattr__(self, nombre):
+        raise AssertionError(f"No debía llamar a DynamoDB ({nombre})")
+
+
+@pytest.mark.parametrize("corte_id", ["A" * 27, "x" * 3000, "01jexample", "../otra", "UNO DOS"])
+def test_ca_02_10_un_corte_id_con_otra_forma_da_none_sin_leer_dynamodb(corte_id):
+    """CA-02.10: un corte_id que no es de hasta 26 mayúsculas o dígitos (como un ULID) no existe.
+
+    No se lee: DynamoDB rechaza claves de más de 2048 bytes con un error (sería 503, no 404).
+    """
+    assert Cortes(DynamoDBQueNoSeUsa(), TABLA).obtener(corte_id) is None
+
+
 def test_ca_02_5_nombre_del_horario_de_recordatorio():
     """CA-02.5: avisacorte-recordatorio-<corte_id>, dentro de los 64 caracteres de Scheduler."""
     nombre = nombre_horario("01JEZ5Q2M3X4Y5Z6A7B8C9D0EF")

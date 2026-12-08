@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import boto3
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -7,9 +9,10 @@ from app.aws import cliente_dynamodb, cliente_sqs
 from app.catalogo import Catalogo
 from app.clave import leer_clave
 from app.config import Settings
+from app.cortes import Cortes
 from app.horarios import Horarios, HorariosLocal, HorariosScheduler, arn_de_cola
 from app.logs import configurar_logs
-from app.rutas import paginas, salud, suscripciones
+from app.rutas import admin, paginas, salud, suscripciones
 from app.suscripciones import Suscripciones
 
 
@@ -55,8 +58,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.catalogo = Catalogo(app.state.dynamodb, settings.tabla_barrios)
     app.state.suscripciones = Suscripciones(app.state.dynamodb, settings.tabla_suscripciones)
     app.state.sqs = cliente_sqs(settings)
+    app.state.cortes = Cortes(app.state.dynamodb, settings.tabla_cortes)
+    # Las pruebas lo cambian para fijar la hora (editable, cancelable, recordatorios).
+    app.state.reloj = lambda: datetime.now(UTC)
     app.add_exception_handler(RequestValidationError, datos_invalidos)
     app.include_router(salud.router)
     app.include_router(suscripciones.router)
     app.include_router(paginas.router)
+    app.include_router(admin.router)
     return app

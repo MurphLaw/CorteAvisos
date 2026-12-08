@@ -1,0 +1,41 @@
+{#- Formulario de corte (F02): nuevo en /admin, y de edición o con errores en admin_corte.html.
+    Contexto: accion, boton, valores {servicio, barrios, inicio, fin, descripcion, fuente_url},
+    errores {campo: mensaje} y comunas. -#}
+<form method="post" action="{{ accion }}">
+  <p>
+    <label for="servicio">Servicio</label><br>
+    <select name="servicio" id="servicio">
+      <option value=""{% if not valores.servicio %} selected{% endif %}>Elige…</option>
+      {% for valor, nombre in servicios.items() %}
+      <option value="{{ valor }}"{% if valores.servicio == valor %} selected{% endif %}>{{ nombre }}</option>
+      {% endfor %}
+    </select>
+    {% if errores.servicio %}<br><strong class="error">{{ errores.servicio }}</strong>{% endif %}
+  </p>
+  <fieldset>
+    <legend>Barrios afectados</legend>
+    {% if errores.barrios %}<strong class="error">{{ errores.barrios }}</strong>{% endif %}
+    {% with marcados = valores.barrios %}{% include "_barrios.html" %}{% endwith %}
+  </fieldset>
+  <p>
+    <label for="inicio">Inicio (hora de Colombia)</label><br>
+    <input type="datetime-local" name="inicio" id="inicio" value="{{ valores.inicio }}">
+    {% if errores.inicio %}<br><strong class="error">{{ errores.inicio }}</strong>{% endif %}
+  </p>
+  <p>
+    <label for="fin">Fin (hora de Colombia)</label><br>
+    <input type="datetime-local" name="fin" id="fin" value="{{ valores.fin }}">
+    {% if errores.fin %}<br><strong class="error">{{ errores.fin }}</strong>{% endif %}
+  </p>
+  <p>
+    <label for="descripcion">Descripción</label><br>
+    <textarea name="descripcion" id="descripcion" rows="3" cols="50" maxlength="500">{{ valores.descripcion }}</textarea>
+    {% if errores.descripcion %}<br><strong class="error">{{ errores.descripcion }}</strong>{% endif %}
+  </p>
+  <p>
+    <label for="fuente_url">Enlace al anuncio (opcional)</label><br>
+    <input type="url" name="fuente_url" id="fuente_url" size="50" maxlength="500" value="{{ valores.fuente_url }}">
+    {% if errores.fuente_url %}<br><strong class="error">{{ errores.fuente_url }}</strong>{% endif %}
+  </p>
+  <p><button type="submit">{{ boton }}</button></p>
+</form>

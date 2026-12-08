@@ -11,14 +11,7 @@
   </p>
   <fieldset>
     <legend>Elige hasta {{ maximo }} barrios</legend>
-    {% for comuna, barrios in comunas %}
-    <details>
-      <summary>Comuna {{ comuna }}</summary>
-      {% for barrio in barrios %}
-      <label><input type="checkbox" name="barrios" value="{{ barrio.barrio_id }}"> {{ barrio.nombre }}</label><br>
-      {% endfor %}
-    </details>
-    {% endfor %}
+    {% include "_barrios.html" %}
   </fieldset>
   <p><button type="submit">Suscribirme</button></p>
   <p id="resultado" role="status" aria-live="polite"></p>

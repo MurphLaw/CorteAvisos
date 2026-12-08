@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Panel de cortes{% endblock %}
+{% block contenido %}
+<h1>Panel de cortes</h1>
+
+<h2>Cortes de este mes y del siguiente</h2>
+{% if filas %}
+<table>
+  <thead>
+    <tr><th>Servicio</th><th>Barrios</th><th>Inicio</th><th>Fin</th><th>Descripción</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for fila in filas %}
+    <tr>
+      <td>{{ servicios[fila.corte.servicio] }}</td>
+      <td>{{ fila.barrios | join(", ") }}</td>
+      <td>{{ fila.inicio }}</td>
+      <td>{{ fila.fin }}</td>
+      <td>{{ fila.corte.descripcion }}{% if fila.corte.fuente_url %} (<a href="{{ fila.corte.fuente_url }}" rel="noopener noreferrer">anuncio</a>){% endif %}</td>
+      <td>{{ fila.corte.estado }}</td>
+      <td>
+        {% if fila.editable %}<a href="/admin/cortes/{{ fila.corte.corte_id }}">Editar</a>{% endif %}
+        {% if fila.cancelable %}
+        <form method="post" action="/admin/cortes/{{ fila.corte.corte_id }}/cancelar">
+          <button type="submit">Cancelar</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay cortes registrados este mes ni el siguiente.</p>
+{% endif %}
+
+<h2>Registrar un corte</h2>
+{% include "_formulario_corte.html" %}
+{% endblock %}

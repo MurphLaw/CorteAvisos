@@ -1,0 +1,9 @@
+    {#- Casillas de barrios por comuna (F01 y F02). `marcados`: barrio_id que van marcados. -#}
+    {% for comuna, barrios in comunas %}
+    <details>
+      <summary>Comuna {{ comuna }}</summary>
+      {% for barrio in barrios %}
+      <label><input type="checkbox" name="barrios" value="{{ barrio.barrio_id }}"{% if barrio.barrio_id in (marcados or []) %} checked{% endif %}> {{ barrio.nombre }}</label><br>
+      {% endfor %}
+    </details>
+    {% endfor %}

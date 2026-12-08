@@ -7,6 +7,7 @@ import pytest
 from app.fechas import (
     a_texto_utc,
     desde_hora_colombia,
+    mes_actual_y_siguiente,
     mes_de,
     para_formulario,
     para_mostrar,
@@ -66,3 +67,17 @@ def test_ca_02_7_ida_y_vuelta_con_el_formulario():
 def test_ca_02_7_se_muestra_en_hora_de_colombia(texto_utc, esperado):
     """CA-02.7 (y CA-02.3): las horas se muestran en hora de Colombia, en español."""
     assert para_mostrar(texto_utc) == esperado
+
+
+@pytest.mark.parametrize(
+    ("ahora", "meses"),
+    [
+        (datetime(2026, 12, 7, 15, tzinfo=UTC), ["2026-12", "2027-01"]),
+        (datetime(2027, 1, 31, 23, tzinfo=UTC), ["2027-01", "2027-02"]),
+        # 31 de diciembre a las 20:00 en Colombia ya es enero en UTC.
+        (datetime(2027, 1, 1, 1, tzinfo=UTC), ["2027-01", "2027-02"]),
+    ],
+)
+def test_ca_02_3_mes_actual_y_siguiente_en_utc(ahora, meses):
+    """CA-02.3: /admin lista los cortes del mes actual y del siguiente, en UTC."""
+    assert mes_actual_y_siguiente(ahora) == meses

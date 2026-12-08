@@ -132,3 +132,28 @@ def entorno(ssm_con_clave, tmp_path):
     cola_url = sqs.create_queue(QueueName="avisacorte-avisos")["QueueUrl"]
     app = create_app(settings_prod(cola_avisos_url=cola_url))
     return Entorno(dynamodb, sqs, cola_url, app)
+
+
+# App en local contra moto, para las pruebas de /admin de F02: administrador simulado y
+# horarios en el log. Los endpoints estándar de AWS hacen que moto atienda las llamadas.
+DYNAMODB_MOTO = "https://dynamodb.us-east-1.amazonaws.com"
+SQS_MOTO = "https://sqs.us-east-1.amazonaws.com"
+
+
+@pytest.fixture
+def entorno_local(tmp_path):
+    """App en local contra moto: tablas, catálogo de 6 barrios y cola."""
+    with mock_aws():
+        csv = tmp_path / "barrios.csv"
+        csv.write_text(CATALOGO, encoding="utf-8")
+        dynamodb = boto3.client("dynamodb", region_name="us-east-1")
+        inicializar(dynamodb, Settings(), csv)
+        sqs = boto3.client("sqs", region_name="us-east-1")
+        cola_url = sqs.create_queue(QueueName="avisacorte-avisos")["QueueUrl"]
+        settings = Settings(
+            app_env="local",
+            dynamodb_endpoint=DYNAMODB_MOTO,
+            sqs_endpoint=SQS_MOTO,
+            cola_avisos_url=cola_url,
+        )
+        yield Entorno(dynamodb, sqs, cola_url, create_app(settings))

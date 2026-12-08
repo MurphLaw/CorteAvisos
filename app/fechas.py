@@ -53,6 +53,13 @@ def mes_de(texto_utc: str) -> str:
     return desde_texto_utc(texto_utc).strftime("%Y-%m")
 
 
+def mes_actual_y_siguiente(ahora: datetime) -> list[str]:
+    """Meses (YYYY-MM, en UTC) que lista /admin (CA-02.3)."""
+    actual = ahora.astimezone(UTC)
+    anio, mes = (actual.year + 1, 1) if actual.month == 12 else (actual.year, actual.month + 1)
+    return [actual.strftime("%Y-%m"), f"{anio:04d}-{mes:02d}"]
+
+
 def para_formulario(texto_utc: str) -> str:
     """Valor de un campo datetime-local en hora de Colombia: '2026-12-10T08:00'."""
     return desde_texto_utc(texto_utc).astimezone(HORA_COLOMBIA).strftime("%Y-%m-%dT%H:%M")

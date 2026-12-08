@@ -765,6 +765,144 @@ def test_ca_02_12_si_falla_scheduler_al_cancelar_el_corte_queda_cancelado_sin_me
     assert admin_prod.mensajes() == []
 
 
+def horario_de(entorno, corte_id: str) -> dict | None:
+    """El horario del corte en Scheduler (moto), sin los metadatos de la respuesta."""
+    nombre = f"avisacorte-recordatorio-{corte_id}"
+    try:
+        h = entorno.scheduler.get_schedule(Name=nombre, GroupName="avisacorte")
+    except entorno.scheduler.exceptions.ResourceNotFoundException:
+        return None
+    h.pop("ResponseMetadata")
+    return h
+
+
+def test_ca_02_12_si_falla_la_cola_al_editar_el_corte_y_su_horario_ya_cambiaron(admin_prod):
+    """CA-02.12: guardar y reemplazar el horario ya pasaron; el aviso no sale."""
+    corte_id = registrar_en_prod(admin_prod)
+    admin_prod.sqs.delete_queue(QueueUrl=admin_prod.cola_url)
+
+    respuesta = editar(admin_prod, corte_id, inicio="2026-12-12T08:00", fin="2026-12-12T18:00")
+
+    assert respuesta.status_code == 503
+    assert admin_prod.cortes_repo.obtener(corte_id).inicio == "2026-12-12T13:00:00Z"
+    assert horario_de(admin_prod, corte_id)["ScheduleExpression"] == "at(2026-12-11T20:00:00)"
+
+
+def test_ca_02_12_si_falla_borrar_el_horario_al_editar_queda_el_anterior_sin_aviso(
+    admin_prod, monkeypatch
+):
+    """CA-02.12: el corte ya cambió; el horario anterior sigue igual y no sale el aviso."""
+    corte_id = registrar_en_prod(admin_prod)
+    antes = horario_de(admin_prod, corte_id)
+
+    def falla(**_):
+        raise ClientError({"Error": {"Code": "ThrottlingException"}}, "DeleteSchedule")
+
+    monkeypatch.setattr(admin_prod.app.state.horarios.cliente, "delete_schedule", falla)
+
+    respuesta = editar(admin_prod, corte_id, inicio="2026-12-12T08:00", fin="2026-12-12T18:00")
+
+    assert respuesta.status_code == 503
+    assert admin_prod.cortes_repo.obtener(corte_id).inicio == "2026-12-12T13:00:00Z"
+    assert horario_de(admin_prod, corte_id) == antes
+    assert admin_prod.mensajes() == []
+
+
+def test_ca_02_12_si_falla_crear_el_horario_al_editar_queda_sin_horario_ni_aviso(
+    admin_prod, monkeypatch
+):
+    """CA-02.12: el corte ya cambió y el horario anterior se borró; no hay nuevo ni aviso."""
+    corte_id = registrar_en_prod(admin_prod)
+
+    def falla(**_):
+        raise FALLA_SCHEDULER
+
+    monkeypatch.setattr(admin_prod.app.state.horarios.cliente, "create_schedule", falla)
+
+    respuesta = editar(admin_prod, corte_id, inicio="2026-12-12T08:00", fin="2026-12-12T18:00")
+
+    assert respuesta.status_code == 503
+    assert admin_prod.cortes_repo.obtener(corte_id).inicio == "2026-12-12T13:00:00Z"
+    assert horario_de(admin_prod, corte_id) is None
+    assert admin_prod.mensajes() == []
+
+
+def test_ca_02_12_si_falla_la_cola_al_cancelar_el_corte_queda_cancelado_sin_horario(admin_prod):
+    """CA-02.12: cancelar y borrar el horario ya pasaron; la cancelacion no sale."""
+    corte_id = registrar_en_prod(admin_prod)
+    admin_prod.sqs.delete_queue(QueueUrl=admin_prod.cola_url)
+
+    assert cancelar(admin_prod, corte_id).status_code == 503
+    assert admin_prod.cortes_repo.obtener(corte_id).estado == CANCELADO
+    assert horario_de(admin_prod, corte_id) is None
+
+
+# CA-02.9 y CA-02.10 en prod: el horario no cambia si la edición o la cancelación no pasan
+
+
+def test_ca_02_9_formulario_invalido_en_prod_deja_el_horario_igual(admin_prod):
+    """CA-02.9: con errores, 422; el corte y su horario en Scheduler no cambian."""
+    corte_id = registrar_en_prod(admin_prod)
+    corte_antes, horario_antes = (
+        admin_prod.cortes_repo.obtener(corte_id),
+        horario_de(admin_prod, corte_id),
+    )
+
+    respuesta = editar(admin_prod, corte_id, inicio="2026-12-12T08:00", fin="2026-12-12T07:00")
+
+    assert respuesta.status_code == 422
+    assert admin_prod.cortes_repo.obtener(corte_id) == corte_antes
+    assert horario_de(admin_prod, corte_id) == horario_antes
+    assert admin_prod.mensajes() == []
+
+
+@pytest.mark.parametrize(("metodo", "ruta"), [("get", ""), ("post", ""), ("post", "/cancelar")])
+def test_ca_02_10_un_409_en_prod_no_toca_el_horario(admin_prod, metodo, ruta):
+    """CA-02.10: corte cancelado en la tabla (con su horario aún en Scheduler) → 409 sin cambios."""
+    corte_id = registrar_en_prod(admin_prod)
+    admin_prod.cortes_repo.cancelar(corte_id)
+    corte_antes, horario_antes = (
+        admin_prod.cortes_repo.obtener(corte_id),
+        horario_de(admin_prod, corte_id),
+    )
+    datos = EDICION | {"inicio": "2026-12-12T08:00", "fin": "2026-12-12T18:00"}
+
+    respuesta = admin_prod.cliente.request(
+        metodo, f"/admin/cortes/{corte_id}{ruta}", data=datos, follow_redirects=False
+    )
+
+    assert respuesta.status_code == 409
+    assert admin_prod.cortes_repo.obtener(corte_id) == corte_antes
+    assert horario_de(admin_prod, corte_id) == horario_antes
+    assert admin_prod.mensajes() == []
+
+
+# CA-02.1 en prod: sin identidad del ALB, ningún POST escribe
+
+
+@pytest.mark.parametrize(
+    "ruta", ["/admin/cortes", "/admin/cortes/{id}", "/admin/cortes/{id}/cancelar"]
+)
+def test_ca_02_1_sin_identidad_ningun_post_cambia_tabla_cola_ni_horarios(admin_prod, ruta):
+    """CA-02.1: con un formulario válido pero sin x-amzn-oidc-data, 401 y nada cambia."""
+    corte_id = registrar_en_prod(admin_prod)
+    cortes_antes = cortes_guardados(admin_prod)
+    horarios_antes = admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"]
+    del admin_prod.cliente.headers[ENCABEZADO]
+    datos = EDICION | {"inicio": "2026-12-12T08:00", "fin": "2026-12-12T18:00"}
+
+    respuesta = admin_prod.cliente.post(
+        ruta.format(id=corte_id), data=datos, follow_redirects=False
+    )
+
+    assert respuesta.status_code == 401
+    assert cortes_guardados(admin_prod) == cortes_antes
+    assert (
+        admin_prod.scheduler.list_schedules(GroupName="avisacorte")["Schedules"] == horarios_antes
+    )
+    assert admin_prod.mensajes() == []
+
+
 # CA-02.14: logs
 
 

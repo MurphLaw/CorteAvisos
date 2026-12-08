@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.acceso import NoAutorizado, OrigenNoPermitido
 from app.aws import cliente_dynamodb, cliente_sqs
 from app.catalogo import Catalogo
 from app.clave import leer_clave
@@ -62,6 +63,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Las pruebas lo cambian para fijar la hora (editable, cancelable, recordatorios).
     app.state.reloj = lambda: datetime.now(UTC)
     app.add_exception_handler(RequestValidationError, datos_invalidos)
+    app.add_exception_handler(NoAutorizado, admin.no_autorizado)
+    app.add_exception_handler(OrigenNoPermitido, admin.origen_no_permitido)
     app.include_router(salud.router)
     app.include_router(suscripciones.router)
     app.include_router(paginas.router)

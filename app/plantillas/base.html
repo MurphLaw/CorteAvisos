@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- /confirmar y /baja llevan el token en la URL: no se envía como Referer (CA-01.15). -->
-  <meta name="referrer" content="no-referrer">
+  <!-- /confirmar y /baja llevan el token en la URL: no se envía como Referer (CA-01.15).
+       /admin usa same-origin: con no-referrer, los POST llevan Origin: null (CA-02.13). -->
+  <meta name="referrer" content="{% block referrer %}no-referrer{% endblock %}">
   <title>{% block titulo %}AvisaCorte{% endblock %} · AvisaCorte</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2933; }

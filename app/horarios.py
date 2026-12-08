@@ -2,14 +2,13 @@
 
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from typing import Protocol
 from urllib.parse import urlparse
 
+from app.fechas import HORA_COLOMBIA
+
 ZONA = "America/Bogota"
-# Colombia no tiene horario de verano: America/Bogota es siempre UTC-5. Un desfase fijo
-# evita depender de la base de zonas horarias, que Windows y algunas imágenes no traen.
-HORA_COLOMBIA = timezone(timedelta(hours=-5))
 
 log = logging.getLogger(__name__)
 

@@ -4,7 +4,9 @@ Los errores de DynamoDB se propagan: la ruta decide qué responder (CA-01.6).
 """
 
 import re
-from datetime import UTC, datetime
+from datetime import datetime
+
+from app.fechas import a_texto_utc
 
 PENDIENTE = "pendiente"
 CONFIRMADA = "confirmada"
@@ -20,11 +22,6 @@ def normalizar(email: str) -> str:
 
 def email_valido(email: str) -> bool:
     return len(email) <= LARGO_MAXIMO_EMAIL and _EMAIL.match(email) is not None
-
-
-def a_texto_utc(momento: datetime) -> str:
-    """ISO 8601 en UTC con Z (invariante 8)."""
-    return momento.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class Suscripciones:

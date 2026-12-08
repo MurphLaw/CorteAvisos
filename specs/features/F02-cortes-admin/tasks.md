@@ -2,7 +2,7 @@
 
 Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina con pruebas pasando. El orden importa: primero las pruebas del criterio.
 
-- [ ] **F02-T01** · Sam · CA-02.7 · Pruebas de fechas: hora de Colombia a UTC, `mes` del inicio en UTC (incluido el 31 de diciembre), formato del formulario y formato para mostrar; luego `app/fechas.py`, que también recibe `HORA_COLOMBIA` y `a_texto_utc` (los módulos que las usaban las importan de aquí)
+- [x] **F02-T01** · Sam · CA-02.7 · Pruebas de fechas: hora de Colombia a UTC, `mes` del inicio en UTC (incluido el 31 de diciembre), formato del formulario y formato para mostrar; luego `app/fechas.py`, que también recibe `HORA_COLOMBIA` y `a_texto_utc` (los módulos que las usaban las importan de aquí)
 - [ ] **F02-T02** · Sam · CA-02.3, CA-02.4, CA-02.10, CA-02.11 · Pruebas de `nuevo_ulid` y del repositorio con moto: crear, obtener, reemplazar y cancelar con condición `programado` (`CorteNoModificable`), `de_los_meses` paginado y ordenado, atributos opcionales que no se escriben, `editable` y `cancelable` con su motivo; luego `app/ulid.py` y `app/cortes.py`
 - [ ] **F02-T03** · Sam · CA-02.6, CA-02.7 · Pruebas de `validar_corte` con cada caso inválido y con un formulario válido (barrios sin repetidos, fechas en UTC); luego `app/formulario_corte.py`
 - [ ] **F02-T04** · Sam · CA-02.5 · Pruebas de `cuando_recordar` (límite de 1 minuto), de `programar_recordatorio`, de `borrar` (local y Scheduler, sin error si no existe) y de `ActionAfterCompletion` en CA-00.6; luego los cambios en `app/horarios.py` y `mensaje_corte` en `app/cola.py`

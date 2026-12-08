@@ -31,7 +31,7 @@ def a_texto_utc(momento: datetime) -> str:
     return momento.astimezone(UTC).strftime(_FORMATO_UTC)
 
 
-def _desde_texto_utc(texto_utc: str) -> datetime:
+def desde_texto_utc(texto_utc: str) -> datetime:
     return datetime.strptime(texto_utc, _FORMATO_UTC).replace(tzinfo=UTC)
 
 
@@ -50,17 +50,17 @@ def desde_hora_colombia(texto: str) -> datetime:
 
 def mes_de(texto_utc: str) -> str:
     """YYYY-MM del momento en UTC: la clave del índice por-mes."""
-    return _desde_texto_utc(texto_utc).strftime("%Y-%m")
+    return desde_texto_utc(texto_utc).strftime("%Y-%m")
 
 
 def para_formulario(texto_utc: str) -> str:
     """Valor de un campo datetime-local en hora de Colombia: '2026-12-10T08:00'."""
-    return _desde_texto_utc(texto_utc).astimezone(HORA_COLOMBIA).strftime("%Y-%m-%dT%H:%M")
+    return desde_texto_utc(texto_utc).astimezone(HORA_COLOMBIA).strftime("%Y-%m-%dT%H:%M")
 
 
 def para_mostrar(texto_utc: str) -> str:
     """'10 de diciembre de 2026, 8:00 a. m.' en hora de Colombia, sin depender de locale."""
-    local = _desde_texto_utc(texto_utc).astimezone(HORA_COLOMBIA)
+    local = desde_texto_utc(texto_utc).astimezone(HORA_COLOMBIA)
     hora = local.hour % 12 or 12
     sufijo = "a. m." if local.hour < 12 else "p. m."
     fecha = f"{local.day} de {_MESES[local.month - 1]} de {local.year}"

@@ -1,0 +1,55 @@
+# Despliegue continuo (I04 · CA-I04.6 a CA-I04.9).
+# En cada push a main: primero las pruebas de ci.yml; luego la Lambda y después la web.
+# Cada despliegue se enciende con una variable del repositorio (Settings → Secrets and
+# variables → Variables): DESPLEGAR_LAMBDA = si y DESPLEGAR_WEB = si. Sin ellas, el
+# trabajo aparece como omitido. AWS_ROL_DESPLIEGUE lleva el ARN del rol que se asume por
+# OIDC; GitHub no guarda llaves de AWS (CA-I04.11).
+# Solo cambia código e imagen: la configuración de la Lambda y del servicio es de Carlos.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+# Dos merges seguidos se despliegan en orden, sin cancelar el que está en curso.
+concurrency:
+  group: despliegue-prod
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  pruebas:
+    uses: ./.github/workflows/ci.yml
+
+  # La Lambda va antes que la web: consume los mensajes que la web produce.
+  lambda:
+    needs: pruebas
+    if: vars.DESPLEGAR_LAMBDA == 'si'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Armar el zip (muestra su contenido)
+        run: python3 -m scripts.empaquetar_lambda
+      - name: Subir el código a avisacorte-notificador
+        run: >-
+          aws lambda update-function-code
+          --function-name avisacorte-notificador
+          --zip-file fileb://dist/notificador.zip
+          --query "{CodeSha256: CodeSha256, LastModified: LastModified}"
+          --output table
+      - name: Esperar a que la función quede actualizada
+        run: aws lambda wait function-updated-v2 --function-name avisacorte-notificador

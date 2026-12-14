@@ -144,3 +144,90 @@ def test_ca_i04_2_imagen_construye_el_dockerfile_sin_subirlo():
 
     assert "docker build" in texto
     assert "docker push" not in texto
+
+
+# --- deploy.yml (CA-I04.6, CA-I04.7, CA-I04.8) ---
+
+DEPLOY = WORKFLOWS / "deploy.yml"
+
+
+def _bloque(texto: str, trabajo: str) -> str:
+    """Texto de un trabajo de `jobs:`, desde su clave hasta la del siguiente."""
+    lineas, dentro = [], False
+    for linea in texto.splitlines():
+        if re.match(r"^  [\w-]+:\s*$", linea) or (linea.strip() and not linea.startswith(" ")):
+            dentro = linea == f"  {trabajo}:"
+            continue
+        if dentro:
+            lineas.append(linea)
+    return "\n".join(lineas)
+
+
+def test_ca_i04_6_deploy_corre_en_push_a_main_y_a_mano():
+    texto = _texto(DEPLOY)
+
+    assert re.search(r"^  push:\n    branches: \[main\]$", texto, re.MULTILINE)
+    assert re.search(r"^  workflow_dispatch:", texto, re.MULTILINE)
+    assert "pull_request" not in texto
+
+
+def test_ca_i04_6_deploy_pide_solo_id_token_y_lectura():
+    texto = _texto(DEPLOY)
+
+    assert re.search(
+        r"^permissions:\n  id-token: write\n  contents: read\n(?!  )", texto, re.MULTILINE
+    )
+    assert texto.count("permissions:") == 1
+
+
+def test_ca_i04_6_dos_despliegues_no_se_cruzan_ni_se_cancelan():
+    texto = _texto(DEPLOY)
+
+    assert re.search(
+        r"^concurrency:\n  group: despliegue-prod\n  cancel-in-progress: false$",
+        texto,
+        re.MULTILINE,
+    )
+
+
+def test_ca_i04_6_deploy_trabaja_en_us_east_1():
+    assert re.search(r"^env:\n  AWS_REGION: us-east-1$", _texto(DEPLOY), re.MULTILINE)
+
+
+def test_ca_i04_6_primero_corren_las_pruebas_de_ci():
+    texto = _texto(DEPLOY)
+
+    assert _trabajos(texto)[0] == "pruebas"
+    assert "uses: ./.github/workflows/ci.yml" in _bloque(texto, "pruebas")
+
+
+def test_ca_i04_7_lambda_espera_las_pruebas_y_se_enciende_con_su_variable():
+    lambda_ = _bloque(_texto(DEPLOY), "lambda")
+
+    assert "needs: pruebas" in lambda_
+    assert "if: vars.DESPLEGAR_LAMBDA == 'si'" in lambda_
+
+
+def test_ca_i04_7_las_credenciales_salen_del_rol_por_oidc():
+    lambda_ = _bloque(_texto(DEPLOY), "lambda")
+
+    assert "aws-actions/configure-aws-credentials@" in lambda_
+    assert "role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}" in lambda_
+    assert "aws-region: ${{ env.AWS_REGION }}" in lambda_
+
+
+def test_ca_i04_8_lambda_sube_el_zip_y_espera_la_actualizacion():
+    lambda_ = _bloque(_texto(DEPLOY), "lambda")
+
+    assert "python3 -m scripts.empaquetar_lambda" in lambda_
+    assert "aws lambda update-function-code" in lambda_
+    assert "--function-name avisacorte-notificador" in lambda_
+    assert "--zip-file fileb://dist/notificador.zip" in lambda_
+    assert "aws lambda wait function-updated-v2" in lambda_
+
+
+def test_ca_i04_8_el_despliegue_no_toca_la_configuracion_de_la_lambda():
+    texto = _texto(DEPLOY)
+
+    assert "update-function-configuration" not in texto
+    assert "update-event-source-mapping" not in texto

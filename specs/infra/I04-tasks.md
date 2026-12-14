@@ -19,7 +19,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
   - condición `vars.DESPLEGAR_LAMBDA`;
   - `needs`.
 
-  Luego `deploy.yml` con los trabajos `pruebas` y `lambda`: zip, `update-function-code` y `wait function-updated-v2`. Verificación: con un merge a `main` y sin variables, el workflow termina en verde con `lambda` omitido
+  Luego `deploy.yml` con los trabajos `pruebas` y `lambda`: zip, `update-function-code` y `wait function-updated-v2`. Verificación: con un merge a `main` y sin variables, el workflow termina en verde con `lambda` omitido. Hecho: `deploy.yml` con `pruebas` (llama a `ci.yml`) y `lambda` (`configure-aws-credentials` v6.3.2 fijada por SHA), 9 pruebas nuevas en `tests/test_entrega.py`. Falta verlo en verde en GitHub después de subir `main`
 - [ ] **I04-T05** · Sam · CA-I04.9, CA-I04.10 · Pruebas de `scripts/desplegar_web.py`: `nueva_definicion` y `esperar_despliegue` con un cliente falso. Luego el script y el trabajo `web` en `deploy.yml`, apagado hasta que `DESPLEGAR_WEB = si`.
 - [ ] **I04-T06** · Sam · CA-I04.3 · Proteger `main` (Settings → Branches): exigir los checks `pruebas` e `imagen`, sin push directo. Va después del primer PR de I04-T03, porque los checks aparecen cuando ya corrieron una vez. Parte de S1-06
 

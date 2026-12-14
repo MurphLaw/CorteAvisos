@@ -5,6 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Artefactos de despliegue (zip de la Lambda, I04)
+dist/
+
 # Secretos y configuración local
 .env
 .env.*

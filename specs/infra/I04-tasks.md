@@ -3,13 +3,13 @@
 Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina con pruebas pasando. El orden importa: primero las pruebas del criterio.
 
 - [x] **I04-T01** · Sam · CA-I04.12 · Pruebas del `Dockerfile` en `tests/test_entrega.py` (`USER` sin root, `--proxy-headers` y `--forwarded-allow-ips`). Luego el `Dockerfile` y una comprobación de que `docker compose up` sigue sirviendo `/health` y el recorrido de suscripción. Cierra X-06. Hecho: `docker compose` con la imagen nueva corre como `uid=10001(app)`; `/health` 200, suscripción 202, correo de confirmación en el log y enlace 200. Las URLs en `https` detrás del ALB se comprueban en I04-T09
-- [ ] **I04-T02** · Sam · CA-I04.8 · Pruebas de `scripts/empaquetar_lambda.py`:
+- [x] **I04-T02** · Sam · CA-I04.8 · Pruebas de `scripts/empaquetar_lambda.py`:
   - `notificador/handler.py` en la raíz;
   - solo archivos `.py`, sin `__pycache__`;
   - `notificador.handler` se importa desde el zip;
   - dos corridas dan el mismo zip.
 
-  Luego el script, y `dist/` en `.gitignore`. Cierra la parte de empaquetado de X-07
+  Luego el script, y `dist/` en `.gitignore`. Cierra la parte de empaquetado de X-07. Hecho: `python -m scripts.empaquetar_lambda` escribe `dist/notificador.zip` con los 10 módulos; dos corridas dan el mismo SHA-256
 - [ ] **I04-T03** · Sam · CA-I04.1, CA-I04.2, CA-I04.11 · Pruebas de `ci.yml` y de los workflows en general (sin llaves, acciones fijadas por SHA). Luego `.github/workflows/ci.yml` con los trabajos `pruebas` e `imagen`. Verificación: abrir un PR y verlo en verde. Hacer una vez un PR con un error de `ruff` y verlo en rojo
 - [ ] **I04-T04** · Sam · CA-I04.6, CA-I04.7, CA-I04.8 · Pruebas de `deploy.yml`:
   - disparadores;

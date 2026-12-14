@@ -13,7 +13,7 @@ Costo: con el volumen del proyecto, Lambda y SQS quedan dentro de la capa gratui
 ## Antes de empezar
 
 1. Entra con MFA y revisa, arriba a la derecha, que la región sea **N. Virginia (us-east-1)**. Las barandas niegan cualquier otra.
-2. Tiene que existir el rol **`avisacorte-notificador`** en la ruta `/avisacorte/`, con el límite `avisacorte-limite-permisos` (tarea **F03-T12**). La consola de Lambda no puede crearlo con esa ruta ni con el límite, y tus permisos exigen las dos cosas: **no uses** la opción "Create a new role with basic Lambda permissions".
+2. Tiene que existir el rol **`avisacorte-notificador`** en la ruta `/avisacorte/`, con el límite `avisacorte-limite-permisos` (tarea **F03-T12**, guía `F03-T12-rol-notificador.md`). La consola de Lambda no puede crearlo con esa ruta ni con el límite, y tus permisos exigen las dos cosas: **no uses** la opción "Create a new role with basic Lambda permissions".
 3. Para la verificación del paso 7 tiene que existir el parámetro `/avisacorte/clave-tokens` (tarea **S2-04**). Sin él, la Lambda se crea igual, pero la prueba falla al leer la clave.
 4. Mientras no existan las tablas (S2-04) y la identidad de SES (F03-T13), **no** envíes mensajes reales (`aviso`, `confirmacion`): fallarían y terminarían en la DLQ.
 5. Sobre Terraform: el ADR-0004 (S1-10) propone escribir estos recursos en `infra/terraform/app/`. Esta guía sirve para conocerlos en la consola; el paso 9 explica cómo pasarlos luego a Terraform.

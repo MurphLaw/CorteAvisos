@@ -83,6 +83,25 @@ Todos llevan `"version": 1`.
 
 `aviso` sale al registrar un corte y al editar sus barrios o sus fechas (F02). `recordatorio` lo envía Scheduler a la cola. `cancelacion` sale al cancelar.
 
+La Lambda (F03) los procesa así:
+
+- Un mensaje que no es JSON, sin `"version": 1`, con un `tipo` desconocido o sin un campo del contrato se reporta como fallido y termina en la DLQ al tercer intento.
+- `aviso`, `recordatorio` y `cancelacion` leen el corte en cada mensaje. Un `aviso` o `recordatorio` de un corte `cancelado`, o una `cancelacion` de uno `programado`, no produce `correo`. Un `corte_id` inexistente termina en la DLQ.
+- `correo` vuelve a leer el corte y no envía `aviso` ni `recordatorio` si ya está `cancelado`.
+
+## Correos (F03)
+
+Solo texto plano, en español, desde `REMITENTE`. La Lambda los envía de uno en uno, con al menos `1 / CORREOS_POR_SEGUNDO` segundos entre envíos.
+
+| Plantilla | Asunto | Contenido |
+| --- | --- | --- |
+| `confirmacion` | Confirma tu suscripción a AvisaCorte | Nombres de los barrios, enlace de confirmación, aviso de que puede ignorarse |
+| `aviso` | Corte de agua en San Fernando el 3 de diciembre | Servicio, barrios del corte, inicio y fin en hora de Colombia, descripción, fuente si existe, enlace de baja |
+| `recordatorio` | Recordatorio: corte de agua en San Fernando el 3 de diciembre | Igual que `aviso` |
+| `cancelacion` | Cancelado: corte de agua en San Fernando el 3 de diciembre | Igual que `aviso` |
+
+En el asunto, con dos barrios se nombran los dos ("en San Fernando y El Ingenio") y con tres o más, el primero y cuántos más ("en San Fernando y 4 barrios más"). La fecha es el día del inicio en hora de Colombia. El servicio se escribe "agua" o "energía".
+
 ## Tablas de DynamoDB
 
 | Tabla | Clave | Atributos | Índices |
@@ -101,13 +120,14 @@ Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC 
 | --- | --- | --- |
 | `APP_ENV` | `local` o `prod` | Activa el administrador simulado y los endpoints locales. En la Lambda, `local` usa el correo por log; si falta, se asume `prod` |
 | `AWS_REGION` | `us-east-1` | Región única |
-| `TABLA_BARRIOS`, `TABLA_SUSCRIPCIONES`, `TABLA_CORTES` | `avisacorte-cortes` | Nombres de tablas |
-| `COLA_AVISOS_URL` | URL de SQS | Cola de avisos |
+| `TABLA_BARRIOS`, `TABLA_SUSCRIPCIONES`, `TABLA_CORTES` | `avisacorte-cortes` | Nombres de tablas (app y Lambda) |
+| `COLA_AVISOS_URL` | URL de SQS | Cola de avisos (app y Lambda, que encola los `correo`) |
 | `SCHEDULER_GRUPO` | `avisacorte` | Grupo de horarios |
 | `SCHEDULER_ROL_ARN` | ARN del rol que usa Scheduler para escribir en la cola | Destino de los recordatorios |
 | `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro `SecureString` de SSM, que la app y la Lambda leen una vez al arrancar. Con `APP_ENV=local` no se lee: se usa una clave fija de desarrollo, que no es secreta |
 | `REMITENTE` | `avisos@cortes.tu-dominio.com` | Remitente de SES (solo Lambda) |
-| `URL_PUBLICA` | `https://cortes.tu-dominio.com` | Enlaces en los correos |
+| `URL_PUBLICA` | `https://cortes.tu-dominio.com` | Enlaces en los correos (Lambda) y origen permitido en `/admin` (app) |
+| `CORREOS_POR_SEGUNDO` | `1` | Ritmo máximo de envío de la Lambda; 1 mientras SES esté en sandbox (F03, CA-03.12). Si falta, 1 |
 | `HORAS_RECORDATORIO` | `12` | Anticipación del recordatorio; se baja para la demo |
 | `DYNAMODB_ENDPOINT`, `SQS_ENDPOINT` | `http://localhost:8000` | Solo en local |
 
@@ -125,6 +145,7 @@ Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC 
 
 - En local, Scheduler y SES se reemplazan por adaptadores que escriben en el log. El adaptador local de SES lo usa `notificador-local`, así que los correos se ven en su consola.
 - La Lambda se prueba con pytest y moto. En local no hay emulación de Lambda: `notificador-local` hace polling a ElasticMQ y llama al mismo `handler`, borrando los mensajes que no quedan en `batchItemFailures`.
+- `notificador-local` lee las tablas de DynamoDB Local y encola los `correo` en ElasticMQ, así que arranca después de `inicializar`. Recibe además `URL_PUBLICA=http://localhost:8080` (para que los enlaces de los correos abran la app local) y `CORREOS_POR_SEGUNDO=10`.
 - La Lambda depende solo de la biblioteca estándar y de boto3. Lee su configuración de `os.environ`.
 - `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,codigo_oficial,nombre,comuna,tipo`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), `codigo_oficial` tiene 4 dígitos, `nombre` y `comuna` no están vacíos y `tipo` es `barrio` o `sector`. Lo genera `scripts/datos/generar_barrios.py` (ver `datos/README.md`).
 - El destino de los horarios de Scheduler es el ARN de la cola, derivado de `COLA_AVISOS_URL`.

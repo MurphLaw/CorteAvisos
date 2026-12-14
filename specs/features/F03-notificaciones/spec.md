@@ -78,7 +78,7 @@ Es el único componente que envía correos (invariante 3). Convierte cada mensaj
 
 - **CA-03.13** Dados `lambda/notificador/tokens.py` y `app/tokens.py` con la misma clave, cuando una copia firma un token `confirmar` o `baja`, entonces la otra lo verifica y recupera el mismo propósito, correo y barrios; y un token firmado con otra clave no se acepta. Lo comprueba una prueba que importa las dos copias (cierra X-09).
 - **CA-03.14** Dado `APP_ENV=prod`, cuando la Lambda arranca, entonces lee una sola vez el parámetro `SecureString` de `PARAM_CLAVE_TOKENS` (descifrado) y lo usa tal cual como clave, igual que la app (CA-01.12). Si falta `PARAM_CLAVE_TOKENS` o `REMITENTE`, la carga de la Lambda falla con un error que nombra la variable. Dado `APP_ENV=local`, no se lee SSM y se usa la misma clave fija de desarrollo que la app, para que los enlaces de los correos de `notificador-local` funcionen en `docker compose`.
-- **CA-03.15** Dado que la Lambda se carga con `APP_ENV=prod`, entonces `handler.CORREO` queda con el adaptador de SES de `correo_desde_entorno()` antes de procesar el primer mensaje (lo que CA-00.15 deja para F03). En `notificador-local` se mantiene el adaptador local.
+- **CA-03.15** Dado que la Lambda se carga con `APP_ENV=prod`, entonces las dependencias del `handler` (`handler.DEPENDENCIAS`) quedan con el adaptador de SES de `correo_desde_entorno()` antes de procesar el primer mensaje (lo que CA-00.15 deja para F03). En `notificador-local` se mantiene el adaptador local.
 
 ### Logs
 
@@ -133,6 +133,11 @@ Preguntas resueltas por Sam el 2026-12-13:
 6. (X-03) Los correos van solo en texto plano.
 7. Los correos nombran los barrios del corte: el cuerpo los lista todos y el asunto nombra los primeros (CA-03.9). El mensaje `correo` no cambia.
 8. Se acepta la variable nueva `CORREOS_POR_SEGUNDO`, en 1 mientras SES esté en sandbox (CA-03.12).
+
+Precisiones al implementar (F03-T06, 2026-12-13), sin cambio de comportamiento:
+
+- CA-03.15 nombraba `handler.CORREO`, la variable de F00. Como dice el plan aprobado, el adaptador de correo vive ahora dentro de `handler.DEPENDENCIAS`, junto con la clave, los clientes y el ritmo.
+- "Cuando la Lambda arranca" (CA-03.14 y CA-03.15) es la primera invocación de cada contenedor, antes de procesar su primer mensaje (ver el plan).
 
 ## Preguntas abiertas
 

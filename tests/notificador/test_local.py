@@ -74,11 +74,11 @@ def test_ca_00_15_arma_el_evento_con_formato_sqs_lambda(cola):
 def test_ca_00_15_usa_el_handler_real_de_la_lambda(cola):
     """CA-00.15: por defecto llama al handler de la Lambda; un tipo sin manejador queda en cola."""
     sqs, url = cola
-    encolar(sqs, url, tipo="aviso", corte_id="01JD")
+    encolar(sqs, url, tipo="otro", corte_id="01JD")
 
     una_vuelta(sqs, url, espera=0)
 
-    assert tipos_en_cola(sqs, url) == ["aviso"]
+    assert tipos_en_cola(sqs, url) == ["otro"]
 
 
 def test_ca_00_15_cola_vacia_no_llama_al_handler(cola):
@@ -100,31 +100,33 @@ def test_ca_00_15_se_niega_a_correr_fuera_de_local(monkeypatch):
 
 
 def test_ca_00_15_al_arrancar_deja_el_correo_local_para_los_manejadores(monkeypatch):
-    """CA-00.15: al arrancar, notificador-local elige el correo local y lo deja en el handler."""
-    monkeypatch.setattr(modulo_handler, "CORREO", None)
+    """CA-00.15 y CA-03.15: al arrancar, notificador-local deja en el handler las Dependencias
+    con el correo local."""
+    monkeypatch.setattr(modulo_handler, "DEPENDENCIAS", None)
     monkeypatch.setenv("APP_ENV", "local")
     monkeypatch.setenv("SQS_ENDPOINT", "http://localhost:9324")
     monkeypatch.setenv("COLA_AVISOS_URL", "http://localhost:9324/000000000000/avisacorte-avisos")
 
     sqs, cola_url = preparar()
 
-    assert isinstance(modulo_handler.CORREO, CorreoLocal)
+    assert isinstance(modulo_handler.DEPENDENCIAS.correo, CorreoLocal)
     assert sqs.meta.endpoint_url == "http://localhost:9324"
     assert cola_url == "http://localhost:9324/000000000000/avisacorte-avisos"
 
 
 def test_ca_00_15_un_manejador_envia_con_el_correo_local(cola, monkeypatch, caplog):
-    """CA-00.15: tras preparar(), un manejador que usa handler.CORREO deja el correo en el log."""
+    """CA-00.15: tras preparar(), un manejador que usa el correo de sus Dependencias deja el
+    correo en el log."""
     caplog.set_level(logging.INFO)
     sqs, url = cola
-    monkeypatch.setattr(modulo_handler, "CORREO", None)
+    monkeypatch.setattr(modulo_handler, "DEPENDENCIAS", None)
     monkeypatch.setenv("APP_ENV", "local")
     monkeypatch.setenv("SQS_ENDPOINT", "http://localhost:9324")
     monkeypatch.setenv("COLA_AVISOS_URL", url)
     preparar()
 
-    def confirmacion_falsa(mensaje):
-        modulo_handler.CORREO.enviar(mensaje["email"], "Confirma tu suscripción", "Enlace")
+    def confirmacion_falsa(mensaje, deps):
+        deps.correo.enviar(mensaje["email"], "Confirma tu suscripción", "Enlace")
 
     monkeypatch.setitem(modulo_handler.MANEJADORES, "confirmacion", confirmacion_falsa)
     encolar(sqs, url, tipo="confirmacion", email="ana@ejemplo.com", barrios=["el-ingenio"])

@@ -12,10 +12,8 @@ import os
 import sys
 from collections.abc import Callable
 
-import boto3
-
 from notificador import handler as modulo_handler
-from notificador.correo import correo_desde_entorno
+from notificador.dependencias import desde_entorno
 from notificador.handler import handler as handler_lambda
 
 log = logging.getLogger(__name__)
@@ -62,22 +60,18 @@ def una_vuelta(
 
 
 def preparar() -> tuple:
-    """Elige el correo local para los manejadores y arma el cliente de la cola."""
+    """Arma las Dependencias (con el correo local) para los manejadores y devuelve la cola."""
     if os.environ.get("APP_ENV") != "local":
         sys.exit("notificador-local solo corre con APP_ENV=local; en AWS la cola invoca la Lambda.")
-    modulo_handler.CORREO = correo_desde_entorno()
-    sqs = boto3.client(
-        "sqs",
-        region_name=os.environ.get("AWS_REGION", "us-east-1"),
-        endpoint_url=os.environ["SQS_ENDPOINT"],
-    )
-    return sqs, os.environ["COLA_AVISOS_URL"]
+    modulo_handler.DEPENDENCIAS = desde_entorno(os.environ)
+    return modulo_handler.DEPENDENCIAS.sqs, modulo_handler.DEPENDENCIAS.cola_url
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     sqs, cola_url = preparar()
-    log.info("Escuchando %s con correo %s", cola_url, type(modulo_handler.CORREO).__name__)
+    correo = type(modulo_handler.DEPENDENCIAS.correo).__name__
+    log.info("Escuchando %s con correo %s", cola_url, correo)
     while True:
         una_vuelta(sqs, cola_url)
 

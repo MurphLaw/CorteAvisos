@@ -131,6 +131,29 @@ Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC 
 | `HORAS_RECORDATORIO` | `12` | Anticipación del recordatorio; se baja para la demo |
 | `DYNAMODB_ENDPOINT`, `SQS_ENDPOINT` | `http://localhost:8000` | Solo en local |
 
+## Despliegue (I04)
+
+Detalle en `specs/infra/I04-entrega-continua.md` y `specs/infra/I04-plan.md`.
+
+| Pieza | Nombre |
+| --- | --- |
+| Repositorio de ECR | `avisacorte-web`; etiqueta de imagen = SHA completo del commit |
+| Task definition | familia `avisacorte-web`, contenedor `web` |
+| Servicio | `web` en el clúster `avisacorte` |
+| Roles de la tarea web | `avisacorte-web-ejecucion` y `avisacorte-web-tarea` en `/avisacorte/` (propuesta; Carlos los confirma en I03) |
+| Rol de despliegue | `avisacorte-despliegue` en `/avisacorte/`, asumido por OIDC solo desde `main` |
+| Zip de la Lambda | `notificador/` en la raíz; handler `notificador.handler.handler`; sin dependencias |
+
+Variables del repositorio en GitHub (no son variables de entorno de la app):
+
+| Variable | Valor | Para qué |
+| --- | --- | --- |
+| `AWS_ROL_DESPLIEGUE` | ARN del rol de despliegue | Credenciales por OIDC |
+| `DESPLEGAR_LAMBDA` | `si` | Enciende el trabajo `lambda` de `deploy.yml` |
+| `DESPLEGAR_WEB` | `si` | Enciende el trabajo `web` de `deploy.yml` |
+
+El pipeline solo cambia código e imagen. Las variables de entorno, tamaños, roles y triggers son de Carlos.
+
 ## Desarrollo local
 
 `docker compose` levanta estos servicios, todos con `APP_ENV=local` (spec F00):

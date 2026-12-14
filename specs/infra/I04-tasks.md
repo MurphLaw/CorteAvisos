@@ -1,0 +1,40 @@
+# I04 · Tareas
+
+Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina con pruebas pasando. El orden importa: primero las pruebas del criterio.
+
+- [ ] **I04-T01** · Sam · CA-I04.12 · Pruebas del `Dockerfile` en `tests/test_entrega.py` (`USER` sin root, `--proxy-headers` y `--forwarded-allow-ips`). Luego el `Dockerfile` y una comprobación de que `docker compose up` sigue sirviendo `/health` y el recorrido de suscripción. Cierra X-06
+- [ ] **I04-T02** · Sam · CA-I04.8 · Pruebas de `scripts/empaquetar_lambda.py`:
+  - `notificador/handler.py` en la raíz;
+  - solo archivos `.py`, sin `__pycache__`;
+  - `notificador.handler` se importa desde el zip;
+  - dos corridas dan el mismo zip.
+
+  Luego el script, y `dist/` en `.gitignore`. Cierra la parte de empaquetado de X-07
+- [ ] **I04-T03** · Sam · CA-I04.1, CA-I04.2, CA-I04.11 · Pruebas de `ci.yml` y de los workflows en general (sin llaves, acciones fijadas por SHA). Luego `.github/workflows/ci.yml` con los trabajos `pruebas` e `imagen`. Verificación: abrir un PR y verlo en verde. Hacer una vez un PR con un error de `ruff` y verlo en rojo
+- [ ] **I04-T04** · Sam · CA-I04.6, CA-I04.7, CA-I04.8 · Pruebas de `deploy.yml`:
+  - disparadores;
+  - permisos;
+  - `concurrency`;
+  - región;
+  - condición `vars.DESPLEGAR_LAMBDA`;
+  - `needs`.
+
+  Luego `deploy.yml` con los trabajos `pruebas` y `lambda`: zip, `update-function-code` y `wait function-updated-v2`. Verificación: con un merge a `main` y sin variables, el workflow termina en verde con `lambda` omitido
+- [ ] **I04-T05** · Sam · CA-I04.9, CA-I04.10 · Pruebas de `scripts/desplegar_web.py`: `nueva_definicion` y `esperar_despliegue` con un cliente falso. Luego el script y el trabajo `web` en `deploy.yml`, apagado hasta que `DESPLEGAR_WEB = si`.
+- [ ] **I04-T06** · Sam · CA-I04.3 · Proteger `main` (Settings → Branches): exigir los checks `pruebas` e `imagen`, sin push directo. Va después del primer PR de I04-T03, porque los checks aparecen cuando ya corrieron una vez. Parte de S1-06
+
+- [ ] **I04-T07** · Carlos · (infra) · CA-I04.4, CA-I04.5 · Proveedor OIDC `token.actions.githubusercontent.com` y rol `avisacorte-despliegue` en `/avisacorte/`, con el límite de permisos → S4-02. Guía `infra/consola/S4-02-rol-despliegue.md` y políticas `infra/iam/politicas/avisacorte-despliegue-*.json` (las prepara Claude a pedido). Carlos confirma antes los nombres de los roles de la tarea web
+- [ ] **I04-T08** · Sam · CA-I04.7, CA-I04.8 · Cargar las variables `AWS_ROL_DESPLIEGUE` y `DESPLEGAR_LAMBDA = si`. Fusionar un PR y comprobar que `CodeSha256` de `avisacorte-notificador` cambia y que un mensaje de prueba se procesa, como en F03-T14
+- [ ] **I04-T09** · Sam · CA-I04.9 · `DESPLEGAR_WEB = si`. Fusionar un PR y comprobar que el servicio corre la revisión nueva y que `GET /health` responde 200 en el subdominio → S4-03
+- [ ] **I04-T10** · Sam y Carlos · CA-I04.10 · Prueba de rollback, una vez:
+  1. Carlos sube a ECR una imagen `avisacorte-web:rota` cuyo contenedor termina al arrancar.
+  2. Corre `scripts/desplegar_web.py --imagen …:rota` desde CloudShell.
+  3. Comprueba que el circuit breaker vuelve a la revisión anterior, que el script termina con error y que `/health` sigue en 200.
+
+  → S4-03
+
+Bloqueos:
+
+- I04-T08 necesita I04-T07 (S4-02) y la Lambda de F03-T11, que a su vez necesita F03-T12.
+- I04-T09 necesita ECR (S3-04) y el ALB, el clúster y el servicio (S4-01).
+- I04-T10 necesita I04-T09.

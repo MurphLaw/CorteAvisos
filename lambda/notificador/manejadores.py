@@ -10,8 +10,8 @@ import logging
 from notificador.correo import enmascarar
 from notificador.datos import confirmados, nombres_de_barrios, obtener_corte
 from notificador.dependencias import Dependencias
-from notificador.textos import correo_confirmacion
-from notificador.tokens import firmar_confirmacion
+from notificador.textos import correo_confirmacion, correo_corte
+from notificador.tokens import firmar_baja, firmar_confirmacion
 
 log = logging.getLogger(__name__)
 log.setLevel(logging.INFO)
@@ -20,6 +20,7 @@ log.setLevel(logging.INFO)
 PROGRAMADO = "programado"
 CANCELADO = "cancelado"
 _LOTE_SQS = 10  # máximo de entradas por SendMessageBatch
+PLANTILLAS = ("aviso", "recordatorio", "cancelacion")
 
 
 class MensajeInvalido(Exception):
@@ -48,11 +49,19 @@ def _lista_de_textos(mensaje: dict, campo: str) -> list[str]:
     return valor
 
 
-def _enviar(deps: Dependencias, email: str, asunto: str, texto: str, plantilla: str) -> None:
+def _enviar(
+    deps: Dependencias,
+    email: str,
+    asunto: str,
+    texto: str,
+    plantilla: str,
+    corte_id: str | None = None,
+) -> None:
     """Envía respetando el ritmo (CA-03.12) y deja la línea de "correos enviados" (CA-03.16)."""
     deps.ritmo.esperar_turno()
     deps.correo.enviar(email, asunto, texto)
-    log.info("Correo %s enviado a %s", plantilla, enmascarar(email))
+    del_corte = f" (corte {corte_id})" if corte_id else ""
+    log.info("Correo %s enviado a %s%s", plantilla, enmascarar(email), del_corte)
 
 
 def confirmacion(mensaje: dict, deps: Dependencias) -> None:
@@ -94,14 +103,19 @@ def _encolar_correos(deps: Dependencias, tipo: str, corte_id: str, correos: list
             raise CorreosSinEncolar(f"{len(respuesta['Failed'])} sin encolar")
 
 
-def fan_out(mensaje: dict, deps: Dependencias) -> None:
-    """aviso, recordatorio o cancelacion → un `correo` por suscriptor confirmado (CA-03.4)."""
-    tipo = mensaje["tipo"]
-    corte_id = _texto(mensaje, "corte_id")
+def _leer_corte(deps: Dependencias, corte_id: str, tipo: str):
     corte = obtener_corte(deps.dynamodb, deps.tabla_cortes, corte_id)
     if corte is None:
         log.error("El corte %s del mensaje %s no existe", corte_id, tipo)
         raise CorteInexistente(corte_id)
+    return corte
+
+
+def fan_out(mensaje: dict, deps: Dependencias) -> None:
+    """aviso, recordatorio o cancelacion → un `correo` por suscriptor confirmado (CA-03.4)."""
+    tipo = mensaje["tipo"]
+    corte_id = _texto(mensaje, "corte_id")
+    corte = _leer_corte(deps, corte_id, tipo)
     if corte.estado != _estado_esperado(tipo):
         log.info("Sin correos de %s del corte %s: el corte está %s", tipo, corte_id, corte.estado)
         return
@@ -116,3 +130,23 @@ def fan_out(mensaje: dict, deps: Dependencias) -> None:
     )
     _encolar_correos(deps, tipo, corte_id, correos)
     log.info("Fan-out de %s del corte %s: %d destinatarios", tipo, corte_id, len(correos))
+
+
+def correo(mensaje: dict, deps: Dependencias) -> None:
+    """Envía un aviso, recordatorio o cancelación con los datos actuales del corte (CA-03.9)."""
+    plantilla = mensaje.get("plantilla")
+    if plantilla not in PLANTILLAS:
+        raise MensajeInvalido("plantilla desconocida")
+    corte_id = _texto(mensaje, "corte_id")
+    email = _texto(mensaje, "email")
+    corte = _leer_corte(deps, corte_id, f"correo {plantilla}")
+    # La cola no garantiza el orden: un aviso viejo no sale después de la cancelación (CA-03.10).
+    if corte.estado != _estado_esperado(plantilla):
+        log.info(
+            "Correo %s del corte %s no enviado: el corte está %s", plantilla, corte_id, corte.estado
+        )
+        return
+    nombres = nombres_de_barrios(deps.dynamodb, deps.tabla_barrios, corte.barrios)
+    enlace_baja = f"{deps.url_publica}/baja?token={firmar_baja(deps.clave, email)}"
+    asunto, texto = correo_corte(plantilla, corte, nombres, enlace_baja)
+    _enviar(deps, email, asunto, texto, plantilla, corte_id)

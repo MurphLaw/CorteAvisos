@@ -25,6 +25,7 @@ MANEJADORES: dict[str, Callable[[dict, Dependencias], None]] = {
     "aviso": manejadores.fan_out,
     "recordatorio": manejadores.fan_out,
     "cancelacion": manejadores.fan_out,
+    "correo": manejadores.correo,
 }
 
 # Se arman una vez por contenedor, en la primera invocación (CA-03.14, CA-03.15).

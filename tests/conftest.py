@@ -27,6 +27,7 @@ VARIABLES_APP = [
     "SQS_ENDPOINT",
     # Solo la Lambda.
     "REMITENTE",
+    "CORREOS_POR_SEGUNDO",
 ]
 
 

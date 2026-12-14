@@ -5,6 +5,8 @@ Local: escribe el correo en el log (lo ve la consola de notificador-local). AWS:
 
 import logging
 import os
+import time
+from collections.abc import Callable, Mapping
 from typing import Protocol
 
 import boto3
@@ -46,11 +48,41 @@ class CorreoSES:
         )
 
 
-def correo_desde_entorno() -> Correo:
-    if os.environ.get("APP_ENV", "prod") == "local":
+def correo_desde_entorno(entorno: Mapping[str, str] | None = None) -> Correo:
+    entorno = os.environ if entorno is None else entorno
+    if entorno.get("APP_ENV", "prod") == "local":
         return CorreoLocal()
-    remitente = os.environ.get("REMITENTE")
+    remitente = entorno.get("REMITENTE")
     if not remitente:
         raise RuntimeError("Falta la variable de entorno REMITENTE")
-    region = os.environ.get("AWS_REGION", "us-east-1")
+    region = entorno.get("AWS_REGION", "us-east-1")
     return CorreoSES(boto3.client("ses", region_name=region), remitente)
+
+
+class Ritmo:
+    """Espacia los envíos para no superar la cuota de SES (F03, CA-03.12).
+
+    Guarda el momento del último turno; vive mientras viva el contenedor de la Lambda, así
+    que el espacio también se respeta entre invocaciones.
+    """
+
+    def __init__(
+        self,
+        por_segundo: float,
+        reloj: Callable[[], float] = time.monotonic,
+        dormir: Callable[[float], None] = time.sleep,
+    ):
+        self.intervalo = 1 / por_segundo
+        self._reloj = reloj
+        self._dormir = dormir
+        self._ultimo: float | None = None
+
+    def esperar_turno(self) -> None:
+        """Duerme lo que falte para que pase `intervalo` desde el turno anterior."""
+        ahora = self._reloj()
+        if self._ultimo is not None:
+            falta = self._ultimo + self.intervalo - ahora
+            if falta > 0:
+                self._dormir(falta)
+                ahora = self._reloj()
+        self._ultimo = ahora

@@ -75,7 +75,7 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - `arn_de_cola` toma la región de `AWS_REGION` y no de la URL.
   - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
-- [ ] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda · ref: specs/features/F01-suscripcion/plan.md
+- [x] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda. Hecho en F03-T01 y F03-T04 · ref: specs/features/F01-suscripcion/plan.md
 - [ ] **X-11** · Carlos · Revisar y aceptar el ADR-0006 (`Scan` del catálogo, una vez por proceso) y los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
 - [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. El script de carga solo corre en local: decidir entre `aws_dynamodb_table_item` en Terraform o un script de carga para `prod` · ref: specs/infra/I03-plataforma-de-la-app.md
 
@@ -145,3 +145,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-13 · F03-T01 · `lambda/notificador/tokens.py`, copia de `app/tokens.py`, con pruebas de interoperabilidad en los dos sentidos para `confirmar` y `baja`, otra clave y la vigencia de 48 h (CA-03.13); 462 pruebas verdes.
 - 2026-12-13 · F03-T02 · `lambda/notificador/fechas.py`: `para_mostrar` (copia de la app, comparada con ella) y `dia_para_asunto` en hora de Colombia, también el 31 de diciembre que en UTC es otro año (CA-03.9); 475 pruebas verdes.
 - 2026-12-13 · F03-T03 · `lambda/notificador/textos.py`: asunto y cuerpo en texto plano de confirmación, aviso, recordatorio y cancelación, `lugar` con uno, dos o más barrios, "energía" y fuente opcional; dataclass `Corte` en `datos.py` (CA-03.3, CA-03.9); 489 pruebas verdes.
+- 2026-12-13 · F03-T04 · `lambda/notificador/dependencias.py`: configuración de la Lambda (tablas, cola, `URL_PUBLICA`, clientes con endpoints locales), clave de SSM leída una vez y descifrada en `prod` o la de la app en local, `CorreoSES` en `prod` y error que nombra la variable que falta; `Ritmo` en `correo.py` con `CORREOS_POR_SEGUNDO` (CA-03.12, CA-03.14, CA-03.15). Cierra X-09. 513 pruebas verdes.

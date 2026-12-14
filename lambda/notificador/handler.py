@@ -22,6 +22,9 @@ log.setLevel(logging.INFO)
 # tipo de mensaje → función que lo procesa con las Dependencias.
 MANEJADORES: dict[str, Callable[[dict, Dependencias], None]] = {
     "confirmacion": manejadores.confirmacion,
+    "aviso": manejadores.fan_out,
+    "recordatorio": manejadores.fan_out,
+    "cancelacion": manejadores.fan_out,
 }
 
 # Se arman una vez por contenedor, en la primera invocación (CA-03.14, CA-03.15).

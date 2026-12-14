@@ -12,6 +12,7 @@ from collections.abc import Callable
 
 from botocore.exceptions import ClientError
 
+from notificador import manejadores
 from notificador.dependencias import Dependencias, desde_entorno
 from notificador.manejadores import MensajeInvalido
 
@@ -19,7 +20,9 @@ log = logging.getLogger(__name__)
 log.setLevel(logging.INFO)
 
 # tipo de mensaje → función que lo procesa con las Dependencias.
-MANEJADORES: dict[str, Callable[[dict, Dependencias], None]] = {}
+MANEJADORES: dict[str, Callable[[dict, Dependencias], None]] = {
+    "confirmacion": manejadores.confirmacion,
+}
 
 # Se arman una vez por contenedor, en la primera invocación (CA-03.14, CA-03.15).
 # notificador-local y las pruebas las fijan antes.

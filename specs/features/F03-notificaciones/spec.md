@@ -138,6 +138,7 @@ Precisiones al implementar (F03-T06, 2026-12-13), sin cambio de comportamiento:
 
 - CA-03.15 nombraba `handler.CORREO`, la variable de F00. Como dice el plan aprobado, el adaptador de correo vive ahora dentro de `handler.DEPENDENCIAS`, junto con la clave, los clientes y el ritmo.
 - "Cuando la Lambda arranca" (CA-03.14 y CA-03.15) es la primera invocación de cada contenedor, antes de procesar su primer mensaje (ver el plan).
+- (F03-T07) CA-03.16 vale para el envío por SES. En local, el adaptador `CorreoLocal` escribe el correo completo en la consola de `notificador-local`, con el enlace y su token, porque CA-03.17 pide abrirlo desde ahí (CA-00.14); el destinatario sale enmascarado y la clave local es fija y no es secreta. En `prod` no se usa ese adaptador.
 
 ## Preguntas abiertas
 

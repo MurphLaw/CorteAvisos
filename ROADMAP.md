@@ -26,7 +26,8 @@ Hitos:
 ## Semana 2 · Suscripciones (23–29 nov)
 
 - [ ] **S2-01** · Sam · `/implementar` F01: suscripción, confirmación y baja (16 tareas de código, F01-T01 a F01-T10 y F01-T13 a F01-T18, y 2 de Carlos) · ref: specs/features/F01-suscripcion/tasks.md
-- [ ] **S2-02** · Sam · `ci.yml`: ruff y pytest en cada pull request · ref: specs/infra/I04-entrega-continua.md
+- [ ] **S2-02** · Sam · `ci.yml` (pruebas e imagen en cada PR), `deploy.yml` conectado (pruebas y Lambda; web apagada hasta S4-01) e imagen sin root con `--proxy-headers` (X-06) · ref: specs/infra/I04-entrega-continua.md
+- [ ] **S4-02** · Carlos · Proveedor OIDC de GitHub y rol `avisacorte-despliegue` (adelantada a la semana 2 por Sam, 2026-12-14) · ref: specs/infra/I04-entrega-continua.md
 - [ ] **S2-03** · Carlos · Explorar DynamoDB y SSM en la consola, y validar el modelo de datos con Sam · ref: specs/02-arquitectura.md
 - [ ] **S2-04** · Carlos · Tablas e índices, parámetro de la clave de tokens y carga del catálogo, en consola y CloudShell (pasos en `infra/consola/S2-04-tablas-y-clave.md`; bucket de estado postergado, ajuste al ADR-0004) · ref: specs/infra/I03-plataforma-de-la-app.md
 
@@ -41,8 +42,7 @@ Hitos:
 ## Semana 4 · Despliegue en AWS (7–13 dic)
 
 - [ ] **S4-01** · Carlos · Terraform `app/`: ALB con HTTPS y regla de Cognito en `/admin`, clúster y servicio de ECS, alias en Route 53 · ref: specs/infra/I03-plataforma-de-la-app.md
-- [ ] **S4-02** · Carlos · Proveedor OIDC de GitHub y rol `avisacorte-despliegue` · ref: specs/infra/I04-entrega-continua.md
-- [ ] **S4-03** · Sam · `deploy.yml`: imagen a ECR, despliegue en ECS con rollback y actualización de la Lambda · ref: specs/infra/I04-entrega-continua.md
+- [ ] **S4-03** · Sam · Encender el trabajo `web` de `deploy.yml` (imagen a ECR y servicio de ECS) y probar el rollback una vez (CA-I04.9 y CA-I04.10) · ref: specs/infra/I04-entrega-continua.md
 - [ ] **S4-04** · Sam · Ajustes para la nube: configuración por variables de entorno, logs JSON, identidad del ALB en `/admin` · ref: specs/02-arquitectura.md
 - [ ] **S4-05** · Sam y Carlos · `/verificar` de F01–F04 y demo de punta a punta en el subdominio (hito H2) · ref: specs/01-producto.md
 
@@ -158,3 +158,6 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-14 · S2-04 · Decisión de Sam: tablas, índices y clave de tokens en consola y CloudShell, no en Terraform (ajuste propuesto al ADR-0004, falta Carlos en S1-10; bucket de estado postergado). Guía para Carlos en `infra/consola/S2-04-tablas-y-clave.md`: tres tablas on-demand con protección contra borrado, índices `por-email` y `por-mes`, clave generada y guardada en un solo comando sin mostrarla, y verificación sin revelarla.
 - 2026-12-14 · X-10 · Decisión de Sam: script de carga del catálogo para `prod`. Spec F05 (`specs/features/F05-carga-del-catalogo/spec.md`) en revisión: 8 criterios; valida el CSV con el mismo código que el entorno local (movido a `scripts/datos/catalogo.py`), pide escribir `cargar`, nunca crea ni borra tablas, solo biblioteca estándar y boto3 compatible con Python 3.9 para CloudShell.
 - 2026-12-14 · X-10 · F05 aprobada por Sam.
+- 2026-12-14 · S2-02 y S4-03 · Spec I04 refinada y en revisión: 12 criterios (antes 6). `ci.yml` con pruebas e imagen en cada PR; `deploy.yml` en cada push a `main` con Lambda primero y web después, encendidos por variables del repositorio (`AWS_ROL_DESPLIEGUE`, `DESPLEGAR_LAMBDA`, `DESPLEGAR_WEB`), para dejar el circuito conectado antes de que exista la infraestructura; permisos mínimos del rol `avisacorte-despliegue` en tabla; prueba de que los workflows no usan llaves y fijan acciones por SHA; X-07 en CA-I04.8 y X-06 propuesto en CA-I04.12. Tres preguntas abiertas: X-06, adelantar S4-02 y la Lambda de S4-03, y visibilidad del repositorio.
+- 2026-12-14 · S2-02 y S4-02 · Preguntas de I04 resueltas por Sam: X-06 entra en I04 (CA-I04.12), S4-02 se adelanta a la semana 2 con `deploy.yml` conectado y la Lambda (S2-02 ampliada; S4-03 queda con el trabajo `web` y la prueba de rollback), y el repositorio es público. Spec sigue en revisión, sin preguntas abiertas.
+- 2026-12-14 · S2-02 · I04 aprobada por Sam en workflows e imagen; CA-I04.4 y CA-I04.5 (rol OIDC) esperan a Carlos.

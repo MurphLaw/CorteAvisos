@@ -28,7 +28,7 @@ Hitos:
 - [ ] **S2-01** · Sam · `/implementar` F01: suscripción, confirmación y baja (16 tareas de código, F01-T01 a F01-T10 y F01-T13 a F01-T18, y 2 de Carlos) · ref: specs/features/F01-suscripcion/tasks.md
 - [ ] **S2-02** · Sam · `ci.yml`: ruff y pytest en cada pull request · ref: specs/infra/I04-entrega-continua.md
 - [ ] **S2-03** · Carlos · Explorar DynamoDB y SSM en la consola, y validar el modelo de datos con Sam · ref: specs/02-arquitectura.md
-- [ ] **S2-04** · Carlos · Terraform `datos/`: bucket de estado, tablas e índices, parámetro de la clave de tokens · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **S2-04** · Carlos · Tablas e índices, parámetro de la clave de tokens y carga del catálogo, en consola y CloudShell (pasos en `infra/consola/S2-04-tablas-y-clave.md`; bucket de estado postergado, ajuste al ADR-0004) · ref: specs/infra/I03-plataforma-de-la-app.md
 
 ## Semana 3 · Cortes y avisos (30 nov–6 dic)
 
@@ -77,7 +77,7 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 - [x] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda. Hecho en F03-T01 y F03-T04 · ref: specs/features/F01-suscripcion/plan.md
 - [ ] **X-11** · Carlos · Revisar y aceptar el ADR-0006 (`Scan` del catálogo, una vez por proceso) y los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
-- [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. El script de carga solo corre en local: decidir entre `aws_dynamodb_table_item` en Terraform o un script de carga para `prod` · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada · ref: specs/features/F05-carga-del-catalogo/spec.md
 
 ## Bitácora
 
@@ -155,3 +155,6 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-13 · F03-T11 · Guía de consola para Carlos en `infra/consola/F03-T11-lambda-notificador.md`: DLQ, cola con visibilidad de 180 s, grupo de logs de 14 días, Lambda (128 MB, 30 s, concurrencia 1, variables, handler), código desde CloudShell, disparador con *Report batch item failures* y verificación. Necesita antes el rol `avisacorte-notificador` (F03-T12) y, para la prueba, el parámetro de S2-04. Plan B si la cuenta no deja reservar concurrencia (límite de 10): concurrencia máxima 2 en el disparador y `CORREOS_POR_SEGUNDO=0.5`.
 - 2026-12-13 · F03-T12 · Guía para Carlos en `infra/consola/F03-T12-rol-notificador.md` y políticas `infra/iam/politicas/avisacorte-notificador-confianza.json` y `-permisos.json` (con `__CUENTA__` y `__SUBDOMINIO__`): rol en `/avisacorte/` con el límite, creado desde CloudShell; solo lectura en DynamoDB sin `Scan`, la cola, `ses:SendEmail` solo desde `avisos@` (recurso `identity/*` por el sandbox), un parámetro de SSM y sus logs. Las 13 acciones caben en `avisacorte-limite-permisos`.
 - 2026-12-13 · F03-T13 y S1-05 · Guía para Carlos en `infra/consola/F03-T13-ses.md`: identidad de dominio con Easy DKIM publicado en Route 53, DMARC `p=none`, destinatarios verificados (Sam, Carlos y el profesor), solicitud de salida del sandbox con el texto del caso de uso, verificación (DKIM y DMARC en PASS) y qué no tocar. S1-05 está atrasada desde la semana 1: la solicitud debería enviarse ya.
+- 2026-12-14 · S2-04 · Decisión de Sam: tablas, índices y clave de tokens en consola y CloudShell, no en Terraform (ajuste propuesto al ADR-0004, falta Carlos en S1-10; bucket de estado postergado). Guía para Carlos en `infra/consola/S2-04-tablas-y-clave.md`: tres tablas on-demand con protección contra borrado, índices `por-email` y `por-mes`, clave generada y guardada en un solo comando sin mostrarla, y verificación sin revelarla.
+- 2026-12-14 · X-10 · Decisión de Sam: script de carga del catálogo para `prod`. Spec F05 (`specs/features/F05-carga-del-catalogo/spec.md`) en revisión: 8 criterios; valida el CSV con el mismo código que el entorno local (movido a `scripts/datos/catalogo.py`), pide escribir `cargar`, nunca crea ni borra tablas, solo biblioteca estándar y boto3 compatible con Python 3.9 para CloudShell.
+- 2026-12-14 · X-10 · F05 aprobada por Sam.

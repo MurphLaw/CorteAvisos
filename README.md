@@ -94,7 +94,7 @@ Con `docker compose up` corriendo, en otra terminal:
    → `avisacorte-avisos` y `avisacorte-avisos-dlq`.
 4. `notificador-local` consume la cola. Encola un mensaje de prueba:
    `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{\"version\": 1, \"tipo\": \"aviso\", \"corte_id\": \"PRUEBA\"}')"`
-   y revisa su log con `docker compose logs notificador-local`. Al arrancar debe decir `con correo CorreoLocal`, y después debe mostrar el mensaje recibido. Mientras F03 no agregue manejadores, sale como "tipo sin manejador", se reintenta y, tras 3 recepciones, termina en la DLQ.
+   y revisa su log con `docker compose logs notificador-local`. Al arrancar debe decir `con correo CorreoLocal`, y después debe mostrar el mensaje recibido. Como el corte `PRUEBA` no existe, F03 lo registra como error, se reintenta y, tras 3 recepciones, termina en la DLQ (CA-03.7).
 
 ### Verificación manual (F01 · suscripción, confirmación y baja)
 
@@ -105,8 +105,8 @@ Con `docker compose up --build` corriendo (catálogo real) y en otra terminal. U
    `curl -X POST http://localhost:8080/api/suscripciones -H "Content-Type: application/json" -d '{"email":"prueba@avisacorte.example","barrios":["san-fernando-viejo","el-ingenio"]}'` → 202.
 3. Suscripciones `pendiente`:
    `uv run python -c "import boto3; d=boto3.client('dynamodb', endpoint_url='http://localhost:8000', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local'); print([(i['barrio_id']['S'], i['estado']['S']) for i in d.scan(TableName='avisacorte-suscripciones')['Items']])"`.
-4. Mensaje `confirmacion`: `docker compose logs notificador-local` lo muestra. Hasta que F03 lo maneje, sale como "tipo sin manejador" y termina en la DLQ.
-5. Confirmación (CA-01.7): mientras F03 no envíe el correo, firma el enlace con la clave local:
+4. Correo de confirmación: `docker compose logs notificador-local` lo muestra completo, con el enlace (F03).
+5. Confirmación (CA-01.7): abre el enlace del correo del paso 4. También puedes firmarlo a mano con la clave local:
    `uv run python -c "from datetime import UTC, datetime; from app.clave import CLAVE_LOCAL; from app.tokens import firmar_confirmacion; print('http://localhost:8080/confirmar?token=' + firmar_confirmacion(CLAVE_LOCAL, 'prueba@avisacorte.example', ['san-fernando-viejo', 'el-ingenio'], datetime.now(UTC)))"`.
    Abre el enlace: "Suscripción confirmada" con los dos barrios, y en la tabla quedan `confirmada`.
 6. Baja (CA-01.9):
@@ -121,9 +121,24 @@ Con `docker compose up --build` corriendo (catálogo real). Abre el panel en <ht
 1. Panel (CA-02.3): `/admin` muestra "No hay cortes registrados este mes ni el siguiente" y el formulario con los 342 barrios por comuna.
 2. Registro (CA-02.4 y CA-02.5): elige "Agua", marca dos barrios, pon un inicio dentro de varios días y un fin posterior, una descripción y, si quieres, un enlace; pulsa "Registrar corte". Vuelves a `/admin` con el corte en la lista, en hora de Colombia y con "Editar" y "Cancelar". Sin navegador:
    `curl -i -H "Origin: http://localhost:8080" --data-urlencode servicio=agua --data-urlencode barrios=san-fernando-viejo --data-urlencode barrios=el-ingenio --data-urlencode inicio=2026-12-15T08:00 --data-urlencode fin=2026-12-15T18:00 --data-urlencode "descripcion=Mantenimiento de la red" http://localhost:8080/admin/cortes` → 303 a `/admin`.
-3. Horario y aviso: `docker compose logs app` muestra `Horario local avisacorte-recordatorio-<corte_id> at(...)` 12 horas antes del inicio, y la línea `Corte <corte_id> registrado: ... por a***@avisacorte.local`. `docker compose logs notificador-local` muestra el `aviso`; hasta que F03 lo maneje, sale como "tipo sin manejador" y termina en la DLQ. En local el recordatorio no llega a la cola: `HorariosLocal` solo lo escribe en el log.
+3. Horario y aviso: `docker compose logs app` muestra `Horario local avisacorte-recordatorio-<corte_id> at(...)` 12 horas antes del inicio, y la línea `Corte <corte_id> registrado: ... por a***@avisacorte.local`. `docker compose logs notificador-local` muestra el fan-out del `aviso` y, si hay suscriptores confirmados en esos barrios, sus correos (F03). En local el recordatorio no llega a la cola: `HorariosLocal` solo lo escribe en el log.
 4. Corte guardado en UTC: toma el `<corte_id>` de la línea `Corte <corte_id> registrado` del paso 3 y léelo por su clave (sin `Scan`, que solo se usa con el catálogo):
    `uv run python -c "import boto3; d=boto3.client('dynamodb', endpoint_url='http://localhost:8000', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local'); print(d.get_item(TableName='avisacorte-cortes', Key={'corte_id': {'S': '<corte_id>'}})['Item'])"`.
 5. Errores (CA-02.6): envía el formulario con el fin antes del inicio y sin descripción. La página vuelve con 422, los errores junto a cada campo y lo que escribiste.
 6. Edición (CA-02.8 y CA-02.9): pulsa "Editar". El formulario trae los datos en hora de Colombia. Cambia solo la descripción y guarda: no sale un `aviso` nuevo. Cambia el fin y guarda: sale un `aviso` nuevo, y el log muestra el horario borrado y creado otra vez.
 7. Cancelación (CA-02.11): pulsa "Cancelar". El corte queda `cancelado` y sin enlaces, el log muestra el horario borrado y `notificador-local` recibe la `cancelacion`. Abrir `/admin/cortes/<corte_id>` o cancelarlo otra vez da 409 con el motivo; un `corte_id` que no existe da 404 (CA-02.10).
+
+### Verificación manual (F03 · correos de punta a punta)
+
+Con `docker compose up --build` corriendo (catálogo real) y, en otra terminal, `docker compose logs -f notificador-local`. En local los correos no salen: `notificador-local` los escribe completos en su log, con los enlaces, y el destinatario enmascarado (CA-03.16 vale para SES). Usa `prueba@avisacorte.example` y abre todo en `http://localhost:8080`.
+
+1. Confirmación (CA-03.3): en <http://localhost:8080/> suscríbete a dos barrios, por ejemplo San Fernando Viejo y El Ingenio. El log muestra `Correo local para p***@avisacorte.example | Confirma tu suscripción a AvisaCorte`, el texto con los dos barrios y el enlace `http://localhost:8080/confirmar?token=…`, y la línea `Correo confirmacion enviado a p***@avisacorte.example`.
+2. Abre ese enlace: "Suscripción confirmada" con los dos barrios.
+3. Aviso (CA-03.4 y CA-03.9): en <http://localhost:8080/admin> registra un corte en uno de esos barrios. El log muestra `Fan-out de aviso del corte <corte_id>: 1 destinatarios` y después el correo `Corte de agua en … el <día>`, con los barrios, el horario en hora de Colombia, la descripción, la fuente si la pusiste y el enlace de baja.
+4. Recordatorio: en local Scheduler solo escribe el horario en el log, así que el `recordatorio` se encola a mano con el `<corte_id>` del paso 3:
+   `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{"version": 1, "tipo": "recordatorio", "corte_id": "<corte_id>"}')"`
+   El log muestra el correo `Recordatorio: corte de agua en …`.
+5. Cancelación (CA-03.4): en `/admin` cancela el corte. El log muestra el correo `Cancelado: corte de agua en …`.
+6. Aviso tardío (CA-03.5): encola otra vez un `aviso` del corte cancelado (como en el paso 4, con `"tipo": "aviso"`). El log dice `Sin correos de aviso del corte <corte_id>: el corte está cancelado` y no sale ningún correo.
+7. Baja (CA-03.9): abre el enlace de baja de cualquiera de los correos: "Te diste de baja".
+8. Mensaje inválido (CA-03.1): `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{"version": 2, "tipo": "aviso"}')"`. El log muestra `inválido: version distinta de 1` tres veces y el mensaje queda en `avisacorte-avisos-dlq`.

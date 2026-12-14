@@ -51,9 +51,18 @@ services:
     environment:
       <<: *entorno-local
       PYTHONPATH: /srv/lambda
+      # Los enlaces de los correos abren la app local (F03).
+      URL_PUBLICA: http://localhost:8080
+      # En local no hay cuota de SES; en AWS vale 1 mientras siga el sandbox.
+      CORREOS_POR_SEGUNDO: "10"
     command: ["python", "-m", "notificador.local"]
     volumes:
       - ./lambda:/srv/lambda:ro
-    depends_on: [elasticmq]
+    # Lee las tablas (F03): arranca cuando ya existen.
+    depends_on:
+      inicializar:
+        condition: service_completed_successfully
+      elasticmq:
+        condition: service_started
     # Si arranca antes que ElasticMQ, falla y se reinicia.
     restart: unless-stopped

@@ -11,7 +11,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F03-T07** · Sam · CA-03.2, CA-03.3, CA-03.16 · Pruebas del manejador `confirmacion` (campos, correo enviado, token que acepta la app, log enmascarado). Luego `confirmacion` en `manejadores.py`
 - [x] **F03-T08** · Sam · CA-03.2, CA-03.4 a CA-03.8, CA-03.16 · Pruebas del fan-out: destinatarios sin repetidos, lotes de 10, corte cancelado o programado según el tipo, sin suscriptores, corte inexistente, `Failed` en `SendMessageBatch` y error de DynamoDB, línea de log. Luego `fan_out`
 - [x] **F03-T09** · Sam · CA-03.2, CA-03.7, CA-03.9 a CA-03.12, CA-03.16 · Pruebas del manejador `correo`: contenido y remitente en moto SES, enlace de baja que acepta la app, corte cancelado sin envío, SES que rechaza uno del lote, espera entre envíos, línea de log. Luego `correo`
-- [ ] **F03-T10** · Sam · CA-03.17 · `notificador-local` con `Dependencias` (hecho en F03-T06), variables de `docker-compose.yml` (`URL_PUBLICA`, `CORREOS_POR_SEGUNDO`, `depends_on` de `inicializar`) y verificación manual de punta a punta en `docker compose` y en un navegador. Anotar el procedimiento en `README.md` y el resultado aquí
+- [ ] **F03-T10** · Sam · CA-03.17 · `notificador-local` con `Dependencias` (hecho en F03-T06), variables de `docker-compose.yml` (`URL_PUBLICA`, `CORREOS_POR_SEGUNDO`, `depends_on` de `inicializar`) y verificación manual de punta a punta en `docker compose` y en un navegador. Anotar el procedimiento en `README.md` y el resultado aquí. Hecho: compose, README y recorrido con `curl` (abajo). Falta el recorrido con clics en un navegador real
 
 - [ ] **F03-T11** · Carlos · (infra) · Lambda `avisacorte-notificador` (Python 3.12, 128 MB, timeout de 30 segundos, concurrencia reservada 1) mapeada a la cola con lotes de 10 y `ReportBatchItemFailures`; visibilidad de la cola de al menos 180 segundos y DLQ con 3 recepciones; variables `APP_ENV=prod`, `REMITENTE`, `URL_PUBLICA`, `PARAM_CLAVE_TOKENS`, `CORREOS_POR_SEGUNDO=1`, `COLA_AVISOS_URL` y las tablas → I03 (CA-I03.5, CA-I03.6, con el timeout como ajuste propuesto), tarea S3-04
 - [ ] **F03-T12** · Carlos · (infra) · Rol de la Lambda: `dynamodb:GetItem` y `BatchGetItem` en `avisacorte-cortes` y `avisacorte-barrios`; `dynamodb:Query` en `avisacorte-suscripciones`; `sqs:SendMessage`, `ReceiveMessage`, `DeleteMessage` y `GetQueueAttributes` en la cola; `ses:SendEmail` sobre la identidad; `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro; logs → I03 (CA-I03.12, con los permisos como ajuste propuesto), tarea S3-04
@@ -23,3 +23,17 @@ Bloqueos:
 - F03-T14 espera F03-T11 a F03-T13, las tablas y el parámetro (S2-04), el empaquetado de la Lambda (S4-03, X-07) y el servicio web en AWS (S4-01).
 - F03-T11 y F03-T12 dependen de que Carlos acepte los ajustes propuestos a CA-I03.6 y CA-I03.12.
 - Las tareas de código F03-T01 a F03-T10 no tienen bloqueos: se prueban con moto y en `docker compose`.
+
+Verificación manual de F03-T10 (2026-12-13, Docker 29.7.2, catálogo real, procedimiento en `README.md`), con `curl` y los enlaces que trae cada correo:
+
+1. `POST /api/suscripciones` de `prueba@avisacorte.example` a San Fernando Viejo y El Ingenio → 202. `notificador-local` escribió el correo "Confirma tu suscripción a AvisaCorte" con los dos nombres, el enlace `http://localhost:8080/confirmar?token=…` y la línea `Correo confirmacion enviado a p***@avisacorte.example` (CA-03.3).
+2. El enlace del correo → 200 "Suscripción confirmada" con los dos barrios.
+3. Corte de agua en San Fernando Viejo y Alameda, del 17 de diciembre de 8:00 a 14:00, con fuente → 303. En menos de un segundo: `Fan-out de aviso del corte <id>: 1 destinatarios` y el correo "Corte de agua en San Fernando Viejo y Alameda el 17 de diciembre", con el horario en hora de Colombia, la descripción, la fuente y el enlace de baja (CA-03.4, CA-03.9).
+4. `recordatorio` encolado a mano → correo "Recordatorio: corte de agua en …".
+5. Cancelación desde `/admin` → 303 y correo "Cancelado: corte de agua en …".
+6. `aviso` tardío del corte cancelado → `Sin correos de aviso del corte <id>: el corte está cancelado`, ningún correo (CA-03.5).
+7. Enlace de baja del aviso → 200 "Te diste de baja"; `por-email` queda sin suscripciones.
+8. `{"version": 2, "tipo": "aviso"}` → `inválido: version distinta de 1` tres veces, a 30 s, y el mensaje quedó en `avisacorte-avisos-dlq` (CA-03.1).
+9. Ni el log de la app ni el de `notificador-local` tienen el correo completo.
+
+Pendiente: el mismo recorrido con clics en un navegador (Sam). Menor: el log dice "1 destinatarios" con un solo destinatario.

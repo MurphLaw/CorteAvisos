@@ -1,6 +1,7 @@
 """Pruebas de la entrega continua (I04): imagen y workflows, leídos como texto."""
 
 import json
+import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -49,3 +50,97 @@ def test_ca_i04_12_uvicorn_confia_en_las_cabeceras_del_alb():
     assert cmd[0] == "uvicorn"
     assert "--proxy-headers" in cmd
     assert cmd[cmd.index("--forwarded-allow-ips") + 1] == "*"
+
+
+# --- Workflows de GitHub Actions (CA-I04.1, CA-I04.2, CA-I04.11) ---
+
+WORKFLOWS = RAIZ / ".github" / "workflows"
+CI = WORKFLOWS / "ci.yml"
+ACCION_FIJADA = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+
+
+def _texto(ruta: Path) -> str:
+    return ruta.read_text(encoding="utf-8")
+
+
+def _usos(texto: str) -> list[str]:
+    """Valores de `uses:` sin el comentario de versión."""
+    return [
+        linea.split("uses:", 1)[1].split("#", 1)[0].strip()
+        for linea in texto.splitlines()
+        if linea.strip().startswith(("uses:", "- uses:"))
+    ]
+
+
+def _trabajos(texto: str) -> list[str]:
+    """Nombres de los trabajos: claves con dos espacios de sangría dentro de `jobs:`."""
+    trabajos, dentro = [], False
+    for linea in texto.splitlines():
+        if not linea.startswith(" ") and linea.strip():
+            dentro = linea.rstrip() == "jobs:"
+            continue
+        if dentro and re.match(r"^  [\w-]+:\s*$", linea):
+            trabajos.append(linea.strip()[:-1])
+    return trabajos
+
+
+def _workflows() -> list[Path]:
+    return sorted(WORKFLOWS.glob("*.yml")) + sorted(WORKFLOWS.glob("*.yaml"))
+
+
+def test_ca_i04_11_existen_los_workflows():
+    assert CI in _workflows()
+
+
+def test_ca_i04_11_ningun_workflow_usa_llaves_de_aws():
+    for ruta in _workflows():
+        texto = _texto(ruta)
+        for prohibido in ("aws-access-key-id", "aws-secret-access-key", "secrets.AWS"):
+            assert prohibido not in texto, f"{ruta.name} usa {prohibido}"
+
+
+def test_ca_i04_11_las_acciones_externas_van_fijadas_por_sha():
+    for ruta in _workflows():
+        for uso in _usos(_texto(ruta)):
+            if uso.startswith("./"):
+                continue
+            assert ACCION_FIJADA.match(uso), f"{ruta.name}: {uso} no está fijada a un SHA"
+
+
+def test_ca_i04_1_ci_corre_en_pull_requests_hacia_main_y_se_puede_llamar():
+    texto = _texto(CI)
+
+    assert re.search(r"^  pull_request:\n    branches: \[main\]$", texto, re.MULTILINE)
+    assert re.search(r"^  workflow_call:", texto, re.MULTILINE)
+
+
+def test_ca_i04_1_ci_tiene_los_trabajos_pruebas_e_imagen():
+    assert _trabajos(_texto(CI)) == ["pruebas", "imagen"]
+
+
+def test_ca_i04_1_pruebas_corre_ruff_y_pytest_con_el_lock():
+    texto = _texto(CI)
+
+    for paso in ("uv sync --frozen", "uv run ruff check .", "uv run pytest"):
+        assert f"run: {paso}" in texto
+
+
+def test_ca_i04_1_ci_usa_la_misma_version_de_uv_que_el_dockerfile():
+    version = re.search(r"ghcr\.io/astral-sh/uv:([\d.]+)", _texto(DOCKERFILE)).group(1)
+
+    assert f'version: "{version}"' in _texto(CI)
+
+
+def test_ca_i04_1_ci_no_tiene_credenciales_de_aws():
+    texto = _texto(CI)
+
+    assert "id-token" not in texto
+    assert "configure-aws-credentials" not in texto
+    assert re.search(r"^permissions:\n  contents: read\n", texto, re.MULTILINE)
+
+
+def test_ca_i04_2_imagen_construye_el_dockerfile_sin_subirlo():
+    texto = _texto(CI)
+
+    assert "docker build" in texto
+    assert "docker push" not in texto

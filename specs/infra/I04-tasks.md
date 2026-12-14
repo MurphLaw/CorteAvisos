@@ -10,7 +10,7 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
   - dos corridas dan el mismo zip.
 
   Luego el script, y `dist/` en `.gitignore`. Cierra la parte de empaquetado de X-07. Hecho: `python -m scripts.empaquetar_lambda` escribe `dist/notificador.zip` con los 10 módulos; dos corridas dan el mismo SHA-256
-- [ ] **I04-T03** · Sam · CA-I04.1, CA-I04.2, CA-I04.11 · Pruebas de `ci.yml` y de los workflows en general (sin llaves, acciones fijadas por SHA). Luego `.github/workflows/ci.yml` con los trabajos `pruebas` e `imagen`. Verificación: abrir un PR y verlo en verde. Hacer una vez un PR con un error de `ruff` y verlo en rojo
+- [ ] **I04-T03** · Sam · CA-I04.1, CA-I04.2, CA-I04.11 · Pruebas de `ci.yml` y de los workflows en general (sin llaves, acciones fijadas por SHA). Luego `.github/workflows/ci.yml` con los trabajos `pruebas` e `imagen`. Verificación: abrir un PR y verlo en verde. Hacer una vez un PR con un error de `ruff` y verlo en rojo. Hecho: `ci.yml` con acciones fijadas por SHA (`actions/checkout` v7.0.1 y `astral-sh/setup-uv` v10.4.2), 9 pruebas nuevas en `tests/test_entrega.py`, y la suite y ruff en verde también en Linux (612 pruebas en un contenedor). Falta abrir los dos PR en GitHub
 - [ ] **I04-T04** · Sam · CA-I04.6, CA-I04.7, CA-I04.8 · Pruebas de `deploy.yml`:
   - disparadores;
   - permisos;

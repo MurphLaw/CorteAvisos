@@ -1,0 +1,40 @@
+# Integración continua (I04 · CA-I04.1 y CA-I04.2).
+# Corre en cada pull request hacia main, y deploy.yml la llama antes de desplegar.
+# No usa credenciales de AWS: las pruebas simulan AWS con moto.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # La misma versión de uv que el Dockerfile.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.24"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run pytest
+
+  imagen:
+    name: imagen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Solo comprueba que la imagen se construye; deploy.yml es el único que sube a ECR.
+      - run: docker build --tag avisacorte-web:ci .

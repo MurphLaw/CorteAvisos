@@ -78,4 +78,6 @@ I04-T01 a I04-T05 no necesitan AWS: dejan el circuito conectado y en verde.
 - **Los checks requeridos de la protección de `main` solo aparecen después de correr una vez.** Por eso I04-T06 va después del primer PR.
 - **Los SHA de las acciones tienen que ser los de una versión publicada.** Se toman de la página de releases de cada acción al implementar, y el comentario al lado dice la versión.
 - **`desplegar_web.py` no se prueba contra ECS real hasta la semana 4.** La lógica que decide éxito o fallo sí queda probada con un cliente falso.
+- **`describe_task_definition` con `include=["TAGS"]` podría pedir además `ecs:ListTagsForResource`.** Si I04-T09 falla por eso, se agrega a la política (CA-I04.5) con la misma condición de recurso.
+- **El ARN del rol en una variable del repositorio aparece en el log público** del paso `configure-aws-credentials`, porque GitHub muestra las entradas de cada paso; el número de cuenta va dentro del ARN. `mask-aws-account-id: true` lo oculta en los pasos siguientes, no en ese encabezado. Ver la pregunta en la bitácora del 2026-12-14.
 - **Si Carlos usa otros nombres para los roles de la tarea web**, la política de despliegue se ajusta antes de crear el rol.

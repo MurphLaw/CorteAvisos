@@ -42,6 +42,8 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
           aws-region: ${{ env.AWS_REGION }}
+          # El repositorio es público y sus logs también.
+          mask-aws-account-id: true
       - name: Armar el zip (muestra su contenido)
         run: python3 -m scripts.empaquetar_lambda
       - name: Subir el código a avisacorte-notificador
@@ -53,3 +55,43 @@ jobs:
           --output table
       - name: Esperar a que la función quede actualizada
         run: aws lambda wait function-updated-v2 --function-name avisacorte-notificador
+
+  # Se enciende con DESPLEGAR_WEB = si, cuando existan ECR, el clúster y el servicio (S4-01).
+  # Corre si las pruebas pasaron y la Lambda terminó bien o quedó omitida.
+  web:
+    needs: [pruebas, lambda]
+    if: >-
+      !cancelled()
+      && needs.pruebas.result == 'success'
+      && contains(fromJSON('["success", "skipped"]'), needs.lambda.result)
+      && vars.DESPLEGAR_WEB == 'si'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.24"
+      - id: aws
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Entrar a ECR
+        env:
+          CUENTA: ${{ steps.aws.outputs.aws-account-id }}
+        run: |
+          registro="$CUENTA.dkr.ecr.$AWS_REGION.amazonaws.com"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registro"
+          echo "IMAGEN=$registro/avisacorte-web:$GITHUB_SHA" >> "$GITHUB_ENV"
+      - name: Construir y subir la imagen (etiqueta = SHA del commit)
+        run: |
+          docker build --tag "$IMAGEN" .
+          docker push "$IMAGEN"
+      # Revisión nueva de avisacorte-web, servicio web actualizado y espera de hasta 15
+      # minutos. Si el circuit breaker vuelve a la revisión anterior, el trabajo falla.
+      - name: Desplegar en el servicio web
+        run: uv run --frozen --no-dev python -m scripts.desplegar_web --imagen "$IMAGEN"

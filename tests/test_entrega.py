@@ -231,3 +231,39 @@ def test_ca_i04_8_el_despliegue_no_toca_la_configuracion_de_la_lambda():
 
     assert "update-function-configuration" not in texto
     assert "update-event-source-mapping" not in texto
+
+
+# --- Trabajo web de deploy.yml (CA-I04.7, CA-I04.9) ---
+
+
+def test_ca_i04_6_los_trabajos_van_en_orden_pruebas_lambda_web():
+    assert _trabajos(_texto(DEPLOY)) == ["pruebas", "lambda", "web"]
+
+
+def test_ca_i04_7_web_se_enciende_con_su_variable_despues_de_la_lambda():
+    web = _bloque(_texto(DEPLOY), "web")
+
+    assert "needs: [pruebas, lambda]" in web
+    assert "!cancelled()" in web
+    assert "needs.pruebas.result == 'success'" in web
+    assert """contains(fromJSON('["success", "skipped"]'), needs.lambda.result)""" in web
+    assert "vars.DESPLEGAR_WEB == 'si'" in web
+    assert "role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}" in web
+
+
+def test_ca_i04_9_web_sube_la_imagen_con_el_sha_y_usa_el_script():
+    web = _bloque(_texto(DEPLOY), "web")
+
+    assert "/avisacorte-web:$GITHUB_SHA" in web
+    assert 'docker build --tag "$IMAGEN" .' in web
+    assert 'docker push "$IMAGEN"' in web
+    assert 'python -m scripts.desplegar_web --imagen "$IMAGEN"' in web
+    assert "services-stable" not in web
+
+
+def test_ca_i04_11_los_logs_publicos_no_muestran_el_numero_de_cuenta():
+    texto = _texto(DEPLOY)
+
+    entradas = texto.count("aws-actions/configure-aws-credentials@")
+    assert entradas == 2
+    assert texto.count("mask-aws-account-id: true") == entradas

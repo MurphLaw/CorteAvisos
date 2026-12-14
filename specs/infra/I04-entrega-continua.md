@@ -46,11 +46,12 @@ La Lambda va antes que la web porque consume los mensajes que la web produce. As
   | Entrar a ECR | `ecr:GetAuthorizationToken` | `*` (no admite otro) |
   | Subir la imagen | `ecr:BatchCheckLayerAvailability`, `InitiateLayerUpload`, `UploadLayerPart`, `CompleteLayerUpload`, `PutImage`, `BatchGetImage` | repositorio `avisacorte-web` |
   | Nueva revisión de la tarea | `ecs:DescribeTaskDefinition`, `ecs:RegisterTaskDefinition` | `*` (no admiten otro) |
+  | Etiquetar la revisión al registrarla (invariante 9) | `ecs:TagResource` con `ecs:CreateAction = RegisterTaskDefinition` | revisiones de la familia `avisacorte-web` |
   | Actualizar el servicio | `ecs:UpdateService`, `ecs:DescribeServices` | servicio `web` del clúster `avisacorte` |
   | Pasar los roles de la tarea | `iam:PassRole` con `iam:PassedToService = ecs-tasks.amazonaws.com` | los roles de ejecución y de tarea de `web` (CA-I03.12) |
   | Código de la Lambda | `lambda:UpdateFunctionCode`, `lambda:GetFunction`, `lambda:GetFunctionConfiguration` | función `avisacorte-notificador` |
 
-  Todas las acciones caben en el límite de permisos actual. El rol no puede leer ni escribir datos, enviar correos, cambiar IAM ni cambiar la configuración de la Lambda o del servicio. La política nombra los ARN aunque los recursos todavía no existan, así que el rol se puede crear antes que ECR y ECS.
+  La fila de `ecs:TagResource` se agregó en I04-T05 (2026-12-14): cada revisión copia las etiquetas de la vigente, y ECS pide ese permiso para etiquetar al crear. Todas las acciones caben en el límite de permisos actual. El rol no puede leer ni escribir datos, enviar correos, cambiar IAM ni cambiar la configuración de la Lambda o del servicio. La política nombra los ARN aunque los recursos todavía no existan, así que el rol se puede crear antes que ECR y ECS.
 
 ### Despliegue (Sam: conectado y Lambda en la semana 2; web en la semana 4)
 

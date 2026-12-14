@@ -17,5 +17,12 @@ RUN uv sync --frozen --no-dev
 
 COPY app ./app
 
+# Sin root (I04 · CA-I04.12): el código y el entorno virtual quedan de root y solo se leen.
+RUN useradd --system --uid 10001 --no-create-home app
+USER app
+
 EXPOSE 8080
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080"]
+# Detrás del ALB, --proxy-headers toma el esquema https de X-Forwarded-Proto. Se acepta
+# cualquier origen porque el grupo de seguridad solo deja entrar tráfico del ALB (invariante 5).
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", \
+     "--proxy-headers", "--forwarded-allow-ips", "*"]

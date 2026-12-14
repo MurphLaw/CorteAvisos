@@ -2,7 +2,7 @@
 
 Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina con pruebas pasando. El orden importa: primero las pruebas del criterio.
 
-- [ ] **I04-T01** · Sam · CA-I04.12 · Pruebas del `Dockerfile` en `tests/test_entrega.py` (`USER` sin root, `--proxy-headers` y `--forwarded-allow-ips`). Luego el `Dockerfile` y una comprobación de que `docker compose up` sigue sirviendo `/health` y el recorrido de suscripción. Cierra X-06
+- [x] **I04-T01** · Sam · CA-I04.12 · Pruebas del `Dockerfile` en `tests/test_entrega.py` (`USER` sin root, `--proxy-headers` y `--forwarded-allow-ips`). Luego el `Dockerfile` y una comprobación de que `docker compose up` sigue sirviendo `/health` y el recorrido de suscripción. Cierra X-06. Hecho: `docker compose` con la imagen nueva corre como `uid=10001(app)`; `/health` 200, suscripción 202, correo de confirmación en el log y enlace 200. Las URLs en `https` detrás del ALB se comprueban en I04-T09
 - [ ] **I04-T02** · Sam · CA-I04.8 · Pruebas de `scripts/empaquetar_lambda.py`:
   - `notificador/handler.py` en la raíz;
   - solo archivos `.py`, sin `__pycache__`;

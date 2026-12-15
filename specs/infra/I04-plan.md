@@ -32,7 +32,7 @@ Así la parte con lógica se prueba con pytest, y el YAML queda corto.
 | `.github/workflows/deploy.yml` | Se dispara con `push` a `main` y con `workflow_dispatch`. Permisos `id-token: write` y `contents: read`. `concurrency: despliegue-prod` sin cancelar el que está en curso. Región `us-east-1`. Trabajos: `pruebas` (usa `ci.yml`), `lambda` (si `vars.DESPLEGAR_LAMBDA == 'si'`) y `web` (si `vars.DESPLEGAR_WEB == 'si'` y `lambda` terminó bien u omitido). | CA-I04.6 a CA-I04.9 |
 | `tests/test_entrega.py` | Pruebas del `Dockerfile` y de los workflows, leídos como texto: no se agrega PyYAML como dependencia directa. | CA-I04.6, CA-I04.7, CA-I04.11, CA-I04.12 |
 | `tests/test_empaquetar_lambda.py`, `tests/test_desplegar_web.py` | Pruebas de los dos scripts. | CA-I04.8 a CA-I04.10 |
-| `infra/iam/politicas/avisacorte-despliegue-confianza.json` y `-permisos.json` | Políticas del rol, con `__CUENTA__`, `__PROPIETARIO__` y `__REPOSITORIO__` como marcadores. | CA-I04.4, CA-I04.5 |
+| `infra/iam/politicas/avisacorte-despliegue-confianza.json` y `-permisos.json` | Políticas del rol, con `__CUENTA__`, `__PROPIETARIO__`, `__PROPIETARIO_ID__`, `__REPOSITORIO__` y `__REPOSITORIO_ID__` como marcadores. | CA-I04.4, CA-I04.5 |
 | `infra/consola/S4-02-rol-despliegue.md` | Guía para Carlos: proveedor OIDC en la consola y rol desde CloudShell (por la ruta `/avisacorte/`). | CA-I04.4, CA-I04.5 |
 | `specs/02-arquitectura.md` | Sección nueva "Despliegue (I04)", escrita al planificar. | Contratos |
 

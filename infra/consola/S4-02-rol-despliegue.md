@@ -58,21 +58,24 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
    ```
 
 6. Define los valores reales. No los escribes a mano:
-   - el propietario y el repositorio salen del clon, y GitHub devuelve sus mayúsculas exactas (`full_name`), aunque hayas escrito la URL en minúsculas;
+   - el propietario y el repositorio salen del clon, y GitHub devuelve sus mayúsculas exactas, aunque hayas escrito la URL en minúsculas;
+   - GitHub devuelve también sus ID numéricos, que van en el `sub` del token (`repo:<propietario>@<id>/<repositorio>@<id>:…`);
    - la cuenta sale de tu sesión.
 
    Solo viven en esta terminal: no los escribas en el repositorio.
 
    ```bash
    RUTA="$(git remote get-url origin | sed -e 's#^https://github.com/##' -e 's#\.git$##')"
-   NOMBRE="$(curl -s "https://api.github.com/repos/${RUTA}" | jq -r .full_name)"
-   PROPIETARIO="${NOMBRE%%/*}"
-   REPOSITORIO="${NOMBRE#*/}"
+   INFO="$(curl -s "https://api.github.com/repos/${RUTA}")"
+   PROPIETARIO="$(echo "$INFO" | jq -r .owner.login)"
+   PROPIETARIO_ID="$(echo "$INFO" | jq -r .owner.id)"
+   REPOSITORIO="$(echo "$INFO" | jq -r .name)"
+   REPOSITORIO_ID="$(echo "$INFO" | jq -r .id)"
    CUENTA="$(aws sts get-caller-identity --query Account --output text)"
-   echo "propietario=${PROPIETARIO} repositorio=${REPOSITORIO} cuenta=${CUENTA}"
+   echo "propietario=${PROPIETARIO}@${PROPIETARIO_ID} repositorio=${REPOSITORIO}@${REPOSITORIO_ID} cuenta=${CUENTA}"
    ```
 
-   El `echo` debe mostrar los tres valores. Si muestra `propietario=null` o un valor vacío, la URL del paso 5 está mal: vuelve a clonar con la URL que te dio Sam.
+   El `echo` debe mostrar los cinco valores. Si muestra `propietario=null` o un valor vacío, la URL del paso 5 está mal: vuelve a clonar con la URL que te dio Sam.
 
 7. Completa las políticas con esos valores, en archivos temporales:
 
@@ -80,7 +83,9 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
    rellenar() {
      sed -e "s/__CUENTA__/${CUENTA}/g" \
          -e "s/__PROPIETARIO__/${PROPIETARIO}/g" \
-         -e "s/__REPOSITORIO__/${REPOSITORIO}/g" "$1"
+         -e "s/__PROPIETARIO_ID__/${PROPIETARIO_ID}/g" \
+         -e "s/__REPOSITORIO__/${REPOSITORIO}/g" \
+         -e "s/__REPOSITORIO_ID__/${REPOSITORIO_ID}/g" "$1"
    }
    rellenar infra/iam/politicas/avisacorte-despliegue-confianza.json > /tmp/confianza.json
    rellenar infra/iam/politicas/avisacorte-despliegue-permisos.json > /tmp/permisos.json
@@ -88,7 +93,7 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
    grep ':sub' /tmp/confianza.json
    ```
 
-   El primer `grep` debe imprimir `0` para cada archivo. El segundo debe mostrar `repo:<propietario>/<repositorio>:ref:refs/heads/main`. Compáralo letra por letra con el nombre que muestra la página del repositorio en GitHub.
+   El primer `grep` debe imprimir `0` para cada archivo. El segundo debe mostrar `repo:<propietario>@<número>/<repositorio>@<número>:ref:refs/heads/main`. Compara los nombres letra por letra con el que muestra la página del repositorio en GitHub.
 
 8. Crea el rol en la ruta `/avisacorte/`, con el límite y las etiquetas:
 
@@ -143,6 +148,22 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
    - Un merge a `main` con `DESPLEGAR_LAMBDA = si` debe pasar el paso "configure-aws-credentials" y subir el código de la Lambda. Para eso, la Lambda tiene que existir (F03-T11).
    - Un despliegue lanzado a mano desde otra rama debe fallar en ese mismo paso con `Not authorized to perform sts:AssumeRoleWithWebIdentity`. Así se comprueba que solo `main` entra.
 4. Marca I04-T07 en `specs/infra/I04-tasks.md` y S4-02 en `ROADMAP.md`. Sam pasa CA-I04.4 y CA-I04.5 a "Aprobada" cuando tú los apruebes.
+
+## Si GitHub no puede entrar
+
+El paso "Configure AWS credentials" falla con `Not authorized to perform sts:AssumeRoleWithWebIdentity` también cuando el intento viene de `main`. AWS da el mismo mensaje si el ARN del secreto no existe o si el token no cumple la confianza. CloudTrail dice cuál de los dos es (tarda de 5 a 15 minutos en mostrar el intento):
+
+```bash
+aws cloudtrail lookup-events --region us-east-1 \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity \
+  --max-results 3 --query 'Events[].CloudTrailEvent' --output text \
+  | jq '{hora: .eventTime, error: .errorCode, recursos: .resources, quien: .userIdentity.principalId}'
+aws iam get-role --role-name avisacorte-despliegue \
+  --query 'Role.[Arn, AssumeRolePolicyDocument.Statement[0].Condition]'
+```
+
+- `quien` termina en el `sub` que mandó GitHub. Si no es idéntico al `sub` de la confianza, corrígela con los pasos 6 y 7 y aplica `aws iam update-assume-role-policy --role-name avisacorte-despliegue --policy-document file:///tmp/confianza.json`.
+- Si el `sub` coincide, el problema es el ARN: dale a Sam de nuevo la salida del paso 10 para que reemplace el secreto.
 
 ## Qué no tocar
 

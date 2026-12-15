@@ -104,7 +104,7 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
      --policy-document file:///tmp/permisos.json
    ```
 
-10. Copia el ARN del rol y entrégaselo a Sam **por un canal privado**, no en un issue, un PR ni el repositorio. Sam lo guarda en GitHub en I04-T08.
+10. Copia el ARN del rol y entrégaselo a Sam **por un canal privado**, no en un issue, un PR ni el repositorio. Sam lo guarda en GitHub como el secreto `ROL_DESPLIEGUE_ARN` en I04-T08. Va como secreto y no como variable porque el repositorio es público: GitHub enmascara los secretos en los logs.
 
     ```bash
     aws iam get-role --role-name avisacorte-despliegue --query Role.Arn --output text

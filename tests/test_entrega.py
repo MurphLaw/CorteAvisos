@@ -212,7 +212,7 @@ def test_ca_i04_7_las_credenciales_salen_del_rol_por_oidc():
     lambda_ = _bloque(_texto(DEPLOY), "lambda")
 
     assert "aws-actions/configure-aws-credentials@" in lambda_
-    assert "role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}" in lambda_
+    assert "role-to-assume: ${{ secrets.ROL_DESPLIEGUE_ARN }}" in lambda_
     assert "aws-region: ${{ env.AWS_REGION }}" in lambda_
 
 
@@ -248,7 +248,7 @@ def test_ca_i04_7_web_se_enciende_con_su_variable_despues_de_la_lambda():
     assert "needs.pruebas.result == 'success'" in web
     assert """contains(fromJSON('["success", "skipped"]'), needs.lambda.result)""" in web
     assert "vars.DESPLEGAR_WEB == 'si'" in web
-    assert "role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}" in web
+    assert "role-to-assume: ${{ secrets.ROL_DESPLIEGUE_ARN }}" in web
 
 
 def test_ca_i04_9_web_sube_la_imagen_con_el_sha_y_usa_el_script():
@@ -267,3 +267,11 @@ def test_ca_i04_11_los_logs_publicos_no_muestran_el_numero_de_cuenta():
     entradas = texto.count("aws-actions/configure-aws-credentials@")
     assert entradas == 2
     assert texto.count("mask-aws-account-id: true") == entradas
+
+
+def test_ca_i04_11_el_arn_del_rol_va_en_un_secreto_y_no_en_una_variable():
+    """Las variables se ven en los logs públicos; los secretos salen enmascarados."""
+    for ruta in _workflows():
+        texto = _texto(ruta)
+        assert "role-to-assume: ${{ vars." not in texto, ruta.name
+        assert "AWS_ROL_DESPLIEGUE" not in texto, ruta.name

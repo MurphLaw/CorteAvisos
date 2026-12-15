@@ -44,7 +44,7 @@ Se agregan en este cambio, en `specs/02-arquitectura.md`, sección "Despliegue (
 - Task definition: familia `avisacorte-web`, contenedor `web`. Servicio `web` en el clúster `avisacorte`.
 - Roles de la tarea web: propongo `avisacorte-web-ejecucion` y `avisacorte-web-tarea` en `/avisacorte/`. I03 no los nombra; Carlos los confirma en S3-04 o S4-01, porque la política de despliegue los usa en `iam:PassRole`.
 - Zip de la Lambda: `notificador/` en la raíz, handler `notificador.handler.handler`.
-- Variables del repositorio: `AWS_ROL_DESPLIEGUE`, `DESPLEGAR_LAMBDA` y `DESPLEGAR_WEB`.
+- Secreto del repositorio `ROL_DESPLIEGUE_ARN` (decisión 4 de la spec) y variables `DESPLEGAR_LAMBDA` y `DESPLEGAR_WEB`.
 
 No cambian rutas, mensajes, tablas ni variables de entorno de la app.
 
@@ -79,5 +79,5 @@ I04-T01 a I04-T05 no necesitan AWS: dejan el circuito conectado y en verde.
 - **Los SHA de las acciones tienen que ser los de una versión publicada.** Se toman de la página de releases de cada acción al implementar, y el comentario al lado dice la versión.
 - **`desplegar_web.py` no se prueba contra ECS real hasta la semana 4.** La lógica que decide éxito o fallo sí queda probada con un cliente falso.
 - **`describe_task_definition` con `include=["TAGS"]` podría pedir además `ecs:ListTagsForResource`.** Si I04-T09 falla por eso, se agrega a la política (CA-I04.5) con la misma condición de recurso.
-- **El ARN del rol en una variable del repositorio aparece en el log público** del paso `configure-aws-credentials`, porque GitHub muestra las entradas de cada paso; el número de cuenta va dentro del ARN. `mask-aws-account-id: true` lo oculta en los pasos siguientes, no en ese encabezado. Ver la pregunta en la bitácora del 2026-12-14.
+- **Resuelto (decisión 4):** el ARN del rol en una variable habría salido en los logs públicos con el número de cuenta; va en el secreto `ROL_DESPLIEGUE_ARN`.
 - **Si Carlos usa otros nombres para los roles de la tarea web**, la política de despliegue se ajusta antes de crear el rol.

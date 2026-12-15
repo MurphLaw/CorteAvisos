@@ -1,9 +1,10 @@
 # Despliegue continuo (I04 · CA-I04.6 a CA-I04.9).
 # En cada push a main: primero las pruebas de ci.yml; luego la Lambda y después la web.
 # Cada despliegue se enciende con una variable del repositorio (Settings → Secrets and
-# variables → Variables): DESPLEGAR_LAMBDA = si y DESPLEGAR_WEB = si. Sin ellas, el
-# trabajo aparece como omitido. AWS_ROL_DESPLIEGUE lleva el ARN del rol que se asume por
-# OIDC; GitHub no guarda llaves de AWS (CA-I04.11).
+# variables → Actions → Variables): DESPLEGAR_LAMBDA = si y DESPLEGAR_WEB = si. Sin ellas,
+# el trabajo aparece como omitido. El ARN del rol que se asume por OIDC va en el secreto
+# ROL_DESPLIEGUE_ARN: el repositorio es público y GitHub enmascara los secretos en los logs,
+# no las variables. GitHub no guarda llaves de AWS (CA-I04.11).
 # Solo cambia código e imagen: la configuración de la Lambda y del servicio es de Carlos.
 name: deploy
 
@@ -40,7 +41,7 @@ jobs:
           persist-credentials: false
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          role-to-assume: ${{ secrets.ROL_DESPLIEGUE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
           # El repositorio es público y sus logs también.
           mask-aws-account-id: true
@@ -77,7 +78,7 @@ jobs:
       - id: aws
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          role-to-assume: ${{ secrets.ROL_DESPLIEGUE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
           mask-aws-account-id: true
       - name: Entrar a ECR

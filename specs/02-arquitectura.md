@@ -144,11 +144,11 @@ Detalle en `specs/infra/I04-entrega-continua.md` y `specs/infra/I04-plan.md`.
 | Rol de despliegue | `avisacorte-despliegue` en `/avisacorte/`, asumido por OIDC solo desde `main` |
 | Zip de la Lambda | `notificador/` en la raíz; handler `notificador.handler.handler`; sin dependencias |
 
-Variables del repositorio en GitHub (no son variables de entorno de la app):
+Secreto y variables del repositorio en GitHub (no son variables de entorno de la app):
 
 | Variable | Valor | Para qué |
 | --- | --- | --- |
-| `AWS_ROL_DESPLIEGUE` | ARN del rol de despliegue | Credenciales por OIDC |
+| `ROL_DESPLIEGUE_ARN` (secreto) | ARN del rol de despliegue | Credenciales por OIDC; secreto para que el número de cuenta no salga en los logs públicos |
 | `DESPLEGAR_LAMBDA` | `si` | Enciende el trabajo `lambda` de `deploy.yml` |
 | `DESPLEGAR_WEB` | `si` | Enciende el trabajo `web` de `deploy.yml` |
 

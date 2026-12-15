@@ -61,7 +61,7 @@ La Lambda va antes que la web porque consume los mensajes que la web produce. As
   - Trabaja en `us-east-1`.
   - Usa el grupo de concurrencia `despliegue-prod` sin cancelar el que está en curso: dos merges seguidos se despliegan en orden.
   - Además admite `workflow_dispatch` para repetir un despliegue a mano.
-- **CA-I04.7** Cada despliegue se enciende con una variable del repositorio (Settings → Secrets and variables → Variables). La variable `AWS_ROL_DESPLIEGUE` lleva el ARN del rol. `DESPLEGAR_LAMBDA` y `DESPLEGAR_WEB` valen `si` para encender cada despliegue. Un trabajo cuya variable falta aparece como omitido (skipped), no como fallido. Sin variables, `deploy.yml` corre solo las pruebas y termina en verde: ese es el estado "conectado" de hoy.
+- **CA-I04.7** Cada despliegue se enciende con una variable del repositorio (Settings → Secrets and variables → Actions → Variables). `DESPLEGAR_LAMBDA` y `DESPLEGAR_WEB` valen `si` para encender cada despliegue. El ARN del rol va en el secreto `ROL_DESPLIEGUE_ARN` (pestaña Secrets), no en una variable: el repositorio es público, y GitHub enmascara los secretos en los logs pero no las variables (decisión 4). Un trabajo cuya variable falta aparece como omitido (skipped), no como fallido. Sin variables, `deploy.yml` corre solo las pruebas y termina en verde: ese es el estado "conectado" de hoy.
 - **CA-I04.8** El trabajo `lambda`:
   1. Arma el zip con la carpeta `notificador/` en la raíz, solo con archivos `.py` y sin `__pycache__`. No lleva dependencias: el runtime trae boto3.
   2. Muestra el contenido del zip en el log.
@@ -78,7 +78,7 @@ La Lambda va antes que la web porque consume los mensajes que la web produce. As
 
   No cambia variables de entorno, CPU, memoria ni roles de la tarea. Verificación: el servicio corre la revisión nueva y `GET /health` responde 200 en el subdominio.
 - **CA-I04.10** (manual, una vez en la semana 4) Si se despliega una imagen cuyo `/health` falla, el circuit breaker del servicio (CA-I03.11) vuelve a la revisión anterior, y el trabajo `web` termina en rojo. El procedimiento de la prueba queda en el plan. La Lambda no tiene rollback automático: se revierte el commit y el siguiente despliegue sube el código anterior.
-- **CA-I04.11** GitHub no guarda llaves de AWS. Una prueba en `tests/` revisa los archivos de `.github/workflows/` y comprueba dos cosas. La primera: ninguno usa `aws-access-key-id`, `aws-secret-access-key` ni `secrets.AWS_*`. La segunda: toda acción de terceros (`uses:`) está fijada a un SHA de commit completo y no a una etiqueta movible.
+- **CA-I04.11** GitHub no guarda llaves de AWS. Una prueba en `tests/` revisa los archivos de `.github/workflows/` y comprueba dos cosas. La primera: ninguno usa `aws-access-key-id`, `aws-secret-access-key` ni `secrets.AWS_*`. La segunda: toda acción de terceros (`uses:`) está fijada a un SHA de commit completo y no a una etiqueta movible. La tercera: `role-to-assume` se lee del secreto `ROL_DESPLIEGUE_ARN`, nunca de una variable, para que el número de cuenta no aparezca en los logs públicos.
 
 ### Imagen para la nube (Sam, semana 2)
 
@@ -94,7 +94,7 @@ Se reflejan en `specs/02-arquitectura.md` en `/planificar`:
   - etiqueta de imagen = SHA del commit.
 
   I03 debe usar estos mismos nombres (Carlos).
-- Variables del repositorio: `AWS_ROL_DESPLIEGUE`, `DESPLEGAR_LAMBDA` y `DESPLEGAR_WEB`. No son variables de entorno de la app.
+- Secreto del repositorio: `ROL_DESPLIEGUE_ARN`. Variables del repositorio: `DESPLEGAR_LAMBDA` y `DESPLEGAR_WEB`. Ninguno es variable de entorno de la app.
 - La configuración de la tarea y de la Lambda es de Carlos (consola o Terraform). El pipeline solo cambia código e imagen.
 
 ## Costos
@@ -123,6 +123,7 @@ Respuestas de Sam del 2026-12-14:
 1. X-06 entra en I04 (CA-I04.12): la primera imagen que llegue a ECR ya corre sin root y con `--proxy-headers`.
 2. S4-02 (rol OIDC, Carlos) se adelanta a la semana 2, junto con `ci.yml`. Con él, `deploy.yml` queda conectado y la Lambda se despliega sola en cuanto exista (F03-T11). El trabajo `web` sigue apagado hasta S4-01.
 3. El repositorio es público: la protección de `main` se aplica (CA-I04.3) y Actions no consume minutos pagados.
+4. El ARN del rol va en el secreto `ROL_DESPLIEGUE_ARN` y no en la variable `AWS_ROL_DESPLIEGUE` (Sam, 2026-12-14). Con el repositorio público, los logs de Actions también lo son, y GitHub muestra las entradas de cada paso: el ARN, con el número de cuenta, quedaría a la vista. Los secretos salen enmascarados (`***`). `mask-aws-account-id: true` oculta además la cuenta en los pasos que siguen a la entrada a AWS.
 
 ## Preguntas abiertas
 

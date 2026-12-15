@@ -23,7 +23,7 @@ Ni el proveedor ni el rol cuestan nada.
    - `avisacorte-web-tarea` (rol de la tarea).
 
    Si vas a usar otros nombres en S3-04 o S4-01, avísale a Sam antes de seguir, para cambiarlos en `infra/iam/politicas/avisacorte-despliegue-permisos.json` y en `specs/02-arquitectura.md`.
-3. **Pídele a Sam el propietario y el nombre del repositorio**, escritos exactamente como aparecen en GitHub, con las mismas mayúsculas. La condición de la política de confianza distingue mayúsculas: si una letra no coincide, GitHub no puede entrar.
+3. **Pídele a Sam la URL del repositorio.** El paso 6 saca de ahí el propietario y el nombre, con las mayúsculas exactas que devuelve GitHub. Importan porque la condición de la política de confianza distingue mayúsculas: si una letra no coincide, GitHub no puede entrar.
 
 Las políticas están en el repositorio, sin el ID de la cuenta ni el nombre del repositorio:
 
@@ -57,13 +57,22 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
    cd avisacorte
    ```
 
-6. Define los valores reales. Solo viven en esta terminal: no los escribas en el repositorio.
+6. Define los valores reales. No los escribes a mano:
+   - el propietario y el repositorio salen del clon, y GitHub devuelve sus mayúsculas exactas (`full_name`), aunque hayas escrito la URL en minúsculas;
+   - la cuenta sale de tu sesión.
+
+   Solo viven en esta terminal: no los escribas en el repositorio.
 
    ```bash
-   PROPIETARIO=<propietario-como-en-github>
-   REPOSITORIO=<repositorio-como-en-github>
+   RUTA="$(git remote get-url origin | sed -e 's#^https://github.com/##' -e 's#\.git$##')"
+   NOMBRE="$(curl -s "https://api.github.com/repos/${RUTA}" | jq -r .full_name)"
+   PROPIETARIO="${NOMBRE%%/*}"
+   REPOSITORIO="${NOMBRE#*/}"
    CUENTA="$(aws sts get-caller-identity --query Account --output text)"
+   echo "propietario=${PROPIETARIO} repositorio=${REPOSITORIO} cuenta=${CUENTA}"
    ```
+
+   El `echo` debe mostrar los tres valores. Si muestra `propietario=null` o un valor vacío, la URL del paso 5 está mal: vuelve a clonar con la URL que te dio Sam.
 
 7. Completa las políticas con esos valores, en archivos temporales:
 
@@ -79,7 +88,7 @@ Tus permisos solo dejan crear roles en la ruta `/avisacorte/` y con el límite, 
    grep ':sub' /tmp/confianza.json
    ```
 
-   El primer `grep` debe imprimir `0` para cada archivo. El segundo debe mostrar `repo:<propietario>/<repositorio>:ref:refs/heads/main`. Compáralo letra por letra con la URL del repositorio.
+   El primer `grep` debe imprimir `0` para cada archivo. El segundo debe mostrar `repo:<propietario>/<repositorio>:ref:refs/heads/main`. Compáralo letra por letra con el nombre que muestra la página del repositorio en GitHub.
 
 8. Crea el rol en la ruta `/avisacorte/`, con el límite y las etiquetas:
 

@@ -1,6 +1,6 @@
 # I04 · Entrega continua
 
-Estado: Aprobada por Sam (2026-12-14) en workflows e imagen; CA-I04.4 y CA-I04.5 (proveedor OIDC y rol) esperan la aprobación de Carlos · Responsable: Sam (workflows e imagen), Carlos (proveedor OIDC y rol de despliegue) · Semana 2 (CI, rol OIDC y despliegue de la Lambda) y semana 4 (despliegue web y prueba de rollback)
+Estado: Aprobada por Sam (2026-12-14) en workflows e imagen, y por Carlos (2026-12-14) en CA-I04.4 y CA-I04.5 (proveedor OIDC y rol), con la corrección de la decisión 5 · Responsable: Sam (workflows e imagen), Carlos (proveedor OIDC y rol de despliegue) · Semana 2 (CI, rol OIDC y despliegue de la Lambda) y semana 4 (despliegue web y prueba de rollback)
 
 ## Para qué sirve
 
@@ -36,7 +36,7 @@ La Lambda va antes que la web porque consume los mensajes que la web produce. As
 
   La confianza del rol admite `sts:AssumeRoleWithWebIdentity` solo con dos condiciones `StringEquals`:
   - `aud = sts.amazonaws.com`
-  - `sub = repo:<propietario>/<repositorio>:ref:refs/heads/main`
+  - `sub = repo:<propietario>@<id-propietario>/<repositorio>@<id-repositorio>:ref:refs/heads/main` (formato que envía GitHub; ver decisión 5)
 
   Un workflow que corre en un PR o en otra rama no puede asumir el rol. Verificación: el despliegue desde `main` asume el rol; un `workflow_dispatch` desde otra rama falla en el paso de credenciales.
 - **CA-I04.5** Los permisos del rol, en `infra/iam/politicas/avisacorte-despliegue-permisos.json`, son estos y nada más:
@@ -124,6 +124,7 @@ Respuestas de Sam del 2026-12-14:
 2. S4-02 (rol OIDC, Carlos) se adelanta a la semana 2, junto con `ci.yml`. Con él, `deploy.yml` queda conectado y la Lambda se despliega sola en cuanto exista (F03-T11). El trabajo `web` sigue apagado hasta S4-01.
 3. El repositorio es público: la protección de `main` se aplica (CA-I04.3) y Actions no consume minutos pagados.
 4. El ARN del rol va en el secreto `ROL_DESPLIEGUE_ARN` y no en la variable `AWS_ROL_DESPLIEGUE` (Sam, 2026-12-14). Con el repositorio público, los logs de Actions también lo son, y GitHub muestra las entradas de cada paso: el ARN, con el número de cuenta, quedaría a la vista. Los secretos salen enmascarados (`***`). `mask-aws-account-id: true` oculta además la cuenta en los pasos que siguen a la entrada a AWS.
+5. Corrección de CA-I04.4 (aprobada por Carlos, 2026-12-14). La primera prueba desde `main` falló con `Not authorized to perform sts:AssumeRoleWithWebIdentity`. CloudTrail mostró que el `sub` del token de GitHub incluye los ID numéricos del propietario y del repositorio (`repo:<propietario>@<id>/<repositorio>@<id>:ref:refs/heads/main`), y la confianza esperaba `repo:<propietario>/<repositorio>:…`. La condición sigue siendo `StringEquals` exacta, ahora con ese formato. Los ID no cambian si se renombra o se recrea el repositorio, así que la condición es más estricta. La plantilla usa los marcadores `__PROPIETARIO_ID__` y `__REPOSITORIO_ID__`, y la guía los obtiene de la API de GitHub.
 
 ## Preguntas abiertas
 

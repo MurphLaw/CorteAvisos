@@ -1,6 +1,6 @@
 # S2-04 · Tablas de DynamoDB, clave de tokens y catálogo de barrios
 
-Para: Carlos · Spec: `specs/infra/I03-plataforma-de-la-app.md` (CA-I03.2, CA-I03.3, CA-I03.13) y `specs/features/F05-carga-del-catalogo/spec.md` · Tareas: S2-04, F01-T11, F02-T11 y X-10 · Tiempo estimado: 40 minutos
+Para: Carlos · Spec: `specs/infra/I03-plataforma-de-la-app.md` (CA-I03.2, CA-I03.3, CA-I03.13) y `specs/features/F05-carga-del-catalogo/spec.md` · Tareas: S2-04, F01-T11, F02-T11, X-10 y F05-T07 · Tiempo estimado: 40 minutos
 
 Decisión del 2026-12-14 (Sam): estos recursos se crean en la **consola y CloudShell**, no en Terraform. Son datos: se crean una vez y nunca se destruyen. Por ahora no hace falta el bucket de estado de Terraform (CA-I03.1). Si el grupo acepta el ADR-0004, se traen a Terraform después (sección 6).
 
@@ -75,21 +75,50 @@ aws ssm put-parameter \
 - Usa la llave de KMS por defecto de SSM (`aws/ssm`), sin costo.
 - **No la copies, no la imprimas y no la cambies después.** Si se cambia, dejan de funcionar todos los enlaces de confirmación y baja que ya se enviaron. Si se filtra, avísale a Sam y se rota.
 
-## 5. Cargar el catálogo de barrios (X-10)
+## 5. Cargar el catálogo de barrios (X-10, F05-T07)
 
-**Espera a que Sam confirme que el script de F05 está listo** (spec en revisión el 2026-12-14). Luego, en CloudShell:
+La tabla `avisacorte-barrios` queda vacía al crearla. Sin barrios, el formulario de suscripción y el panel de cortes salen vacíos. Este paso carga los 342 barrios y sectores de `datos/barrios.csv` con un script de Sam, `scripts/cargar_barrios.py`. El script valida el archivo completo, muestra lo que va a hacer, te pide confirmar y escribe. Nunca crea, cambia ni borra tablas.
 
-```bash
-git clone <url-del-repositorio> avisacorte   # o git pull si ya lo tienes
-cd avisacorte
-python3 scripts/cargar_barrios.py datos/barrios.csv
-```
+Hazlo **antes** de crear el servicio web (S4-01): la app lee el catálogo una sola vez al arrancar. Si lo cargas después, avísale a Sam para forzar un despliegue nuevo.
 
-1. El script valida el CSV completo. Si hay un error, dice la fila y no escribe nada.
-2. Muestra la región, la tabla y el número de barrios (342) y te pide escribir `cargar`.
-3. Al terminar dice cuántos barrios cargó.
+1. Comprueba en **DynamoDB → Tables** que `avisacorte-barrios` está en **Active** (paso 1).
+2. Abre **CloudShell** (el ícono `>_` arriba, con la región en us-east-1). Es una terminal dentro de la consola que usa tu sesión con MFA: no necesitas llaves.
+3. Trae el repositorio. Es público, así que se clona sin credenciales de GitHub:
 
-Correrlo otra vez es seguro: no duplica nada. Hazlo **antes** de crear el servicio web (S4-01), porque la app lee el catálogo una sola vez al arrancar.
+   ```bash
+   git clone <url-del-repositorio> avisacorte   # la primera vez
+   cd avisacorte
+   git pull                                     # si ya lo tenías, para traer el script
+   ```
+
+4. Comprueba Python y boto3 (boto3 es la biblioteca de AWS para Python, y CloudShell la trae instalada):
+
+   ```bash
+   python3 --version
+   python3 -c "import boto3; print(boto3.__version__)"
+   ```
+
+   Anota la versión de Python en F05-T07. Debe ser 3.9 o superior. Si el segundo comando dice `No module named 'boto3'`, instálala con `pip3 install --user boto3` y avísale a Sam: el script supone que viene instalada.
+5. Corre el script desde la carpeta `avisacorte`:
+
+   ```bash
+   python3 scripts/cargar_barrios.py datos/barrios.csv
+   ```
+
+6. El script muestra `Región: us-east-1`, `Tabla: avisacorte-barrios` y `CSV: datos/barrios.csv (342 barrios)`. Si todo cuadra, escribe `cargar` y presiona Enter. Cualquier otra respuesta cancela sin escribir nada.
+7. Al terminar dice `Cargados 342 barrios en avisacorte-barrios (us-east-1)`. Tarda unos segundos.
+
+Correrlo otra vez es seguro: cada barrio se escribe por su `barrio_id`, así que no se duplica nada.
+
+Si el script termina con otro mensaje:
+
+| Mensaje | Qué pasó | Qué hacer |
+| --- | --- | --- |
+| `La tabla avisacorte-barrios no existe en us-east-1. Créala primero (S2-04…)` | La tabla no existe o tiene otro nombre | Revisa el paso 1: nombre exacto y región us-east-1. Si la acabas de crear, espera a que esté en **Active** |
+| `datos/barrios.csv: Fila N: …` | El CSV tiene un error; no se escribió nada | No edites el CSV a mano. Avísale a Sam con el mensaje |
+| `Cancelado: no se escribió nada.` | No escribiste `cargar` | Corre el script otra vez |
+| `Faltaron N de 342 barrios por escribir…` | DynamoDB limitó el ritmo y parte quedó sin escribir | Espera un minuto y corre el script otra vez |
+| Un texto largo que termina en `AccessDeniedException` u otro error de AWS | Falta un permiso o la sesión expiró | Cierra y abre CloudShell. Si sigue, avísale a Sam con la última línea, sin el número de cuenta |
 
 ## 6. Verificar
 
@@ -120,7 +149,7 @@ Correrlo otra vez es seguro: no duplica nada. Hazlo **antes** de crear el servic
 
    Debe imprimir `342`. (Es un `Scan` hecho a mano y una sola vez; la app nunca hace `Scan` de esta tabla salvo al arrancar, ADR-0006.)
 4. **CA-I03.13**: las tres tablas y el parámetro tienen las etiquetas `proyecto` y `responsable`.
-5. Marca S2-04 en `ROADMAP.md`, y F01-T11 y F02-T11 en sus `tasks.md`. Avísale a Sam: con esto, la prueba del paso 7 de la guía de F03-T11 ya puede pasar.
+5. Marca S2-04 en `ROADMAP.md`, y F01-T11, F02-T11 y F05-T07 en sus `tasks.md`. En F05-T07 anota el resultado del paso 6.3 y la versión de Python. Avísale a Sam: con esto, la prueba del paso 7 de la guía de F03-T11 ya puede pasar.
 
 ## Qué no tocar
 

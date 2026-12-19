@@ -30,6 +30,11 @@ line-length = 100
 # Código propio: app/ en la raíz y el paquete notificador dentro de lambda/.
 src = [".", "lambda"]
 
+# Corren en AWS CloudShell, que trae Python 3.9 (F05, CA-05.6).
+[tool.ruff.per-file-target-version]
+"scripts/datos/catalogo.py" = "py39"
+"scripts/cargar_barrios.py" = "py39"
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 

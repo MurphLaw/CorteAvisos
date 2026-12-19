@@ -110,6 +110,8 @@ En el asunto, con dos barrios se nombran los dos ("en San Fernando y El Ingenio"
 | `avisacorte-suscripciones` | `barrio_id` (S) + `email` (S) | `estado` (`pendiente`, `confirmada`), `creado_en` | `por-email`: `email` + `barrio_id` |
 | `avisacorte-cortes` | `corte_id` (S, ULID) | `servicio`, `barrios` (L), `inicio`, `fin`, `descripcion`, `fuente_url`, `estado` (`programado`, `cancelado`), `horario` (nombre del horario de Scheduler), `creado_por`, `mes` (`YYYY-MM` de `inicio`) | `por-mes`: `mes` + `inicio` |
 
+En AWS, `avisacorte-barrios` se llena con `python3 scripts/cargar_barrios.py datos/barrios.csv` (F05), que Carlos corre en CloudShell. El script usa siempre la región `us-east-1`, valida el CSV con las mismas reglas que en local (`scripts/datos/catalogo.py`), pide escribir `cargar`, escribe con `BatchWriteItem` por `barrio_id` y nunca crea, cambia ni borra tablas. La app lee el catálogo una sola vez por proceso (ADR-0006), así que la carga va antes de crear el servicio web; si se hace después, hay que forzar un despliegue nuevo.
+
 En `avisacorte-cortes`, `fuente_url` y `horario` pueden faltar. `mes` se calcula del `inicio` en UTC. Editar y cancelar son escrituras condicionales (`estado = programado`).
 
 Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC con `Z` y precisión de segundos (`2026-12-06T15:30:00Z`). Con un formato fijo, el orden alfabético coincide con el cronológico, que es lo que necesita el índice `por-mes`.
@@ -170,5 +172,5 @@ El pipeline solo cambia código e imagen. Las variables de entorno, tamaños, ro
 - La Lambda se prueba con pytest y moto. En local no hay emulación de Lambda: `notificador-local` hace polling a ElasticMQ y llama al mismo `handler`, borrando los mensajes que no quedan en `batchItemFailures`.
 - `notificador-local` lee las tablas de DynamoDB Local y encola los `correo` en ElasticMQ, así que arranca después de `inicializar`. Recibe además `URL_PUBLICA=http://localhost:8080` (para que los enlaces de los correos abran la app local) y `CORREOS_POR_SEGUNDO=10`.
 - La Lambda depende solo de la biblioteca estándar y de boto3. Lee su configuración de `os.environ`.
-- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,codigo_oficial,nombre,comuna,tipo`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), `codigo_oficial` tiene 4 dígitos, `nombre` y `comuna` no están vacíos y `tipo` es `barrio` o `sector`. Lo genera `scripts/datos/generar_barrios.py` (ver `datos/README.md`).
+- `datos/barrios.csv` va en UTF-8 con encabezado `barrio_id,codigo_oficial,nombre,comuna,tipo`. `barrio_id` es un slug (`^[a-z0-9]+(-[a-z0-9]+)*$`), `codigo_oficial` tiene 4 dígitos, `nombre` y `comuna` no están vacíos y `tipo` es `barrio` o `sector`. Lo genera `scripts/datos/generar_barrios.py` (ver `datos/README.md`) y lo valida `scripts/datos/catalogo.py`, que usan `inicializar` y la carga en AWS (F05).
 - El destino de los horarios de Scheduler es el ARN de la cola, derivado de `COLA_AVISOS_URL`.

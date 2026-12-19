@@ -80,6 +80,8 @@ BARRIOS_CSV=tests/datos/barrios_muestra.csv docker compose up --build
 
 En PowerShell: `$env:BARRIOS_CSV="tests/datos/barrios_muestra.csv"; docker compose up --build`.
 
+En AWS, `inicializar` no corre: se niega fuera de `APP_ENV=local`. Allí el catálogo lo carga Carlos con `scripts/cargar_barrios.py` desde CloudShell (F05, paso 5 de `infra/consola/S2-04-tablas-y-clave.md`).
+
 ### Verificación manual (F00 · CA-00.12)
 
 Con `docker compose up` corriendo, en otra terminal:

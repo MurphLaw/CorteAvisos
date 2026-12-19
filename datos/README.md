@@ -16,7 +16,9 @@ uv run scripts/datos/generar_barrios.py
 | `comuna` | `19` | Número de comuna (1 a 22). |
 | `tipo` | `barrio` | `sector` si el nombre oficial empieza por "Sector"; si no, `barrio`. |
 
-Todas las columnas son obligatorias: el script de carga (`scripts/local/inicializar.py`) rechaza el archivo completo si una fila tiene un campo vacío o inválido, e indica la fila.
+Todas las columnas son obligatorias. La validación vive en `scripts/datos/catalogo.py` y la usan los dos scripts de carga: `scripts/local/inicializar.py` (en `docker compose`) y `scripts/cargar_barrios.py` (en AWS, F05). Los dos rechazan el archivo completo si una fila tiene un campo vacío o inválido, e indican la fila.
+
+En AWS, Carlos carga el catálogo en `avisacorte-barrios` desde CloudShell (paso 5 de `infra/consola/S2-04-tablas-y-clave.md`). Si `barrios.csv` cambia, se carga otra vez con el mismo script: no duplica nada, pero tampoco borra los barrios que ya no estén en el CSV (eso se hace a mano).
 
 El archivo tiene 342 filas (324 barrios y 18 sectores) en 22 comunas. Está en UTF-8, sin BOM y con saltos de línea LF. Si Excel en Windows muestra mal las tildes, ábrelo con *Datos → Desde texto/CSV* en lugar de doble clic.
 

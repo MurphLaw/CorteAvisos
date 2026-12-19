@@ -83,13 +83,20 @@ Hazlo **antes** de crear el servicio web (S4-01): la app lee el catálogo una so
 
 1. Comprueba en **DynamoDB → Tables** que `avisacorte-barrios` está en **Active** (paso 1).
 2. Abre **CloudShell** (el ícono `>_` arriba, con la región en us-east-1). Es una terminal dentro de la consola que usa tu sesión con MFA: no necesitas llaves.
-3. Trae el repositorio. Es público, así que se clona sin credenciales de GitHub:
+3. Trae el repositorio. Es público, así que se clona sin credenciales de GitHub. Para saber si ya lo tienes en CloudShell (por ejemplo, de F03-T12 o S4-02), corre `ls`: si aparece la carpeta `avisacorte`, ya lo tienes.
+   - **Si no lo tienes**, clónalo. La URL está en la página del repositorio en GitHub, en el botón verde **Code → HTTPS**, y termina en `.git`:
 
-   ```bash
-   git clone <url-del-repositorio> avisacorte   # la primera vez
-   cd avisacorte
-   git pull                                     # si ya lo tenías, para traer el script
-   ```
+     ```bash
+     git clone <url-del-repositorio> avisacorte
+     cd avisacorte
+     ```
+
+   - **Si ya lo tienes**, entra a la carpeta y trae los cambios nuevos, que incluyen el script:
+
+     ```bash
+     cd avisacorte
+     git pull
+     ```
 
 4. Comprueba Python y boto3 (boto3 es la biblioteca de AWS para Python, y CloudShell la trae instalada):
 
@@ -114,11 +121,22 @@ Si el script termina con otro mensaje:
 
 | Mensaje | Qué pasó | Qué hacer |
 | --- | --- | --- |
-| `La tabla avisacorte-barrios no existe en us-east-1. Créala primero (S2-04…)` | La tabla no existe o tiene otro nombre | Revisa el paso 1: nombre exacto y región us-east-1. Si la acabas de crear, espera a que esté en **Active** |
-| `datos/barrios.csv: Fila N: …` | El CSV tiene un error; no se escribió nada | No edites el CSV a mano. Avísale a Sam con el mensaje |
+| `La tabla avisacorte-barrios no existe en us-east-1. Créala primero (S2-04…)` | No hay ninguna tabla con ese nombre en us-east-1 | Revisa el paso 1: el nombre exacto, con minúsculas y guion, y la región us-east-1 |
+| `datos/barrios.csv: Fila N: …` o `datos/barrios.csv: El encabezado debe ser …` | El CSV tiene un error; no se escribió nada | No edites el CSV a mano. Avísale a Sam con el mensaje |
 | `Cancelado: no se escribió nada.` | No escribiste `cargar` | Corre el script otra vez |
 | `Faltaron N de 342 barrios por escribir…` | DynamoDB limitó el ritmo y parte quedó sin escribir | Espera un minuto y corre el script otra vez |
-| Un texto largo que termina en `AccessDeniedException` u otro error de AWS | Falta un permiso o la sesión expiró | Cierra y abre CloudShell. Si sigue, avísale a Sam con la última línea, sin el número de cuenta |
+| Un texto largo cuya última línea contiene `(ResourceNotFoundException)` y `BatchWriteItem` | La tabla existe, pero todavía se está creando (estado **Creating**); no se escribió nada | Espera a que esté en **Active** (punto 1 de esta sección) y corre el script otra vez |
+| Un texto largo cuya última línea contiene `(AccessDeniedException)` u otro código de error entre paréntesis | Falta un permiso o la sesión expiró | Cierra CloudShell, ábrelo otra vez y corre el script. Si sigue, avísale a Sam con la última línea, sin el número de cuenta (ver abajo) |
+
+Cuando AWS rechaza una operación, el script termina con varias líneas de detalle técnico. Lo importante es la última, que se ve así:
+
+```text
+botocore.exceptions.ClientError: An error occurred (AccessDeniedException) when calling the DescribeTable operation: User: arn:aws:iam::<cuenta>:user/<usuario> is not authorized to perform: dynamodb:DescribeTable on resource: arn:aws:dynamodb:us-east-1:<cuenta>:table/avisacorte-barrios …
+```
+
+- El **código del error** va entre paréntesis, después de `An error occurred`.
+- La **operación** que falló va después de `when calling the`: `DescribeTable` (consultar la tabla) o `BatchWriteItem` (escribir los barrios).
+- El **número de cuenta** son 12 dígitos seguidos, y aparece dentro de cada texto que empieza por `arn:aws:`: por ejemplo, en `arn:aws:iam::<cuenta>:user/…` o en `arn:aws:dynamodb:us-east-1:<cuenta>:table/…`. Puede salir más de una vez. Antes de pegar la línea en un chat, cámbialo por `<cuenta>` en todos los lugares.
 
 ## 6. Verificar
 

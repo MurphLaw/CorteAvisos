@@ -1,6 +1,6 @@
 # ADR-0006 · Scan del catálogo de barrios, una vez por proceso
 
-Estado: Aceptada por Sam (2026-12-06); falta el visto bueno de Carlos · Fecha: 2026-12-06 · Decide: Sam, Carlos
+Estado: Aceptada por Sam (2026-12-06) y por Carlos (2026-12-20) · Fecha: 2026-12-06 · Decide: Sam, Carlos
 
 ## Contexto
 

@@ -114,7 +114,7 @@ El cuerpo es JSON: `{"email": "ana@ejemplo.com", "barrios": ["san-fernando-viejo
 3. (X-05) El cargador del catálogo rechaza filas con `nombre` o `comuna` vacíos (CA-01.16). Es una tarea pequeña dentro de F01.
 4. Fuente del catálogo de barrios y comunas: Divipola de Planeación Municipal, hoja "Urbano" (S1-08, ver `datos/README.md`).
 5. (2026-12-06, Sam, tras el primer `/verificar`) Se corrigen los hallazgos de `revisor-spec` (tareas F01-T13 a F01-T17):
-   - El `Scan` del catálogo se autoriza con el ADR-0006 (pendiente del visto bueno de Carlos).
+   - El `Scan` del catálogo se autoriza con el ADR-0006 (aceptado por Sam y por Carlos).
    - La parte de JavaScript de CA-01.13 se verifica a mano (F01-T10). El pie que cita la fuente pasa a ser parte de CA-01.13.
    - Nuevo CA-01.17: 503 con una página en español si falla DynamoDB en las páginas.
    - CA-01.15 incluye `no-referrer`.

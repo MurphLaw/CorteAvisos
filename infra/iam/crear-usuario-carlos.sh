@@ -5,13 +5,13 @@
 # AWS CloudShell en us-east-1 sirve: ya tiene la CLI configurada con tu sesión.
 #
 # Uso:
-#   SUBDOMINIO=cortes.tu-dominio.com bash infra/iam/crear-usuario-carlos.sh
-#   SUBDOMINIO=cortes.tu-dominio.com USUARIO=carlos bash infra/iam/crear-usuario-carlos.sh
+#   SUBDOMINIO=cortes.demride-demo.com bash infra/iam/crear-usuario-carlos.sh
+#   SUBDOMINIO=cortes.demride-demo.com USUARIO=carlos bash infra/iam/crear-usuario-carlos.sh
 #
 # Es idempotente: si algo ya existe, lo actualiza o lo deja como está.
 set -euo pipefail
 
-: "${SUBDOMINIO:?Define SUBDOMINIO, por ejemplo: SUBDOMINIO=cortes.tu-dominio.com}"
+: "${SUBDOMINIO:?Define SUBDOMINIO, por ejemplo: SUBDOMINIO=cortes.demride-demo.com}"
 USUARIO="${USUARIO:-carlos}"
 GRUPO="avisacorte-infra"
 DIR="$(cd "$(dirname "$0")" && pwd)"

@@ -9,7 +9,7 @@ roadmap="$raiz/ROADMAP.md"
 
 echo "== AvisaCorte: contexto de inicio de sesión =="
 echo "Norte: prototipo funcional en AWS que avisa por correo los cortes programados de agua y energía por barrio en Cali."
-echo "La demo en vivo (cortes.tu-dominio.com) debe mostrar suscripción, aviso, recordatorio, autoscaling y monitoreo. Plazo: 6 semanas. Presupuesto: USD 35."
+echo "La demo en vivo (cortes.demride-demo.com) debe mostrar suscripción, aviso, recordatorio, autoscaling y monitoreo. Plazo: 6 semanas. Presupuesto: USD 35."
 echo "Regla: sin spec aprobada no hay código. Flujo: /especificar → /planificar → /implementar → /verificar → /hoja-de-ruta."
 
 if [[ -f "$roadmap" ]]; then

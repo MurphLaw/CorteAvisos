@@ -310,3 +310,74 @@ def test_ca_04_10_la_descripcion_se_escapa(publico):
 
     assert "&lt;script&gt;" in tarjeta(html, "A1")
     assert '<script>alert("hola")' not in html
+
+
+# GET /cortes?barrio=…
+
+
+def test_ca_04_5_filtra_por_barrio_y_lo_nombra(publico):
+    """CA-04.5: con un barrio del catálogo, la página lo nombra y lista solo sus próximos cortes,
+    con las mismas reglas de CA-04.1 (sin cancelados)."""
+    sembrar(
+        publico,
+        corte("A1"),
+        corte("A2", barrios=["granada"]),
+        corte("D1", estado=CANCELADO),
+    )
+
+    respuesta = publico.cliente.get("/cortes", params={"barrio": "el-ingenio"})
+
+    assert respuesta.status_code == 200
+    assert "<h1>Próximos cortes en El Ingenio</h1>" in respuesta.text
+    assert tarjeta(respuesta.text, "A1")
+    assert 'id="corte-A2"' not in respuesta.text
+    assert 'id="corte-D1"' not in respuesta.text
+
+
+def test_ca_04_5_barrio_sin_cortes_lo_dice(publico):
+    """CA-04.5: si el barrio no tiene próximos cortes, la página lo dice con su nombre."""
+    sembrar(publico, corte("A1"))
+
+    respuesta = publico.cliente.get("/cortes", params={"barrio": "versalles"})
+
+    assert respuesta.status_code == 200
+    assert "No hay cortes programados en Versalles" in respuesta.text
+    assert 'class="corte"' not in respuesta.text
+
+
+@pytest.mark.parametrize(
+    "barrio",
+    ["no-existe", "x" * 3000, "<script>alert(1)</script>"],
+    ids=["slug", "muy-largo", "html"],
+)
+def test_ca_04_6_barrio_desconocido_da_aviso_sin_consultar(publico, barrio):
+    """CA-04.6: un barrio que no está en el catálogo da 200 con el aviso, sin consultar
+    DynamoDB y sin repetir el valor recibido en el HTML."""
+    sembrar(publico, corte("A1"))
+    espia = Espia(publico.dynamodb)
+    publico.app.state.cortes = Cortes(espia, TABLA_CORTES)
+
+    respuesta = publico.cliente.get("/cortes", params={"barrio": barrio})
+
+    assert respuesta.status_code == 200
+    assert "No encontramos ese barrio" in respuesta.text
+    assert 'class="corte"' not in respuesta.text
+    assert espia.operaciones == []
+    assert barrio not in respuesta.text
+    assert "alert(1)" not in respuesta.text
+
+
+@pytest.mark.parametrize("ruta", ["/cortes", "/cortes?barrio="], ids=["sin-barrio", "vacio"])
+def test_ca_04_7_sin_barrio_redirige_a_inicio(publico, ruta):
+    """CA-04.7: sin barrio, o con barrio vacío, 303 a la portada, que ya tiene la lista completa."""
+    respuesta = publico.cliente.get(ruta, follow_redirects=False)
+
+    assert respuesta.status_code == 303
+    assert respuesta.headers["location"] == "/"
+
+
+def test_f04_paginas_publicas_usan_no_referrer(publico):
+    """Reglas de F04 (02-arquitectura.md): las páginas públicas usan no-referrer."""
+    html = publico.cliente.get("/cortes", params={"barrio": "el-ingenio"}).text
+
+    assert '<meta name="referrer" content="no-referrer">' in html

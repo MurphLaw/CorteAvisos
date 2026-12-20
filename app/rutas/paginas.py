@@ -6,7 +6,7 @@ from pathlib import Path
 
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.cortes import TEXTO_SERVICIO, en_curso, proximos
@@ -75,6 +75,35 @@ def inicio(request: Request) -> HTMLResponse:
         horas=horas,
         cortes=cortes,
         vacio="No hay cortes programados.",
+    )
+
+
+@router.get("/cortes", response_class=HTMLResponse)
+def cortes_del_barrio(request: Request, barrio: str = "") -> HTMLResponse:
+    """Próximos cortes de un barrio (CA-04.5). Un barrio fuera del catálogo da 200 con un aviso
+    sin consultar DynamoDB (CA-04.6); sin barrio, 303 a la portada (CA-04.7)."""
+    if not barrio:
+        return RedirectResponse("/", status_code=303)
+    catalogo = request.app.state.catalogo
+    try:
+        comunas = catalogo.por_comuna()
+        if catalogo.faltantes([barrio]):
+            # El valor recibido no se repite en la página: el selector queda sin elegir (CA-04.6).
+            return _pagina(request, "cortes.html", 200, nombre_barrio=None, comunas=comunas)
+        (nombre_barrio,) = catalogo.nombres([barrio])
+        cortes = _proximos_cortes(request, barrio)
+    except ERRORES_DE_AWS as error:
+        return _no_disponible(request, error)
+    vacio = f"No hay cortes programados en {nombre_barrio}."
+    return _pagina(
+        request,
+        "cortes.html",
+        200,
+        nombre_barrio=nombre_barrio,
+        cortes=cortes,
+        vacio=vacio,
+        comunas=comunas,
+        barrio_actual=barrio,
     )
 
 

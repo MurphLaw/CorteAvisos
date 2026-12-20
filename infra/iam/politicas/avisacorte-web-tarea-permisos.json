@@ -1,0 +1,82 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LeerElCatalogoDeBarrios",
+      "Effect": "Allow",
+      "Action": "dynamodb:Scan",
+      "Resource": "arn:aws:dynamodb:us-east-1:__CUENTA__:table/avisacorte-barrios"
+    },
+    {
+      "Sid": "SuscribirConfirmarYDarDeBaja",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:__CUENTA__:table/avisacorte-suscripciones",
+        "arn:aws:dynamodb:us-east-1:__CUENTA__:table/avisacorte-suscripciones/index/por-email"
+      ]
+    },
+    {
+      "Sid": "RegistrarEditarYConsultarCortes",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:__CUENTA__:table/avisacorte-cortes",
+        "arn:aws:dynamodb:us-east-1:__CUENTA__:table/avisacorte-cortes/index/por-mes"
+      ]
+    },
+    {
+      "Sid": "EncolarAvisos",
+      "Effect": "Allow",
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:us-east-1:__CUENTA__:avisacorte-avisos"
+    },
+    {
+      "Sid": "CrearYBorrarHorariosDeRecordatorio",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateSchedule",
+        "scheduler:DeleteSchedule"
+      ],
+      "Resource": "arn:aws:scheduler:us-east-1:__CUENTA__:schedule/avisacorte/*"
+    },
+    {
+      "Sid": "PasarElRolDeSchedulerSoloAScheduler",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::__CUENTA__:role/avisacorte/avisacorte-scheduler",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "scheduler.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "LeerLaClaveDeTokens",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:aws:ssm:us-east-1:__CUENTA__:parameter/avisacorte/clave-tokens"
+    },
+    {
+      "Sid": "DescifrarLaClaveSoloATravesDeSsm",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "ssm.us-east-1.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

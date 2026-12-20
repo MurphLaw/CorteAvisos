@@ -36,5 +36,5 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 Bloqueos:
 
 - I04-T08 necesita I04-T07 (S4-02) y la Lambda de F03-T11, que a su vez necesita F03-T12.
-- I04-T09 necesita ECR (S3-04) y el ALB, el clúster y el servicio (S4-01).
+- I04-T09 necesita ECR (S3-04) y el ALB, el clúster y el servicio (S4-01). El pipeline solo actualiza un servicio que ya existe: la primera vez, con `DESPLEGAR_WEB = si`, sube la imagen y falla en "Desplegar en el servicio web". Con esa imagen, Carlos crea la definición de tarea y el servicio (`infra/consola/S4-01-c-ecs-y-dns.md`, paso 1), y después Sam relanza el pipeline.
 - I04-T10 necesita I04-T09.

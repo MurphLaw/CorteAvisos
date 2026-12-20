@@ -12,6 +12,8 @@ from app.fechas import desde_texto_utc
 PROGRAMADO = "programado"
 CANCELADO = "cancelado"
 SERVICIOS = ("agua", "energia")
+# Como se escribe cada servicio en las páginas: igual que en los correos (F03, F04).
+TEXTO_SERVICIO = {"agua": "agua", "energia": "energía"}
 INDICE_POR_MES = "por-mes"
 # Forma de un corte_id: un ULID cumple. Lo demás no existe y no se lee (CA-02.10).
 FORMA_CORTE_ID = re.compile(r"[0-9A-Z]{1,26}")
@@ -61,6 +63,25 @@ def cancelable(corte: Corte, ahora: datetime) -> str | None:
     if desde_texto_utc(corte.fin) <= ahora:
         return "El corte ya terminó."
     return None
+
+
+def en_curso(corte: Corte, ahora: datetime) -> bool:
+    """Ya empezó y todavía no termina (CA-04.1)."""
+    return desde_texto_utc(corte.inicio) <= ahora < desde_texto_utc(corte.fin)
+
+
+def proximos(cortes: list[Corte], ahora: datetime, barrio: str | None = None) -> list[Corte]:
+    """Los cortes de la consulta pública (CA-04.1, CA-04.5): programados, con el fin todavía por
+    venir y, si se pide, con ese barrio. Ordenados por inicio y, si empatan, por corte_id."""
+    elegidos = [
+        c
+        for c in cortes
+        if c.estado == PROGRAMADO
+        and desde_texto_utc(c.fin) > ahora
+        and (barrio is None or barrio in c.barrios)
+    ]
+    # El texto UTC de formato fijo ordena igual que el tiempo (02-arquitectura.md).
+    return sorted(elegidos, key=lambda c: (c.inicio, c.corte_id))
 
 
 def _a_item(corte: Corte) -> dict:

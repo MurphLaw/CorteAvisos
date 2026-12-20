@@ -1,0 +1,16 @@
+    {#- Selector de barrio de la consulta pública (F04, CA-04.8): un formulario GET, sin JavaScript.
+        `comunas`: catálogo por comuna; `barrio_actual`: el barrio_id elegido, si hay. -#}
+    <form method="get" action="/cortes">
+      <label for="barrio">Ver los cortes de un barrio</label>
+      <select name="barrio" id="barrio">
+        <option value="">Elige un barrio</option>
+        {% for comuna, barrios in comunas %}
+        <optgroup label="Comuna {{ comuna }}">
+          {% for barrio in barrios %}
+          <option value="{{ barrio.barrio_id }}"{% if barrio.barrio_id == barrio_actual %} selected{% endif %}>{{ barrio.nombre }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+      <button type="submit">Ver cortes</button>
+    </form>

@@ -1,5 +1,6 @@
 """Consulta pública de cortes: GET / y GET /cortes (F04)."""
 
+import re
 from datetime import UTC, datetime
 
 import pytest
@@ -9,6 +10,7 @@ from app.cortes import (
     PROGRAMADO,
     TEXTO_SERVICIO,
     Corte,
+    Cortes,
     en_curso,
     proximos,
 )
@@ -108,3 +110,203 @@ def test_ca_04_5_proximos_filtra_por_barrio():
     assert [c.corte_id for c in proximos(cortes, AHORA, barrio="alameda")] == ["A1"]
     assert [c.corte_id for c in proximos(cortes, AHORA, barrio="versalles")] == []
     assert [c.corte_id for c in proximos(cortes, AHORA)] == ["A1", "A2"]
+
+
+# GET /: lista de próximos cortes
+
+
+class Espia:
+    """Envuelve el cliente de DynamoDB de Cortes y registra cada operación con sus parámetros."""
+
+    def __init__(self, cliente):
+        self._cliente = cliente
+        self.operaciones = []
+        self.exceptions = cliente.exceptions
+
+    def __getattr__(self, nombre):
+        metodo = getattr(self._cliente, nombre)
+
+        def registrar(**kwargs):
+            self.operaciones.append((nombre, kwargs))
+            return metodo(**kwargs)
+
+        return registrar
+
+
+@pytest.fixture
+def publico(entorno):
+    """App en prod contra moto, con el reloj fijo en AHORA y un repositorio para sembrar cortes."""
+    entorno.app.state.reloj = lambda: AHORA
+    entorno.cortes = Cortes(entorno.dynamodb, TABLA_CORTES)
+    return entorno
+
+
+def sembrar(entorno, *cortes):
+    for c in cortes:
+        entorno.cortes.crear(c)
+
+
+def tarjeta(html: str, corte_id: str) -> str:
+    """El HTML de un corte de la lista, o "" si no aparece."""
+    encontrado = re.search(
+        rf'<article class="corte" id="corte-{corte_id}">(.*?)</article>', html, re.DOTALL
+    )
+    return encontrado.group(1) if encontrado else ""
+
+
+def test_ca_04_1_inicio_lista_los_proximos_por_inicio(publico):
+    """CA-04.1: GET / lista los próximos cortes por inicio, con servicio, nombres de los barrios
+    e inicio y fin en hora de Colombia."""
+    sembrar(
+        publico,
+        corte(
+            "B1",
+            servicio="energia",
+            barrios=["granada"],
+            inicio="2026-12-12T14:00:00Z",
+            fin="2026-12-12T20:30:00Z",
+        ),
+        corte("A1"),
+    )
+
+    html = publico.cliente.get("/").text
+
+    assert html.index('id="corte-A1"') < html.index('id="corte-B1"')
+    agua, energia = tarjeta(html, "A1"), tarjeta(html, "B1")
+    assert "agua" in agua
+    assert "El Ingenio, San Fernando Viejo" in agua
+    assert "10 de diciembre de 2026, 8:00 a. m." in agua
+    assert "10 de diciembre de 2026, 6:00 p. m." in agua
+    assert "energía" in energia
+    assert "Granada" in energia
+    assert "12 de diciembre de 2026, 9:00 a. m." in energia
+    assert "12 de diciembre de 2026, 3:30 p. m." in energia
+
+
+def test_ca_04_1_la_lista_va_despues_del_formulario(publico):
+    """CA-04.1: la sección de cortes va después del formulario de suscripción (plan de F04)."""
+    sembrar(publico, corte("A1"))
+
+    html = publico.cliente.get("/").text
+
+    assert html.index('<form id="suscripcion">') < html.index("Próximos cortes")
+    assert html.index("Próximos cortes") < html.index('id="corte-A1"')
+
+
+def test_ca_04_1_marca_en_curso(publico):
+    """CA-04.1: un corte que ya empezó y no ha terminado aparece marcado "En curso"."""
+    sembrar(
+        publico,
+        corte("C1", inicio="2026-12-07T13:00:00Z", fin="2026-12-07T20:00:00Z"),
+        corte("A1"),
+    )
+
+    html = publico.cliente.get("/").text
+
+    assert "En curso" in tarjeta(html, "C1")
+    assert "En curso" not in tarjeta(html, "A1")
+
+
+def test_ca_04_1_no_muestra_cancelados_ni_terminados(publico):
+    """CA-04.1: los cortes cancelados y los que ya terminaron no aparecen."""
+    sembrar(
+        publico,
+        corte("D1", estado=CANCELADO),
+        corte("E1", inicio="2026-12-06T13:00:00Z", fin="2026-12-06T20:00:00Z"),
+        corte("A1"),
+    )
+
+    html = publico.cliente.get("/").text
+
+    assert tarjeta(html, "A1")
+    assert 'id="corte-D1"' not in html
+    assert 'id="corte-E1"' not in html
+
+
+def test_ca_04_1_corte_que_cruza_el_mes_sigue_en_la_lista(publico):
+    """CA-04.1 y la ventana de "Reglas": un corte que empezó el mes anterior y aún no termina
+    aparece (en curso). No aparecen los que empezaron antes del mes anterior ni los que
+    empiezan después del mes siguiente."""
+    sembrar(
+        publico,
+        corte("G1", inicio="2026-11-30T13:00:00Z", fin="2026-12-08T13:00:00Z", mes="2026-11"),
+        corte("H1", inicio="2026-10-30T13:00:00Z", fin="2026-12-30T13:00:00Z", mes="2026-10"),
+        corte("J1", inicio="2027-02-01T13:00:00Z", fin="2027-02-01T20:00:00Z", mes="2027-02"),
+    )
+
+    html = publico.cliente.get("/").text
+
+    assert "En curso" in tarjeta(html, "G1")
+    assert 'id="corte-H1"' not in html
+    assert 'id="corte-J1"' not in html
+
+
+def test_ca_04_2_sin_cortes_lo_dice_y_mantiene_el_formulario(publico):
+    """CA-04.2: sin cortes por mostrar, la página lo dice y el formulario de suscripción sigue."""
+    sembrar(publico, corte("D1", estado=CANCELADO))
+
+    respuesta = publico.cliente.get("/")
+
+    assert respuesta.status_code == 200
+    assert "No hay cortes programados" in respuesta.text
+    assert '<form id="suscripcion">' in respuesta.text
+    assert 'class="corte"' not in respuesta.text
+
+
+def test_ca_04_4_inicio_solo_consulta_por_mes(publico):
+    """CA-04.4: la lista sale de una Query al índice por-mes por cada mes de la ventana, nunca
+    de un Scan de avisacorte-cortes."""
+    espia = Espia(publico.dynamodb)
+    publico.app.state.cortes = Cortes(espia, TABLA_CORTES)
+
+    assert publico.cliente.get("/").status_code == 200
+
+    assert [nombre for nombre, _ in espia.operaciones] == ["query"] * 3
+    assert {p["IndexName"] for _, p in espia.operaciones} == {"por-mes"}
+    assert [p["ExpressionAttributeValues"][":mes"]["S"] for _, p in espia.operaciones] == [
+        "2026-11",
+        "2026-12",
+        "2027-01",
+    ]
+
+
+def test_ca_04_10_muestra_descripcion_y_fuente(publico):
+    """CA-04.10: cada corte muestra su descripción y, si tiene fuente, un enlace que abre en otra
+    pestaña sin pasar el referrer."""
+    sembrar(
+        publico,
+        corte(
+            "A1",
+            descripcion="Mantenimiento de la red de acueducto",
+            fuente_url="https://ejemplo.com/anuncio?id=7",
+        ),
+    )
+
+    tarjeta_a1 = tarjeta(publico.cliente.get("/").text, "A1")
+
+    assert "Mantenimiento de la red de acueducto" in tarjeta_a1
+    enlace = re.search(r"<a ([^>]*)>Ver anuncio original</a>", tarjeta_a1)
+    assert enlace
+    assert 'href="https://ejemplo.com/anuncio?id=7"' in enlace.group(1)
+    assert 'target="_blank"' in enlace.group(1)
+    assert 'rel="noopener noreferrer"' in enlace.group(1)
+
+
+def test_ca_04_10_sin_fuente_no_hay_enlace(publico):
+    """CA-04.10: sin fuente_url no hay enlace al anuncio."""
+    sembrar(publico, corte("A1"))
+
+    tarjeta_a1 = tarjeta(publico.cliente.get("/").text, "A1")
+
+    assert "Corte A1" in tarjeta_a1
+    assert "Ver anuncio original" not in tarjeta_a1
+
+
+def test_ca_04_10_la_descripcion_se_escapa(publico):
+    """CA-04.10: la descripción la escribe un administrador, pero se muestra escapada."""
+    sembrar(publico, corte("A1", descripcion='<script>alert("hola")</script>'))
+
+    html = publico.cliente.get("/").text
+
+    assert "&lt;script&gt;" in tarjeta(html, "A1")
+    assert '<script>alert("hola")' not in html

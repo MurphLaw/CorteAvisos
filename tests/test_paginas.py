@@ -247,9 +247,16 @@ def test_ca_01_13_inicio_muestra_el_formulario_con_todos_los_barrios(entorno):
     assert sorted(c["value"] for c in casillas) == sorted(BARRIOS_DEL_CATALOGO)
 
 
+def solo_el_formulario_de_suscripcion(html: str) -> str:
+    inicio = html.index('<form id="suscripcion">')
+    return html[inicio : html.index("</form>", inicio)]
+
+
 def test_ca_01_13_el_unico_texto_libre_es_el_correo(entorno):
-    """CA-01.13: no hay campo de texto libre para barrios: el único texto es el correo."""
-    formulario = controles(entorno.cliente.get("/").text)
+    """CA-01.13: el formulario no tiene campo de texto libre para barrios: el único texto es el
+    correo. Se revisa solo el formulario: la portada tiene también el selector de barrio de la
+    consulta pública (F04, CA-04.8), que no es texto libre."""
+    formulario = controles(solo_el_formulario_de_suscripcion(entorno.cliente.get("/").text))
 
     de_texto = [i for i in formulario.inputs if i.get("type") not in ("checkbox", "submit")]
     assert len(de_texto) == 1

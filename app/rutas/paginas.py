@@ -1,4 +1,4 @@
-"""Páginas públicas de F01: GET /, GET /confirmar y GET /baja (CA-01.7 a CA-01.10, CA-01.13)."""
+"""Páginas públicas: GET /, GET /confirmar y GET /baja (F01) y la consulta de cortes (F04)."""
 
 import logging
 from datetime import UTC, datetime
@@ -9,6 +9,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from app.cortes import TEXTO_SERVICIO, en_curso, proximos
+from app.fechas import mes_anterior_actual_y_siguiente, para_mostrar
 from app.logs import enmascarar
 from app.rutas.errores import describir_error
 from app.rutas.suscripciones import MAXIMO_BARRIOS
@@ -34,15 +36,46 @@ def _no_disponible(request: Request, error: Exception) -> HTMLResponse:
     return _pagina(request, "servicio_no_disponible.html", 503)
 
 
+def _proximos_cortes(request: Request, barrio: str | None = None) -> list[dict]:
+    """Filas de la consulta pública (CA-04.1, CA-04.4, CA-04.10): una Query por-mes por cada mes
+    de la ventana y el filtro en memoria. Los errores de DynamoDB se propagan."""
+    estado = request.app.state
+    ahora = estado.reloj()
+    cortes = estado.cortes.de_los_meses(mes_anterior_actual_y_siguiente(ahora))
+    return [
+        {
+            "corte_id": corte.corte_id,
+            "servicio": TEXTO_SERVICIO[corte.servicio],
+            "barrios": ", ".join(estado.catalogo.nombres(corte.barrios)),
+            "inicio": para_mostrar(corte.inicio),
+            "fin": para_mostrar(corte.fin),
+            "en_curso": en_curso(corte, ahora),
+            "descripcion": corte.descripcion,
+            "fuente_url": corte.fuente_url,
+        }
+        for corte in proximos(cortes, ahora, barrio)
+    ]
+
+
 @router.get("/", response_class=HTMLResponse)
 def inicio(request: Request) -> HTMLResponse:
-    """Formulario de suscripción (CA-01.13). F04 agrega aquí los próximos cortes."""
+    """Formulario de suscripción (CA-01.13) y, después, los próximos cortes (CA-04.1)."""
     try:
         comunas = request.app.state.catalogo.por_comuna()
+        cortes = _proximos_cortes(request)
     except ERRORES_DE_AWS as error:
         return _no_disponible(request, error)
     horas = request.app.state.settings.horas_recordatorio
-    return _pagina(request, "inicio.html", 200, comunas=comunas, maximo=MAXIMO_BARRIOS, horas=horas)
+    return _pagina(
+        request,
+        "inicio.html",
+        200,
+        comunas=comunas,
+        maximo=MAXIMO_BARRIOS,
+        horas=horas,
+        cortes=cortes,
+        vacio="No hay cortes programados.",
+    )
 
 
 # token es opcional: si falta, se muestra la página de enlace inválido y no el 422 de FastAPI.

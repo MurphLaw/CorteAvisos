@@ -27,7 +27,7 @@ Correcciones tras el primer `/verificar` (decisión 5 de la spec):
   - trazabilidad del plan y del roadmap, y "(pendiente X-11)" donde se cita el ADR-0006.
 
 - [x] **F01-T11** · Carlos · (infra) · Tablas y parámetro `SecureString` `/avisacorte/clave-tokens` → I03 (CA-I03.2, CA-I03.3), tarea S2-04
-- [ ] **F01-T12** · Carlos · (infra) · Rol de la tarea web con `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro, y escritura en `avisacorte-suscripciones` y en la cola → I03 (CA-I03.12), tarea S4-01. Pasos: `infra/consola/S4-01-a-roles-web.md`
+- [x] **F01-T12** · Carlos · (infra) · Rol de la tarea web con `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro, y escritura en `avisacorte-suscripciones` y en la cola → I03 (CA-I03.12), tarea S4-01. Pasos: `infra/consola/S4-01-a-roles-web.md`
 
 Verificación manual de F01-T10 (2026-12-06, Docker 29.7.2, catálogo real, procedimiento en `README.md`):
 

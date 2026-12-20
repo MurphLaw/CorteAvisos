@@ -64,6 +64,14 @@ def mes_actual_y_siguiente(ahora: datetime) -> list[str]:
     return [actual.strftime("%Y-%m"), f"{anio:04d}-{mes:02d}"]
 
 
+def mes_anterior_actual_y_siguiente(ahora: datetime) -> list[str]:
+    """Meses (YYYY-MM, en UTC) de la consulta pública (F04, CA-04.4). Incluye el anterior porque
+    un corte que empezó el mes pasado puede seguir en curso."""
+    actual = ahora.astimezone(UTC)
+    indice = actual.year * 12 + actual.month - 1
+    return [f"{i // 12:04d}-{i % 12 + 1:02d}" for i in (indice - 1, indice, indice + 1)]
+
+
 def para_formulario(texto_utc: str) -> str:
     """Valor de un campo datetime-local en hora de Colombia: '2026-12-10T08:00'."""
     return desde_texto_utc(texto_utc).astimezone(HORA_COLOMBIA).strftime("%Y-%m-%dT%H:%M")

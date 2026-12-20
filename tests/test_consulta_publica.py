@@ -1,10 +1,12 @@
 """Consulta pública de cortes: GET / y GET /cortes (F04)."""
 
+import logging
 import re
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 
 import pytest
+from botocore.exceptions import EndpointConnectionError
 
 from app.cortes import (
     CANCELADO,
@@ -490,3 +492,50 @@ def test_ca_04_8_barrio_desconocido_tambien_tiene_selector(publico):
     assert [valor for valor, _, _ in leido.opciones] == OPCIONES_POR_COMUNA
     assert not any(elegida for _, _, elegida in leido.opciones)
     assert ("/", "Ver todos los cortes") in leido.enlaces
+
+
+# CA-04.9: 503 si falla DynamoDB
+
+NO_DISPONIBLE = "Intenta de nuevo en unos minutos"  # Página de 503 de F01 (CA-01.17).
+RUTAS_PUBLICAS = [("/", {}), ("/cortes", {"barrio": "el-ingenio"})]
+
+
+def errores_del_log(caplog) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+
+
+@pytest.mark.parametrize(("ruta", "params"), RUTAS_PUBLICAS, ids=["inicio", "cortes"])
+def test_ca_04_9_sin_tabla_de_cortes_da_503(publico, caplog, ruta, params):
+    """CA-04.9: si falla la lectura de cortes, 503 con la página de F01, y el log registra la
+    ruta y el error, pero no la query string."""
+    publico.dynamodb.delete_table(TableName=TABLA_CORTES)
+    caplog.set_level(logging.INFO)
+
+    respuesta = publico.cliente.get(ruta, params=params)
+
+    assert respuesta.status_code == 503
+    assert respuesta.headers["content-type"].startswith("text/html")
+    assert NO_DISPONIBLE in respuesta.text
+    errores = errores_del_log(caplog)
+    assert errores and ruta in errores[0] and "Query" in errores[0]
+    # httpx es el cliente de las pruebas, no la app (igual que en CA-01.17).
+    de_la_app = " ".join(r.getMessage() for r in caplog.records if r.name != "httpx")
+    assert "barrio=" not in de_la_app
+
+
+@pytest.mark.parametrize(("ruta", "params"), RUTAS_PUBLICAS, ids=["inicio", "cortes"])
+def test_ca_04_9_sin_conexion_a_dynamodb_da_503(publico, monkeypatch, caplog, ruta, params):
+    """CA-04.9: también si DynamoDB no responde (BotoCoreError, el fallo típico en Fargate)."""
+
+    def sin_conexion(*args, **kwargs):
+        raise EndpointConnectionError(endpoint_url="https://dynamodb.us-east-1.amazonaws.com")
+
+    monkeypatch.setattr(publico.app.state.cortes, "de_los_meses", sin_conexion)
+    caplog.set_level(logging.INFO)
+
+    respuesta = publico.cliente.get(ruta, params=params)
+
+    assert respuesta.status_code == 503
+    assert NO_DISPONIBLE in respuesta.text
+    errores = errores_del_log(caplog)
+    assert errores and "EndpointConnectionError" in errores[0]

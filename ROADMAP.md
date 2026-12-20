@@ -18,7 +18,7 @@ Hitos:
 - [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
 - [ ] **S1-05** · Carlos · Verificar `cortes.demride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
-- [ ] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
+- [x] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
 - [x] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 17 tareas) · ref: specs/features/F00-fundaciones/tasks.md
 - [ ] **S1-10** · Carlos y Sam · Decidir la herramienta de infraestructura y aceptar o ajustar el ADR-0004 · ref: specs/decisiones/ADR-0004-terraform.md
@@ -206,3 +206,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · S1-02 · Sam confirma que el usuario `carlos` existe y que corrió `crear-usuario-carlos.sh` desde su usuario administrador. Si el script se corrió con el subdominio de ejemplo, se vuelve a correr con `SUBDOMINIO=cortes.demride-demo.com` (actualiza `avisacorte-barandas` sin cambiar la contraseña).
 - 2026-12-20 · X-02 · Subdominio `cortes.demride-demo.com`: reemplaza a `cortes.tu-dominio.com` en specs, guías de consola, `infra/iam/`, `CLAUDE.md`, `ROADMAP.md` y el script de inicio de sesión. Las pruebas conservan el dominio de ejemplo. Sigue abierto el nombre definitivo de la app.
 - 2026-12-20 · X-11 · La skill `/verificar` ya no marca el `Scan` del catálogo como pendiente de Carlos: el ADR-0006 está aceptado.
+- 2026-12-20 · S1-07 · Cerrada: las cuatro specs F01–F04 están aprobadas por Sam, que aprueba las specs de código (constitución §10): F01 (2026-12-06), F02 (2026-12-07), F03 (2026-12-13) y F04 (2026-12-20, ya "Implementada"); sin preguntas abiertas.

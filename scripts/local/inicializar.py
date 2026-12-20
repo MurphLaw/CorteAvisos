@@ -1,6 +1,7 @@
 """Crea las tablas locales de DynamoDB y carga el catálogo de barrios. Solo para APP_ENV=local.
 
-En AWS las tablas las crea Terraform (I03); este script nunca debe tocar la cuenta real.
+En AWS las tablas las crea Carlos en la consola (S2-04) y el catálogo se carga con
+scripts/cargar_barrios.py (F05); este script nunca debe tocar la cuenta real.
 """
 
 import argparse
@@ -94,7 +95,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     settings = Settings()
     if settings.app_env != "local":
-        sys.exit("Este script solo corre con APP_ENV=local; en AWS las tablas las crea I03.")
+        sys.exit(
+            "Este script solo corre con APP_ENV=local. En AWS las tablas se crean en la consola "
+            "(S2-04) y el catálogo se carga con scripts/cargar_barrios.py (F05)."
+        )
     try:
         inicializar(cliente_dynamodb(settings), settings, args.csv)
     except ErrorCatalogo as error:

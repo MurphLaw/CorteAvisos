@@ -89,7 +89,7 @@ AWS se simula con moto (`dynamodb`, `sqs`, `ssm`). La app se prueba con `TestCli
 
 - **Dos copias del módulo de tokens.** Pueden separarse sin que nadie lo note. Para evitarlo, F03 agrega la copia en `lambda/notificador/tokens.py` y una prueba que firma con una copia y verifica con la otra. Queda anotado en "Faltantes" (X-09).
 - **Consistencia del índice `por-email`.** Los índices secundarios globales son eventualmente consistentes. Si alguien se suscribe y se da de baja en el mismo segundo, `/baja` puede no ver la suscripción recién creada. Se acepta en el prototipo, porque abrir el enlace otra vez la borra.
-- **`Scan` del catálogo.** Contradecía ADR-0002. Lo autoriza el ADR-0006, aceptado por Sam y pendiente de Carlos (X-11).
+- **`Scan` del catálogo.** Contradecía ADR-0002. Lo autoriza el ADR-0006, aceptado por Sam y por Carlos (2026-12-20).
 - **Catálogo en memoria.** Si se recarga la tabla con el servicio corriendo, cada tarea sigue con su copia hasta reiniciar. Se acepta: el catálogo casi nunca cambia, y un despliegue reinicia las tareas.
 - **Carga del catálogo en AWS.** `scripts/local/inicializar.py` se niega a correr fuera de local, y ninguna tarea carga `barrios.csv` en la tabla real. Sin catálogo, el formulario sale vacío en la demo. Queda en "Faltantes" (X-10), para decidirlo con Carlos: ¿Terraform con `aws_dynamodb_table_item`, o un script de carga para `prod`?
 - **Log de acceso.** El filtro cubre el log de uvicorn. Si en I05 se activan los logs de acceso del ALB, también guardarán la query string con el token.

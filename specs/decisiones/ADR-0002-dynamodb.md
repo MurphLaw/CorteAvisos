@@ -17,4 +17,4 @@ Tres tablas de DynamoDB en modo on-demand, con el diseño de `specs/02-arquitect
 ## Consecuencias
 
 - Costo de centavos al volumen del prototipo.
-- Las consultas se diseñan por clave e índice; un `Scan` en código de producción es un error. Única excepción: el catálogo de barrios, una vez por proceso (ADR-0006, pendiente del visto bueno de Carlos en X-11).
+- Las consultas se diseñan por clave e índice; un `Scan` en código de producción es un error. Única excepción: el catálogo de barrios, una vez por proceso (ADR-0006, aceptado por Sam y por Carlos).

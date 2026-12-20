@@ -74,7 +74,7 @@ def test_ca_00_11_script_con_csv_invalido_termina_con_error(tmp_path):
 
 
 def test_ca_00_9_script_se_niega_a_correr_fuera_de_local(monkeypatch):
-    """CA-00.9: el script es solo para el entorno local; en prod las tablas las crea I03."""
+    """CA-00.9: el script es solo para el entorno local; en AWS las tablas se crean en S2-04."""
     monkeypatch.setenv("APP_ENV", "prod")
     monkeypatch.setenv("COLA_AVISOS_URL", "https://sqs.us-east-1.amazonaws.com/123456789012/x")
     monkeypatch.setenv("SCHEDULER_ROL_ARN", "arn:aws:iam::123456789012:role/avisacorte/x")

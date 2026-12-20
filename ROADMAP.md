@@ -36,7 +36,7 @@ Hitos:
 
 - [ ] **S3-01** · Sam · `/implementar` F02: panel de cortes y horarios de recordatorio (13 tareas de código, F02-T01 a F02-T10 y F02-T15 a F02-T17, y 4 de Carlos, F02-T11 a F02-T14) · ref: specs/features/F02-cortes-admin/tasks.md
 - [ ] **S3-02** · Sam · `/implementar` F03: Lambda notificador con fan-out (10 tareas de código, F03-T01 a F03-T10, 3 de Carlos, F03-T11 a F03-T13, y la verificación en AWS, F03-T14) · ref: specs/features/F03-notificaciones/tasks.md
-- [ ] **S3-03** · Sam · `/implementar` F04: consulta pública (5 tareas de código, F04-T01 a F04-T05, la verificación manual F04-T06 y la de carga F04-T07 con I05; `/health` ya existe) · ref: specs/features/F04-consulta-publica/tasks.md
+- [x] **S3-03** · Sam · `/implementar` F04: consulta pública (5 tareas de código, F04-T01 a F04-T05, la verificación manual F04-T06 y la de carga F04-T07 con I05, que sigue en S5-03; `/health` ya existe) · ref: specs/features/F04-consulta-publica/tasks.md
 - [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md
 - [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.demride-demo.com` validado en Route 53 · ref: specs/infra/I02-dominio-y-correo.md
 
@@ -77,9 +77,10 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 - [x] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda. Hecho en F03-T01 y F03-T04 · ref: specs/features/F01-suscripcion/plan.md
-- [ ] **X-11** · Carlos · Revisar y aceptar el ADR-0006 (`Scan` del catálogo, una vez por proceso) y los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
+- [ ] **X-11** · Carlos · ADR-0006 (`Scan` del catálogo, una vez por proceso) aceptado por Carlos el 2026-12-20. Falta revisar y aceptar los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
 - [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada y planificada (S2-05) · ref: specs/features/F05-carga-del-catalogo/tasks.md
-- [ ] **X-12** · Sam · `scripts/local/inicializar.py` todavía dice que en AWS las tablas las crea Terraform (I03), pero hoy las crea Carlos en la consola (S2-04). F05 no podía cambiarlo (fuera de alcance de su spec): corregir el docstring y el mensaje de salida en un cambio aparte · ref: specs/features/F05-carga-del-catalogo/spec.md
+- [x] **X-12** · Sam · `scripts/local/inicializar.py` todavía dice que en AWS las tablas las crea Terraform (I03), pero hoy las crea Carlos en la consola (S2-04). F05 no podía cambiarlo (fuera de alcance de su spec): corregir el docstring y el mensaje de salida en un cambio aparte · ref: specs/features/F05-carga-del-catalogo/spec.md
+- [ ] **X-13** · Sam · F05, cambios de spec que esperan `/especificar`: 1) una ruta de CSV inexistente o un archivo que no está en UTF-8 terminan con una traza de Python en lugar de un mensaje; 2) fijar en la spec la regla ya implementada: si un lote sigue incompleto tras 5 reintentos, el script se detiene y "Faltaron N" cuenta lo pendiente más lo no enviado · ref: specs/features/F05-carga-del-catalogo/spec.md
 
 ## Bitácora
 

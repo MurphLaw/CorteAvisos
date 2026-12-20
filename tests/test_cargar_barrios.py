@@ -21,6 +21,10 @@ ARCHIVOS_CLOUDSHELL = [
     RAIZ / "scripts" / "cargar_barrios.py",
 ]
 PERMITIDOS = {"boto3", "botocore"}
+# sys.stdlib_module_names es la de Python 3.12 (la de las pruebas); se quitan los módulos que
+# llegaron después de 3.9 y no existen en CloudShell.
+POSTERIORES_A_3_9 = {"tomllib"}  # 3.11
+BIBLIOTECA_3_9 = sys.stdlib_module_names - POSTERIORES_A_3_9
 PROPIOS = {"scripts.datos.catalogo"}
 MUESTRA = RAIZ / "tests" / "datos" / "barrios_muestra.csv"
 TABLA = "avisacorte-barrios"
@@ -53,7 +57,7 @@ def test_ca_05_6_solo_biblioteca_estandar_y_boto3(archivo):
 
     for modulo in modulos_importados(arbol):
         raiz = modulo.split(".")[0]
-        assert raiz in sys.stdlib_module_names or raiz in PERMITIDOS or modulo in PROPIOS, modulo
+        assert raiz in BIBLIOTECA_3_9 or raiz in PERMITIDOS or modulo in PROPIOS, modulo
 
 
 def anotaciones(arbol: ast.AST):
@@ -95,13 +99,15 @@ VALIDA = "san-fernando-viejo,1910,San Fernando Viejo,19,barrio"
 
 @pytest.fixture
 def sin_aws_ni_preguntas(monkeypatch):
-    """Falla si el script crea un cliente de AWS o pregunta algo."""
+    """Falla si el script crea un cliente de AWS. Devuelve una `entrada` que falla si el script
+    pregunta algo: se pasa a main(), porque main() toma input al definirse y reemplazar
+    builtins.input no tendría efecto."""
 
     def prohibido(*args, **kwargs):
         raise AssertionError("no debía llegar a AWS ni pedir confirmación")
 
     monkeypatch.setattr(boto3, "client", prohibido)
-    monkeypatch.setattr("builtins.input", prohibido)
+    return prohibido
 
 
 @pytest.mark.parametrize(
@@ -136,7 +142,7 @@ def test_ca_05_3_csv_invalido_termina_con_fila_y_motivo(
     csv.write_text(contenido, encoding="utf-8")
 
     with pytest.raises(SystemExit, match=motivo) as salida:
-        cargar_barrios.main([str(csv)])
+        cargar_barrios.main([str(csv)], entrada=sin_aws_ni_preguntas)
 
     # sys.exit con un texto termina con código 1 y escribe el texto en stderr.
     assert isinstance(salida.value.code, str)

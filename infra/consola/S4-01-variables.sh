@@ -13,8 +13,8 @@ _valor() {
 }
 
 export AWS_DEFAULT_REGION=us-east-1
-SUBDOMINIO=cortes.demride-demo.com
-ZONA_RAIZ=demride-demo.com
+SUBDOMINIO=cortes.femride-demo.com
+ZONA_RAIZ=femride-demo.com
 
 CUENTA="$(_valor aws sts get-caller-identity --query Account --output text)"
 

@@ -72,7 +72,7 @@ CLIENTE="$(aws cognito-idp create-user-pool-client \
   --allowed-o-auth-flows code \
   --allowed-o-auth-scopes openid email \
   --supported-identity-providers COGNITO \
-  --callback-urls https://cortes.demride-demo.com/oauth2/idpresponse \
+  --callback-urls https://cortes.femride-demo.com/oauth2/idpresponse \
   --prevent-user-existence-errors ENABLED \
   --query UserPoolClient.ClientId --output text)"
 echo "$CLIENTE"
@@ -119,10 +119,10 @@ Cognito envía la invitación desde `no-reply@verificationemail.com`, con la con
 3. **Login de prueba, que además fija las contraseñas definitivas.** Arma la dirección de login:
 
    ```bash
-   echo "https://${DOMINIO}.auth.us-east-1.amazoncognito.com/login?client_id=${CLIENTE}&response_type=code&scope=openid+email&redirect_uri=https://cortes.demride-demo.com/oauth2/idpresponse"
+   echo "https://${DOMINIO}.auth.us-east-1.amazoncognito.com/login?client_id=${CLIENTE}&response_type=code&scope=openid+email&redirect_uri=https://cortes.femride-demo.com/oauth2/idpresponse"
    ```
 
-   Ábrela en el navegador y entra con tu correo y la contraseña temporal. Cognito pide una contraseña nueva y después te manda a `https://cortes.demride-demo.com/oauth2/idpresponse?code=…`.
+   Ábrela en el navegador y entra con tu correo y la contraseña temporal. Cognito pide una contraseña nueva y después te manda a `https://cortes.femride-demo.com/oauth2/idpresponse?code=…`.
    - **Que esa página no cargue es lo esperado**: todavía no existe el ALB (S4-01).
    - Lo que importa es que la barra de direcciones muestre `?code=`: el login funcionó.
 

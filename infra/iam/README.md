@@ -21,7 +21,7 @@ Carlos administra la infraestructura de AvisaCorte con un usuario IAM propio. Ti
 3. Abre AWS CloudShell en `us-east-1`, clona el repositorio y ejecuta:
 
    ```bash
-   SUBDOMINIO=cortes.demride-demo.com bash infra/iam/crear-usuario-carlos.sh
+   SUBDOMINIO=cortes.femride-demo.com bash infra/iam/crear-usuario-carlos.sh
    ```
 
    La primera línea de la salida dice qué subdominio quedó permitido. Si lo corriste antes con otro valor, vuelve a correrlo con este: actualiza la política `avisacorte-barandas` y no cambia la contraseña de Carlos.
@@ -35,8 +35,8 @@ Carlos administra la infraestructura de AvisaCorte con un usuario IAM propio. Ti
 3. Comprueba las barandas (criterio CA-I01 de I01):
    - Abrir la consola de Lightsail: debe negarse.
    - Crear una tabla de DynamoDB en `us-east-2`: debe negarse.
-   - Crear un registro TXT `prueba.demride-demo.com` en Route 53: debe negarse.
-   - Crear y luego borrar un registro TXT `prueba.cortes.demride-demo.com`: debe funcionar.
+   - Crear un registro TXT `prueba.femride-demo.com` en Route 53: debe negarse.
+   - Crear y luego borrar un registro TXT `prueba.cortes.femride-demo.com`: debe funcionar.
 4. Marca S1-03 en `ROADMAP.md`.
 
 ## Línea de comandos

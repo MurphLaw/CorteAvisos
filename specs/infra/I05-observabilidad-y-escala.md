@@ -1,6 +1,6 @@
 # I05 · Observabilidad y escalabilidad
 
-Estado: Borrador · Responsable: Carlos (CloudWatch y autoscaling), Sam (prueba de carga) · Semana 5
+Estado: Aprobada · Responsable: Carlos (CloudWatch y autoscaling), Sam (prueba de carga) · Semana 5
 
 ## Para qué sirve
 
@@ -19,3 +19,9 @@ Produce la evidencia de los puntos 4 y 5 del objetivo final: el servicio escala 
 - **CA-I05.3** Dashboard `avisacorte` con: latencia p95 y peticiones del ALB, CPU y memoria del servicio, tareas en ejecución, mensajes en la cola y la DLQ, errores de la Lambda.
 - **CA-I05.4** Container Insights encendido solo durante las semanas 5 y 6 (para `RunningTaskCount`), y apagado al terminar.
 - **CA-I05.5** Script de Locust en `tests/carga/` con usuarios que visitan `GET /` y `GET /cortes?barrio=…`. Una corrida de 10 minutos con 50 usuarios muestra el servicio pasando de 1 a 3 o más tareas. La corrida queda grabada en video.
+
+## Estado (2026-12-20)
+
+- Cumplidos: CA-I05.1 (S5-01), CA-I05.2 y CA-I05.3 (S5-02), con las guías `infra/consola/S5-01-autoscaling.md` y `infra/consola/S5-02-alarmas-y-dashboard.md`.
+- En curso: CA-I05.4. Container Insights está encendido desde el 2026-12-20; se cumple al apagarlo en S6-03.
+- Pendiente: CA-I05.5 (Locust y video, S5-03, Sam).

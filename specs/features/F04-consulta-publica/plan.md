@@ -35,8 +35,8 @@ F04 reutiliza lo que ya existe: la lectura por el índice `por-mes` de F02 (`Cor
 | --- | --- | --- | --- | --- |
 | Tabla `avisacorte-cortes` con índice `por-mes` | I03 (CA-I03.2), F02-T11, guía S2-04 | Carlos | S2-04 pendiente | Solo la corrida en AWS, no el código |
 | Servicio web detrás del ALB, con health check en `/health` | I03, S4-01 | Carlos | Pendiente | F04-T07 |
-| Autoscaling, alarmas y dashboard | I05, S5-01 y S5-02 | Carlos | Pendiente; I05 en Borrador | F04-T07 |
-| Script de Locust en `tests/carga/` | I05 (CA-I05.5), S5-03 | Sam | Pendiente; I05 en Borrador (la aprueba Carlos) | F04-T07 |
+| Autoscaling, alarmas y dashboard | I05, S5-01 y S5-02 | Carlos | Hecho (2026-12-20) | F04-T07 |
+| Script de Locust en `tests/carga/` | I05 (CA-I05.5), S5-03 | Sam | Pendiente; I05 aprobada | F04-T07 |
 
 F04-T01 a F04-T06 se hacen y se prueban en local con moto y `docker compose`, sin AWS. No hay tareas nuevas de Carlos: F04 usa la tabla de F02-T11 y el servicio de S4-01.
 

@@ -50,7 +50,7 @@ Si a los 10 minutos no pasó de 1 o 2 tareas, repite con más usuarios (`-u 100`
    - el p95 máximo del ALB;
    - el número máximo de tareas;
    - si hubo errores 5xx.
-3. Guarda el video fuera del repositorio, donde lo encuentre el equipo para la presentación.
+3. El video va en `evidencia/`. El repositorio es público: antes de subirlo, desenfoca el ID de la cuenta, que la consola de AWS muestra arriba a la derecha.
 4. Marca S5-03 en `ROADMAP.md`.
 
 Costo: cada tarea extra cuesta unos USD 0,01 por hora mientras existe. Las lecturas de DynamoDB de 10 minutos de carga cuestan centavos.

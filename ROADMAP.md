@@ -14,9 +14,9 @@ Hitos:
 
 - [ ] **S1-01** · Sam · Activar MFA en root y el acceso de usuarios IAM a la facturación · ref: specs/infra/I01-cuenta-y-accesos.md
 - [x] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
-- [ ] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
+- [x] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
 - [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-05** · Carlos · Verificar `cortes.demride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md
+- [ ] **S1-05** · Carlos · Verificar `cortes.demride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md (bloqueada: pasos de la guía hechos el 2026-12-20; falta la confirmación de SES)
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [x] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
@@ -29,15 +29,15 @@ Hitos:
 - [x] **S2-02** · Sam · `ci.yml` (pruebas e imagen en cada PR), `deploy.yml` conectado (pruebas y Lambda; web apagada hasta S4-01) e imagen sin root con `--proxy-headers` (X-06): I04-T01 a I04-T06 · ref: specs/infra/I04-tasks.md
 - [x] **S4-02** · Carlos · Proveedor OIDC de GitHub y rol `avisacorte-despliegue` (adelantada a la semana 2 por Sam, 2026-12-14): I04-T07, pasos en `infra/consola/S4-02-rol-despliegue.md` · ref: specs/infra/I04-tasks.md
 - [ ] **S2-03** · Carlos · Explorar DynamoDB y SSM en la consola, y validar el modelo de datos con Sam · ref: specs/02-arquitectura.md
-- [ ] **S2-04** · Carlos · Tablas e índices, parámetro de la clave de tokens y carga del catálogo, en consola y CloudShell (pasos en `infra/consola/S2-04-tablas-y-clave.md`; bucket de estado postergado, ajuste al ADR-0004) · ref: specs/infra/I03-plataforma-de-la-app.md
-- [ ] **S2-05** · Sam · `/implementar` F05: script de carga del catálogo en AWS (6 tareas de código, F05-T01 a F05-T06), y la carga en CloudShell de Carlos (F05-T07, con S2-04) y la verificación del formulario (F05-T08, después de S4-01) · ref: specs/features/F05-carga-del-catalogo/tasks.md
+- [x] **S2-04** · Carlos · Tablas e índices, parámetro de la clave de tokens y carga del catálogo, en consola y CloudShell (pasos en `infra/consola/S2-04-tablas-y-clave.md`; bucket de estado postergado, ajuste al ADR-0004) · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **S2-05** · Sam · `/implementar` F05: script de carga del catálogo en AWS (6 tareas de código, F05-T01 a F05-T06), y la carga en CloudShell de Carlos (F05-T07, con S2-04) y la verificación del formulario (F05-T08, después de S4-01) · ref: specs/features/F05-carga-del-catalogo/tasks.md. Avance (2026-12-20): F05-T01 a F05-T07 hechas; falta F05-T08
 
 ## Semana 3 · Cortes y avisos (30 nov–6 dic)
 
 - [ ] **S3-01** · Sam · `/implementar` F02: panel de cortes y horarios de recordatorio (13 tareas de código, F02-T01 a F02-T10 y F02-T15 a F02-T17, y 4 de Carlos, F02-T11 a F02-T14) · ref: specs/features/F02-cortes-admin/tasks.md
 - [ ] **S3-02** · Sam · `/implementar` F03: Lambda notificador con fan-out (10 tareas de código, F03-T01 a F03-T10, 3 de Carlos, F03-T11 a F03-T13, y la verificación en AWS, F03-T14) · ref: specs/features/F03-notificaciones/tasks.md
 - [x] **S3-03** · Sam · `/implementar` F04: consulta pública (5 tareas de código, F04-T01 a F04-T05, la verificación manual F04-T06 y la de carga F04-T07 con I05, que sigue en S5-03; `/health` ya existe) · ref: specs/features/F04-consulta-publica/tasks.md
-- [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md
+- [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md. Avance (2026-12-20): cola, DLQ, Lambda y su rol creados en consola y CloudShell (F03-T11 con el plan B de concurrencia, F03-T12); faltan ECR, Scheduler y Cognito
 - [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.demride-demo.com` validado en Route 53 · ref: specs/infra/I02-dominio-y-correo.md
 
 ## Semana 4 · Despliegue en AWS (7–13 dic)
@@ -78,7 +78,7 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 - [x] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda. Hecho en F03-T01 y F03-T04 · ref: specs/features/F01-suscripcion/plan.md
 - [ ] **X-11** · Carlos · ADR-0006 (`Scan` del catálogo, una vez por proceso) aceptado por Carlos el 2026-12-20. Falta revisar y aceptar los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
-- [ ] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada y planificada (S2-05) · ref: specs/features/F05-carga-del-catalogo/tasks.md
+- [x] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada y planificada (S2-05) · ref: specs/features/F05-carga-del-catalogo/tasks.md
 - [x] **X-12** · Sam · `scripts/local/inicializar.py` todavía dice que en AWS las tablas las crea Terraform (I03), pero hoy las crea Carlos en la consola (S2-04). F05 no podía cambiarlo (fuera de alcance de su spec): corregir el docstring y el mensaje de salida en un cambio aparte · ref: specs/features/F05-carga-del-catalogo/spec.md
 - [ ] **X-13** · Sam · F05, cambios de spec que esperan `/especificar`: 1) una ruta de CSV inexistente o un archivo que no está en UTF-8 terminan con una traza de Python en lugar de un mensaje; 2) fijar en la spec la regla ya implementada: si un lote sigue incompleto tras 5 reintentos, el script se detiene y "Faltaron N" cuenta lo pendiente más lo no enviado · ref: specs/features/F05-carga-del-catalogo/spec.md
 
@@ -206,4 +206,7 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · S1-02 · Sam confirma que el usuario `carlos` existe y que corrió `crear-usuario-carlos.sh` desde su usuario administrador. Si el script se corrió con el subdominio de ejemplo, se vuelve a correr con `SUBDOMINIO=cortes.demride-demo.com` (actualiza `avisacorte-barandas` sin cambiar la contraseña).
 - 2026-12-20 · X-02 · Subdominio `cortes.demride-demo.com`: reemplaza a `cortes.tu-dominio.com` en specs, guías de consola, `infra/iam/`, `CLAUDE.md`, `ROADMAP.md` y el script de inicio de sesión. Las pruebas conservan el dominio de ejemplo. Sigue abierto el nombre definitivo de la app.
 - 2026-12-20 · X-11 · La skill `/verificar` ya no marca el `Scan` del catálogo como pendiente de Carlos: el ADR-0006 está aceptado.
-- 2026-12-20 · S1-07 · Cerrada: las cuatro specs F01–F04 están aprobadas por Sam, que aprueba las specs de código (constitución §10): F01 (2026-12-06), F02 (2026-12-07), F03 (2026-12-13) y F04 (2026-12-20, ya "Implementada"); sin preguntas abiertas.
+- 2026-12-20 · S1-03 · Carlos validó su primer ingreso (contraseña, MFA y barandas) con `infra/iam/README.md`.
+- 2026-12-20 · S2-04 · Carlos creó en consola y CloudShell las tres tablas, sus índices y la clave de tokens, y cargó el catálogo (F01-T11, F02-T11, F05-T07, X-10), validado con la guía `infra/consola/S2-04-tablas-y-clave.md`. El catálogo quedó cargado antes de crear el servicio web, como pide ADR-0006.
+- 2026-12-20 · F03-T12 y F03-T11 · Carlos creó el rol `avisacorte-notificador`, la cola, la DLQ, el grupo de logs y la Lambda, validados con sus guías. La cuenta no deja reservar concurrencia: tiene el límite de 10 ejecuciones de las cuentas nuevas. Se usó el plan B de la guía: sin concurrencia reservada, máximo 2 en el disparador y `CORREOS_POR_SEGUNDO=0.5`. CA-I03.6, F03 (CA-03.12, nota de concurrencia y decisión 8) y `02-arquitectura.md` lo admiten ahora como alternativa. El plan B de la guía agrega timeout de 60 s y visibilidad de 6 minutos para dejar margen. La evidencia es la validación de Carlos con las guías.
+- 2026-12-20 · S1-05 · Pasos de la guía F03-T13 hechos; queda en espera de la confirmación de SES.

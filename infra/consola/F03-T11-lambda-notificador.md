@@ -86,7 +86,8 @@ Si la Lambda crea su grupo de logs sola, lo crea sin vencimiento. Por eso se cre
    - no reserves concurrencia;
    - en el paso 6 pon **Maximum concurrency: 2** (el mínimo que acepta);
    - cambia `CORREOS_POR_SEGUNDO` a `0.5`, para que dos copias juntas sigan en 1 correo por segundo;
-   - avísale a Sam: es un ajuste a CA-I03.6 que hay que anotar en la spec. Si quieres, pide en **Service Quotas → AWS Lambda → Concurrent executions** subir el límite, aunque tarda días.
+   - sube el timeout (paso 4.7) a **1 min 0 sec** y la visibilidad de la cola (paso 2.2) a **6 minutes**. A medio correo por segundo, un lote de 10 tarda unos 20 segundos, y si pasa del timeout el lote entero vuelve a la cola y se repiten correos. La visibilidad sigue siendo 6 veces el timeout (CA-I03.5);
+   - anótalo en F03-T11: CA-I03.6 ya admite este plan B. Si quieres, pide en **Service Quotas → AWS Lambda → Concurrent executions** subir el límite, aunque tarda días.
 10. **Code → Runtime settings → Edit → Handler**: `notificador.handler.handler`. Guarda.
 11. **Configuration → Tags**: `proyecto` = `avisacorte` y `responsable` = `carlos`.
 

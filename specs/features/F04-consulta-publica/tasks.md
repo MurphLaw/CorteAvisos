@@ -12,5 +12,5 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 
 Bloqueos:
 
-- F04-T07 necesita el servicio web (S4-01, Carlos), su despliegue (S4-03, Sam), el autoscaling y el dashboard (S5-01 y S5-02, Carlos) y el script de Locust (S5-03, Sam; I05 en Borrador, la aprueba Carlos). Para que la lista tenga datos, también la tabla `avisacorte-cortes` (S2-04, F02-T11).
+- F04-T07 necesita el servicio web (S4-01, Carlos), su despliegue (S4-03, Sam), el autoscaling y el dashboard (S5-01 y S5-02, Carlos) y el script de Locust (S5-03, Sam; I05 aprobada). Para que la lista tenga datos, también la tabla `avisacorte-cortes` (S2-04, F02-T11).
 - Ninguna de F04-T01 a F04-T06 necesita AWS.

@@ -1,6 +1,6 @@
 # I05 · Observabilidad y escalabilidad
 
-Estado: Borrador · Responsable: Carlos (CloudWatch y autoscaling), Sam (prueba de carga) · Semana 5
+Estado: Aprobada · Responsable: Carlos (CloudWatch y autoscaling), Sam (prueba de carga) · Semana 5
 
 ## Para qué sirve
 

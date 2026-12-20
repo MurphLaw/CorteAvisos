@@ -52,7 +52,7 @@ En `/admin` (F02):
 - **Errores**: 503 en HTML si fallan DynamoDB, SQS o Scheduler.
 - **Editable y cancelable**: un corte es editable si está `programado` y su `inicio` no ha pasado, y cancelable si está `programado` y su `fin` no ha pasado.
 
-La consulta pública (F04) muestra los cortes `programado` cuyo `fin` aún no pasa. Los lee con una `Query` al índice `por-mes` por cada uno de tres meses en UTC (anterior, actual y siguiente), porque un corte puede empezar en un mes y terminar en el siguiente. Filtra por estado, `fin` y barrio en memoria, y ordena por `inicio` y `corte_id`. No aparecen los cortes que empiezan después del mes siguiente.
+La consulta pública (F04) muestra los cortes `programado` cuyo `fin` aún no pasa. Los lee con una `Query` al índice `por-mes` por cada uno de tres meses en UTC (anterior, actual y siguiente), porque un corte puede empezar en un mes y terminar en el siguiente. Filtra por estado, `fin` y barrio en memoria, y ordena por `inicio` y `corte_id`. No aparecen los cortes que empiezan después del mes siguiente, ni los que empezaron antes del mes anterior y todavía no terminan.
 
 El catálogo de barrios se lee de `avisacorte-barrios` con un `Scan` paginado, una sola vez por proceso, y queda en memoria (F01, CA-01.14). Es la única excepción a la regla de no hacer `Scan` (ADR-0006, pendiente del visto bueno de Carlos en X-11).
 

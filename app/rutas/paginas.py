@@ -29,8 +29,8 @@ def _pagina(request: Request, nombre: str, estado: int, **contexto) -> HTMLRespo
 def _no_disponible(request: Request, error: Exception) -> HTMLResponse:
     """503 en español si AWS falla en una página pública (CA-01.17).
 
-    Solo lo usan GET /, /confirmar y /baja: las demás rutas deciden cómo responder. Registra la
-    ruta sin la query string, para no dejar el token en el log.
+    Solo lo usan GET /, /cortes (CA-04.9), /confirmar y /baja: las demás rutas deciden cómo
+    responder. Registra la ruta sin la query string, para no dejar el token en el log.
     """
     log.error("AWS no respondió en %s: %s", request.url.path, describir_error(error))
     return _pagina(request, "servicio_no_disponible.html", 503)

@@ -149,7 +149,7 @@ Con `docker compose up --build` corriendo (catálogo real) y, en otra terminal, 
 
 Con `docker compose up --build` corriendo (catálogo real). Registra los cortes en <http://localhost:8080/admin> (no en `127.0.0.1`, ver F02) y revisa la portada en otra pestaña. El panel no acepta un inicio en el pasado, así que el corte "en curso" se registra para dentro de unos minutos.
 
-1. Sin cortes (CA-04.2): <http://localhost:8080/> muestra el formulario de suscripción y, debajo, "Próximos cortes" con el selector de barrio y "No hay cortes programados.".
+1. Sin cortes (CA-04.2): parte de DynamoDB Local vacío. Corre en memoria, así que basta con `docker compose down` y otra vez `docker compose up --build` si ya registraste cortes en esta sesión (por ejemplo, con la verificación de F02 o F03). <http://localhost:8080/> muestra el formulario de suscripción y, debajo, "Próximos cortes" con el selector de barrio y "No hay cortes programados.".
 2. Registra en `/admin` tres cortes:
    - **A**: agua en San Fernando Viejo y El Ingenio, dentro de varios días, con un enlace de fuente.
    - **B**: energía en Granada, al día siguiente de A, sin fuente.

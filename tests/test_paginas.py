@@ -266,8 +266,9 @@ def test_ca_01_13_el_unico_texto_libre_es_el_correo(entorno):
 
 
 def test_ca_01_13_agrupa_por_comuna_en_orden_y_por_nombre(entorno):
-    """CA-01.13: comunas en orden numérico, barrios por nombre dentro de cada una."""
-    html = entorno.cliente.get("/").text
+    """CA-01.13: comunas en orden numérico, barrios por nombre dentro de cada una. Se revisa solo
+    el formulario: el selector de F04 (CA-04.8) repite las comunas y los barrios."""
+    html = solo_el_formulario_de_suscripcion(entorno.cliente.get("/").text)
 
     posiciones = [
         html.index(texto)

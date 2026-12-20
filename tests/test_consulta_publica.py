@@ -256,13 +256,18 @@ def test_ca_04_2_sin_cortes_lo_dice_y_mantiene_el_formulario(publico):
     assert 'class="corte"' not in respuesta.text
 
 
-def test_ca_04_4_inicio_solo_consulta_por_mes(publico):
-    """CA-04.4: la lista sale de una Query al índice por-mes por cada mes de la ventana, nunca
-    de un Scan de avisacorte-cortes."""
+@pytest.mark.parametrize(
+    ("ruta", "params"),
+    [("/", {}), ("/cortes", {"barrio": "el-ingenio"})],
+    ids=["inicio", "cortes"],
+)
+def test_ca_04_4_inicio_y_cortes_solo_consultan_por_mes(publico, ruta, params):
+    """CA-04.4: las listas de / y de /cortes salen de una Query al índice por-mes por cada mes
+    de la ventana, nunca de un Scan de avisacorte-cortes."""
     espia = Espia(publico.dynamodb)
     publico.app.state.cortes = Cortes(espia, TABLA_CORTES)
 
-    assert publico.cliente.get("/").status_code == 200
+    assert publico.cliente.get(ruta, params=params).status_code == 200
 
     assert [nombre for nombre, _ in espia.operaciones] == ["query"] * 3
     assert {p["IndexName"] for _, p in espia.operaciones} == {"por-mes"}
@@ -320,21 +325,30 @@ def test_ca_04_10_la_descripcion_se_escapa(publico):
 
 def test_ca_04_5_filtra_por_barrio_y_lo_nombra(publico):
     """CA-04.5: con un barrio del catálogo, la página lo nombra y lista solo sus próximos cortes,
-    con las mismas reglas de CA-04.1 (sin cancelados)."""
+    con las mismas reglas y el mismo formato de CA-04.1: por inicio, "En curso", sin cancelados
+    ni terminados."""
     sembrar(
         publico,
         corte("A1"),
+        corte("C1", inicio="2026-12-07T13:00:00Z", fin="2026-12-07T20:00:00Z"),
         corte("A2", barrios=["granada"]),
         corte("D1", estado=CANCELADO),
+        corte("E1", inicio="2026-12-06T13:00:00Z", fin="2026-12-06T20:00:00Z"),
     )
 
     respuesta = publico.cliente.get("/cortes", params={"barrio": "el-ingenio"})
 
     assert respuesta.status_code == 200
-    assert "<h1>Próximos cortes en El Ingenio</h1>" in respuesta.text
-    assert tarjeta(respuesta.text, "A1")
-    assert 'id="corte-A2"' not in respuesta.text
-    assert 'id="corte-D1"' not in respuesta.text
+    html = respuesta.text
+    assert "<h1>Próximos cortes en El Ingenio</h1>" in html
+    assert html.index('id="corte-C1"') < html.index('id="corte-A1"')
+    assert "En curso" in tarjeta(html, "C1")
+    agua = tarjeta(html, "A1")
+    assert "En curso" not in agua
+    assert "El Ingenio, San Fernando Viejo" in agua
+    assert "10 de diciembre de 2026, 8:00 a. m." in agua
+    for ausente in ("A2", "D1", "E1"):
+        assert f'id="corte-{ausente}"' not in html
 
 
 def test_ca_04_5_barrio_sin_cortes_lo_dice(publico):
@@ -538,4 +552,6 @@ def test_ca_04_9_sin_conexion_a_dynamodb_da_503(publico, monkeypatch, caplog, ru
     assert respuesta.status_code == 503
     assert NO_DISPONIBLE in respuesta.text
     errores = errores_del_log(caplog)
-    assert errores and "EndpointConnectionError" in errores[0]
+    assert errores and ruta in errores[0] and "EndpointConnectionError" in errores[0]
+    de_la_app = " ".join(r.getMessage() for r in caplog.records if r.name != "httpx")
+    assert "barrio=" not in de_la_app

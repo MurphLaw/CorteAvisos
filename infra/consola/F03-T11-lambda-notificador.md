@@ -18,7 +18,7 @@ Costo: con el volumen del proyecto, Lambda y SQS quedan dentro de la capa gratui
 4. Mientras no existan las tablas (S2-04) y la identidad de SES (F03-T13), **no** envíes mensajes reales (`aviso`, `confirmacion`): fallarían y terminarían en la DLQ.
 5. Sobre Terraform: el ADR-0004 (S1-10) propone escribir estos recursos en `infra/terraform/app/`. Esta guía sirve para conocerlos en la consola; el paso 9 explica cómo pasarlos luego a Terraform.
 
-Ten a mano el dominio real del proyecto: en esta guía aparece como `cortes.tu-dominio.com`.
+El subdominio del proyecto es `cortes.demride-demo.com` (decidido en X-02).
 
 ## 1. DLQ `avisacorte-avisos-dlq`
 
@@ -70,8 +70,8 @@ Si la Lambda crea su grupo de logs sola, lo crea sin vencimiento. Por eso se cre
    | Key | Value |
    | --- | --- |
    | `APP_ENV` | `prod` |
-   | `REMITENTE` | `avisos@cortes.tu-dominio.com` |
-   | `URL_PUBLICA` | `https://cortes.tu-dominio.com` |
+   | `REMITENTE` | `avisos@cortes.demride-demo.com` |
+   | `URL_PUBLICA` | `https://cortes.demride-demo.com` |
    | `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` |
    | `CORREOS_POR_SEGUNDO` | `1` |
    | `COLA_AVISOS_URL` | la URL que copiaste en el paso 2 |

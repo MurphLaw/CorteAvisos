@@ -7,16 +7,16 @@ Formato de cada tarea: `- [ ] **ID** · Responsable · Descripción · ref: <spe
 Hitos:
 
 - **H1 · fin de la semana 1**: SES fuera del sandbox. Si no llega, la demo usa correos verificados.
-- **H2 · fin de la semana 4**: demo de punta a punta en `cortes.tu-dominio.com`. Este hito no se mueve.
+- **H2 · fin de la semana 4**: demo de punta a punta en `cortes.demride-demo.com`. Este hito no se mueve.
 - **H3 · semana 6**: presentación.
 
 ## Semana 1 · Fundaciones (16–22 nov)
 
 - [ ] **S1-01** · Sam · Activar MFA en root y el acceso de usuarios IAM a la facturación · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
+- [x] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
 - [ ] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
 - [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-05** · Carlos · Verificar `cortes.tu-dominio.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md
+- [ ] **S1-05** · Carlos · Verificar `cortes.demride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [ ] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
@@ -38,7 +38,7 @@ Hitos:
 - [ ] **S3-02** · Sam · `/implementar` F03: Lambda notificador con fan-out (10 tareas de código, F03-T01 a F03-T10, 3 de Carlos, F03-T11 a F03-T13, y la verificación en AWS, F03-T14) · ref: specs/features/F03-notificaciones/tasks.md
 - [ ] **S3-03** · Sam · `/implementar` F04: consulta pública (5 tareas de código, F04-T01 a F04-T05, la verificación manual F04-T06 y la de carga F04-T07 con I05; `/health` ya existe) · ref: specs/features/F04-consulta-publica/tasks.md
 - [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md
-- [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.tu-dominio.com` validado en Route 53 · ref: specs/infra/I02-dominio-y-correo.md
+- [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.demride-demo.com` validado en Route 53 · ref: specs/infra/I02-dominio-y-correo.md
 
 ## Semana 4 · Despliegue en AWS (7–13 dic)
 
@@ -65,7 +65,7 @@ Hitos:
 Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 
 - [ ] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
-- [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio
+- [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio. Subdominio decidido (Sam, 2026-12-20): `cortes.demride-demo.com`, en la zona `demride-demo.com` de Route 53 de la misma cuenta, que comparte con otros proyectos. Falta el nombre definitivo de la app
 - [x] **X-03** · Sam · Responder las preguntas abiertas de F03 (formato del correo). Las de F01 se resolvieron el 2026-12-06, las de F02 (aviso de corte actualizado) el 2026-12-07 y las de F03 el 2026-12-13: texto plano, barrios del corte y `CORREOS_POR_SEGUNDO`
 - [x] **X-04** · Sam · F02: decidir `ActionAfterCompletion=DELETE` en los horarios únicos, o borrar y recrear al editar. Hoy los horarios quedan en el grupo después de dispararse, y reusar el nombre da `ConflictException`. Decidido: `DELETE` al ejecutarse y borrar y recrear al editar (decisión 1 de F02) · ref: specs/features/F02-cortes-admin/spec.md
 - [x] **X-05** · Sam · F01: decidir si `nombre` y `comuna` vacíos invalidan el catálogo. Decidido: sí, en CA-01.16 de F01 · ref: specs/features/F01-suscripcion/spec.md
@@ -196,3 +196,5 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · F04-T06 · Procedimiento de verificación manual de F04 en `README.md`: sin cortes, tres cortes (uno con fuente, uno de energía y uno que empieza en 2 minutos para ver "En curso" y su salida), cancelado, filtro con el selector (también sin JavaScript), barrio sin cortes, barrio desconocido y sin barrio con `curl`. Sigue abierta: falta correrlo en `docker compose` y en el navegador (Sam). Docker Desktop no estaba corriendo.
 - 2026-12-20 · F04 · `/verificar`: 708 pruebas verdes, ruff sin errores, CA-04.1 a CA-04.10 con prueba (CA-04.11 es manual, F04-T07 en S5-03). Invariantes en orden: sin `Scan` de `avisacorte-cortes`, sin envíos de correo, nombres iguales a la arquitectura. El revisor-spec no encuentra bloqueantes en el código, pero aún no aprueba para PR: 1) CA-04.4 sin espía sobre `GET /cortes`; 2) F04 sin commits por tarea. Menores: tabla de pruebas de `plan.md`, `barrio=` en el log de la variante `EndpointConnectionError`, precisar "log de la app" en CA-04.9, docstring de `_no_disponible`, exclusión que falta en la ventana de `02-arquitectura.md`, S5-03 sin F04-T07, paso 1 del README con DynamoDB Local limpio, acotar la otra prueba de CA-01.13 y reglas de CA-04.1 en la prueba de `/cortes`. Para "Implementada" faltan F04-T06 (Sam), X-11 (Carlos) y decidir cómo queda CA-04.11. La spec sigue en "Aprobada".
 - 2026-12-20 · F04 · Correcciones del revisor-spec. CA-04.4 se prueba también sobre `GET /cortes?barrio=el-ingenio` (espía: 3 `Query` a `por-mes`, sin `Scan`). La prueba HTML de CA-04.5 comprueba el orden, "En curso", el formato y que no aparezcan terminados. La variante `EndpointConnectionError` de CA-04.9 comprueba el log sin `barrio=`. `test_ca_01_13_agrupa_por_comuna_en_orden_y_por_nombre` se acota al formulario. CA-04.9 dice ahora "el log de la app" y que el log de acceso de uvicorn sí registra `?barrio=…` (aprobado por Sam). Además: tabla de pruebas de `plan.md`, docstring de `_no_disponible`, la exclusión que faltaba en `02-arquitectura.md`, S3-03 y S5-03 en esta hoja y el paso 1 del procedimiento del README. F04 queda en commits por tarea. 709 pruebas verdes.
+- 2026-12-20 · S1-02 · Sam confirma que el usuario `carlos` existe y que corrió `crear-usuario-carlos.sh` desde su usuario administrador. Si el script se corrió con el subdominio de ejemplo, se vuelve a correr con `SUBDOMINIO=cortes.demride-demo.com` (actualiza `avisacorte-barandas` sin cambiar la contraseña).
+- 2026-12-20 · X-02 · Subdominio `cortes.demride-demo.com`: reemplaza a `cortes.tu-dominio.com` en specs, guías de consola, `infra/iam/`, `CLAUDE.md`, `ROADMAP.md` y el script de inicio de sesión. Las pruebas conservan el dominio de ejemplo. Sigue abierto el nombre definitivo de la app.

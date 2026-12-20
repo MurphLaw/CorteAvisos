@@ -6,7 +6,7 @@ Formato de cada tarea: `- [ ] **ID** · Responsable · Descripción · ref: <spe
 
 Hitos:
 
-- **H1 · fin de la semana 1**: SES fuera del sandbox. Si no llega, la demo usa correos verificados.
+- **H1 · fin de la semana 1**: SES listo para enviar: dominio verificado con DKIM y los correos de la demo verificados. Salir del sandbox es opcional (CA-I02.3, 2026-12-20).
 - **H2 · fin de la semana 4**: demo de punta a punta en `cortes.femride-demo.com`. Este hito no se mueve.
 - **H3 · semana 6**: presentación.
 
@@ -16,7 +16,7 @@ Hitos:
 - [x] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
 - [x] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
 - [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-05** · Carlos · Verificar `cortes.femride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md (bloqueada: la identidad se creó con el dominio mal escrito; rehacerla con X-14 y luego esperar la confirmación de SES)
+- [ ] **S1-05** · Carlos · Verificar `cortes.femride-demo.com` en SES con DKIM y DMARC, y los correos de la demo como destinatarios; la salida del sandbox es opcional (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md (bloqueada: la identidad se creó con el dominio mal escrito; rehacerla con X-14)
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [x] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
@@ -218,3 +218,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · F02-T10 · Cerrada: Sam recorrió el panel `/admin` en `docker compose` y en el navegador (error de formulario, registro, dos ediciones, cancelación, 409 y 404, con sus logs); todo bien. F02 sigue en "Aprobada": falta X-11 (ajustes de I03), además de F02-T12 a F02-T14 (Carlos) para AWS.
 - 2026-12-20 · F03-T10 · Decisión de Sam: no se hacen más pruebas locales en el navegador; el recorrido de F03 con clics se certifica en AWS después del despliegue (con F03-T14).
 - 2026-12-20 · X-02 y X-14 · Corrección de Sam: el dominio es `femride-demo.com`, no `demride-demo.com`. Se reemplaza en todo el repositorio (69 apariciones, también en las líneas anteriores de esta bitácora). Lo creado en AWS con el nombre equivocado se corrige con `infra/consola/X-14-correccion-dominio.md` (X-14). S1-05 queda bloqueada por eso.
+- 2026-12-20 · S1-05 · Decisión de Sam, pendiente de la aprobación de Carlos: la demo corre dentro del sandbox de SES y pedir la salida es opcional. CA-I02.3 exige ahora los tres destinatarios verificados (Sam, Carlos y el profesor), y la solicitud es opcional (decisión 1 de I02). Ajustados el hito H1, S1-05, F03-T13, la guía `F03-T13-ses.md` (sección 4 opcional; en la demo, suscribirse solo con correos verificados y vaciar la DLQ antes de presentar) y el paso 2.3 de X-14.

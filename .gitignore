@@ -8,6 +8,10 @@ __pycache__/
 # Artefactos de despliegue (zip de la Lambda, I04)
 dist/
 
+# Resultados de la prueba de carga (S5-03); los números van a F04-T07
+carga_*.csv
+carga.html
+
 # Secretos y configuración local
 .env
 .env.*

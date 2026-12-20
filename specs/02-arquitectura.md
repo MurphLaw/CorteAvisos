@@ -144,7 +144,9 @@ Detalle en `specs/infra/I04-entrega-continua.md` y `specs/infra/I04-plan.md`.
 | Repositorio de ECR | `avisacorte-web`; etiqueta de imagen = SHA completo del commit |
 | Task definition | familia `avisacorte-web`, contenedor `web` |
 | Servicio | `web` en el clúster `avisacorte` |
-| Roles de la tarea web | `avisacorte-web-ejecucion` y `avisacorte-web-tarea` en `/avisacorte/` (confirmados por Carlos, 2026-12-14; los crea en S3-04 o S4-01) |
+| Roles de la tarea web | `avisacorte-web-ejecucion` y `avisacorte-web-tarea` en `/avisacorte/` (confirmados por Carlos, 2026-12-14; los crea en S4-01, parte A) |
+| Logs del servicio web | grupo `/ecs/avisacorte-web`, 14 días |
+| Entrada | ALB `avisacorte-alb`, target group `avisacorte-web` (health check `/health`, puerto 8080), grupos de seguridad `avisacorte-alb` y `avisacorte-web` |
 | Rol de despliegue | `avisacorte-despliegue` en `/avisacorte/`, asumido por OIDC solo desde `main` |
 | Zip de la Lambda | `notificador/` en la raíz; handler `notificador.handler.handler`; sin dependencias |
 

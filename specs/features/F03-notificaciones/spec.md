@@ -72,7 +72,7 @@ Es el único componente que envía correos (invariante 3). Convierte cada mensaj
   Con dos barrios, el asunto los nombra a los dos ("en San Fernando y El Ingenio"); con tres o más, nombra el primero y cuenta el resto ("en San Fernando y 4 barrios más"). La fecha del asunto es el día del inicio en hora de Colombia. El correo nombra los barrios del corte, no solo los del suscriptor, y el contrato del mensaje `correo` no cambia (decisión 7).
 - **CA-03.10** Dado un `correo` con plantilla `aviso` o `recordatorio` de un corte que ya está `cancelado`, cuando se procesa, entonces no se envía nada y el mensaje se da por procesado. Así, quien recibe la cancelación no recibe después un aviso viejo del mismo corte, aunque la cola no garantice el orden.
 - **CA-03.11** Dado que SES rechaza un envío o falla la lectura del corte, cuando se procesa el mensaje `correo`, entonces solo ese mensaje se reporta como fallido (respuesta parcial del lote) y los demás mensajes del lote no se reenvían. En sandbox, un destinatario no verificado hace que SES rechace el envío: el mensaje termina en la DLQ al tercer intento.
-- **CA-03.12** Dado un lote con varios `correo`, cuando se procesa, entonces entre un envío a SES y el siguiente pasa al menos `1 / CORREOS_POR_SEGUNDO` segundos, para no superar la cuota de envío de SES (1 por segundo en sandbox). La espera se puede reemplazar en las pruebas para que no tarden. `CORREOS_POR_SEGUNDO` vale 1 mientras SES esté en sandbox (decisión 8).
+- **CA-03.12** Dado un lote con varios `correo`, cuando se procesa, entonces entre un envío a SES y el siguiente pasa al menos `1 / CORREOS_POR_SEGUNDO` segundos, para no superar la cuota de envío de SES (1 por segundo en sandbox). La espera se puede reemplazar en las pruebas para que no tarden. `CORREOS_POR_SEGUNDO` vale 1 mientras SES esté en sandbox, o 0,5 con el plan B de CA-I03.6 (decisión 8).
 
 ### Tokens y clave
 
@@ -99,7 +99,7 @@ Es el único componente que envía correos (invariante 3). Convierte cada mensaj
 - Los nombres de los barrios se leen de `avisacorte-barrios` con lecturas por clave, sin `Scan` (ADR-0006 solo cubre a la app). Si un `barrio_id` ya no está en el catálogo, se muestra el `barrio_id`.
 - Correos solo en texto plano, como el adaptador de SES de F00 (decisión 6).
 - Los correos repetidos se aceptan: SQS entrega cada mensaje al menos una vez y el fan-out se reintenta completo si falla (CA-03.8). Con pocos suscriptores en la demo, el riesgo es bajo.
-- La concurrencia reservada de la Lambda es 1 mientras SES esté en sandbox (CA-I03.6). Junto con CA-03.12, eso mantiene el envío dentro de la cuota. Con lotes de 10 y 1 correo por segundo, una invocación dura unos 10 segundos: el timeout de la Lambda debe ser de al menos 30 segundos, y la visibilidad de la cola, 6 veces ese timeout (CA-I03.5).
+- La concurrencia reservada de la Lambda es 1 mientras SES esté en sandbox (CA-I03.6). Junto con CA-03.12, eso mantiene el envío dentro de la cuota. Si la cuenta no deja reservar concurrencia, el plan B de CA-I03.6 limita el disparador a 2 copias y baja `CORREOS_POR_SEGUNDO` a 0,5: un lote de 10 tarda unos 20 segundos, así que conviene un timeout de 60 segundos y una visibilidad de 6 minutos. Con lotes de 10 y 1 correo por segundo, una invocación dura unos 10 segundos: el timeout de la Lambda debe ser de al menos 30 segundos, y la visibilidad de la cola, 6 veces ese timeout (CA-I03.5).
 - El enlace de baja da de baja todas las suscripciones del correo (F01, `GET /baja`), no solo la del barrio del corte.
 
 ## Dependencias
@@ -132,7 +132,7 @@ Preguntas resueltas por Sam el 2026-12-13:
 
 6. (X-03) Los correos van solo en texto plano.
 7. Los correos nombran los barrios del corte: el cuerpo los lista todos y el asunto nombra los primeros (CA-03.9). El mensaje `correo` no cambia.
-8. Se acepta la variable nueva `CORREOS_POR_SEGUNDO`, en 1 mientras SES esté en sandbox (CA-03.12).
+8. Se acepta la variable nueva `CORREOS_POR_SEGUNDO`, en 1 mientras SES esté en sandbox (CA-03.12), o en 0,5 con el plan B de concurrencia de CA-I03.6 (2026-12-20).
 
 Precisiones al implementar (F03-T06, 2026-12-13), sin cambio de comportamiento:
 

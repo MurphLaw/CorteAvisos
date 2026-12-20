@@ -8,10 +8,10 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F05-T04** · Sam · CA-05.1, CA-05.4, CA-05.5, CA-05.7 · Pruebas: carga de la muestra y del catálogo real (342, lotes de 25 como máximo) con sus cinco campos y el mensaje final; dos corridas dejan la tabla igual; región fija con otra en la terminal; solo `describe_table` y `batch_write_item`. Luego la escritura por lotes con `BatchWriteItem`
 - [x] **F05-T05** · Sam · CA-05.1 (reglas) · Pruebas con un cliente falso: los `UnprocessedItems` se reintentan con espera y se escriben; si siguen sin escribirse tras 5 reintentos, el script termina diciendo cuántos faltaron. Luego los reintentos
 - [x] **F05-T06** · Sam · CA-05.8 (preparación) · Documentación: `datos/README.md`, `README.md`, una nota en "Tablas de DynamoDB" de `specs/02-arquitectura.md` y el paso 5 de `infra/consola/S2-04-tablas-y-clave.md` (quitar el "espera", comprobar `python3` y `boto3`, qué hacer con cada error)
-- [ ] **F05-T07** · Carlos · (infra) CA-05.8 · Cargar el catálogo real en CloudShell (paso 5 de la guía de S2-04) y verificar 342 barrios en `avisacorte-barrios` (paso 6.3). Anotar aquí el resultado y la versión de Python de CloudShell → ver I03 y S2-04
+- [x] **F05-T07** · Carlos · (infra) CA-05.8 · Cargar el catálogo real en CloudShell (paso 5 de la guía de S2-04) y verificar 342 barrios en `avisacorte-barrios` (paso 6.3). Anotar aquí el resultado y la versión de Python de CloudShell → ver I03 y S2-04. Hecha el 2026-12-20: Carlos validó la carga con la guía de S2-04 (paso 6.3); falta anotar la versión de Python
 - [ ] **F05-T08** · Sam y Carlos · CA-05.8 · Con el servicio web en marcha, el formulario de `https://cortes.demride-demo.com` muestra los 342 barrios agrupados por comuna. Anotar aquí el resultado
 
 Bloqueos:
 
-- F05-T07 necesita la tabla `avisacorte-barrios` (S2-04, pasos 1 a 3 de la guía, pendiente) y que el script esté en `main`. Cuando se fusione el PR, Sam le avisa a Carlos.
+- ~~F05-T07 necesita la tabla `avisacorte-barrios` (S2-04) y que el script esté en `main`.~~ Resuelto el 2026-12-20.
 - F05-T08 necesita el servicio web (S4-01, pendiente) y su despliegue (S4-03). Si el catálogo se carga después de crear el servicio, hay que forzar un despliegue nuevo (ADR-0006).

@@ -18,7 +18,7 @@ Semana 3:
 
 - **CA-I03.4** Repositorio de ECR `avisacorte-web`, con escaneo al subir y una política que conserva las 10 imágenes más recientes.
 - **CA-I03.5** Cola `avisacorte-avisos` y DLQ `avisacorte-avisos-dlq` (3 recepciones máximas). El tiempo de visibilidad de la cola es al menos 6 veces el timeout de la Lambda.
-- **CA-I03.6** Lambda `avisacorte-notificador` (Python 3.12, 128 MB), mapeada a la cola con lotes de 10 y `ReportBatchItemFailures`, y concurrencia reservada de 1 mientras SES esté en sandbox.
+- **CA-I03.6** Lambda `avisacorte-notificador` (Python 3.12, 128 MB), mapeada a la cola con lotes de 10 y `ReportBatchItemFailures`, y concurrencia reservada de 1 mientras SES esté en sandbox. Si la cuenta no deja reservar concurrencia (límite de 10 ejecuciones de las cuentas nuevas), el plan B es: sin concurrencia reservada, *maximum concurrency* de 2 en el disparador y `CORREOS_POR_SEGUNDO=0.5`, para que dos copias juntas no pasen de 1 correo por segundo. Hoy está con el plan B (2026-12-20).
 - **CA-I03.7** Grupo de horarios `avisacorte` en EventBridge Scheduler y rol `avisacorte-scheduler` que solo puede enviar mensajes a la cola.
 - **CA-I03.8** Pool de usuarios de Cognito `avisacorte-admins`, sin registro abierto, con los usuarios de Sam y Carlos, y un cliente de aplicación para el ALB.
 

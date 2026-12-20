@@ -51,7 +51,7 @@ Hitos:
 
 - [x] **S5-01** · Carlos · Autoscaling de 1 a 4 tareas al 60 % de CPU (pasos en `infra/consola/S5-01-autoscaling.md`) · ref: specs/infra/I05-observabilidad-y-escala.md
 - [x] **S5-02** · Carlos · Alarmas, tema SNS de alertas y dashboard `avisacorte`; Container Insights solo estas dos semanas (pasos en `infra/consola/S5-02-alarmas-y-dashboard.md`) · ref: specs/infra/I05-observabilidad-y-escala.md
-- [ ] **S5-03** · Sam · Script de Locust, prueba de carga de 10 minutos y video de respaldo; con ella se verifica F04-T07 (CA-04.11: p95 bajo 1 s en `GET /` y `GET /cortes`) · ref: specs/infra/I05-observabilidad-y-escala.md
+- [ ] **S5-03** · Sam · Script de Locust, prueba de carga de 10 minutos y video de respaldo (script y pasos en `tests/carga/`); con ella se verifica F04-T07 (CA-04.11: p95 bajo 1 s en `GET /` y `GET /cortes`) · ref: specs/infra/I05-observabilidad-y-escala.md
 - [ ] **S5-04** · Sam · Métricas de negocio en los logs: suscripciones confirmadas, cortes publicados, correos enviados · ref: specs/02-arquitectura.md
 
 ## Semana 6 · Cierre (21–27 dic)
@@ -225,3 +225,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · S5-01 y S5-02 · Guías para Carlos: `infra/consola/S5-01-autoscaling.md` (CA-I05.1: destino escalable de 1 a 4 tareas, política `avisacorte-web-cpu` al 60 % con enfriamientos de 60 y 300 s, prueba rápida opcional) y `infra/consola/S5-02-alarmas-y-dashboard.md` (CA-I05.2 a CA-I05.4: Container Insights `enabled`, tema `avisacorte-alertas`, 7 alarmas, revisión de la DLQ antes de crear su alarma y dashboard `avisacorte`). `S4-01-variables.sh` calcula ahora `ALB_SUFIJO` y `TEMA_ALERTAS`.
 - 2026-12-20 · S5-01 y S5-02 · Cerradas: Carlos siguió las dos guías y todo quedó bien. Autoscaling de 1 a 4 tareas al 60 % de CPU (CA-I05.1); Container Insights encendido el 2026-12-20, que se apaga en S6-03 (CA-I05.4); tema `avisacorte-alertas`, 7 alarmas y dashboard `avisacorte` (CA-I05.2 y CA-I05.3). Falta S5-03 (Locust, CA-I05.5), que también desbloquea F04-T07.
 - 2026-12-20 · I05 · Spec en "Aprobada" por decisión de Sam, que la confirmó al cerrar S5-01 y S5-02.
+- 2026-12-20 · S5-03 · Avance: script de Locust en `tests/carga/` (I05 · CA-I05.5). Usuario `Vecino` con `GET /` y `GET /cortes?barrio=…` (1 a 2), barrios tomados del formulario de la página y espera de 1 a 3 s; `locust.conf` con 50 usuarios, 5 por segundo y 10 minutos contra `cortes.femride-demo.com`; README con la corrida y qué anotar en F04-T07. Locust no entra a las dependencias: se corre con `uv run --with locust`. `tests/test_carga.py` comprueba que lee todos los barrios de `GET /`. Corrida de humo con 2 usuarios durante 20 s contra producción: 19 peticiones, 0 fallos. Falta la corrida de 10 minutos con video (Sam).

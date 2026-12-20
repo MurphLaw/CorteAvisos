@@ -6,7 +6,7 @@ S4-01 tiene tres partes, en este orden:
 
 1. **A · Roles** (esta guía): las dos identidades del servicio web.
 2. **B · Red y ALB** (`S4-01-b-red-y-alb.md`): grupos de seguridad, destino, balanceador, HTTPS y login de `/admin`.
-3. **C · ECS y DNS** (`S4-01-c-ecs-y-dns.md`): primera imagen, clúster, definición de tarea, servicio y el registro `cortes.demride-demo.com`.
+3. **C · ECS y DNS** (`S4-01-c-ecs-y-dns.md`): primera imagen, clúster, definición de tarea, servicio y el registro `cortes.femride-demo.com`.
 
 ## Para qué sirve
 

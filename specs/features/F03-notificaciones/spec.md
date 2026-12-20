@@ -105,7 +105,7 @@ Es el único componente que envía correos (invariante 3). Convierte cada mensaj
 ## Dependencias
 
 - Infraestructura (I02 e I03, tareas de Carlos pendientes):
-  - identidad de SES `cortes.demride-demo.com` verificada y, mientras siga en sandbox, buzones de la demo verificados (CA-I02.1, CA-I02.3, S1-05);
+  - identidad de SES `cortes.femride-demo.com` verificada y, mientras siga en sandbox, buzones de la demo verificados (CA-I02.1, CA-I02.3, S1-05);
   - Lambda `avisacorte-notificador` mapeada a la cola con lotes de 10, `ReportBatchItemFailures`, concurrencia reservada 1 y timeout de al menos 30 segundos (CA-I03.6, S3-04);
   - DLQ con 3 recepciones y visibilidad de la cola de al menos 6 veces el timeout (CA-I03.5, S3-04);
   - rol de la Lambda (CA-I03.12): `dynamodb:GetItem` y `BatchGetItem` en `avisacorte-cortes` y `avisacorte-barrios`, `dynamodb:Query` en `avisacorte-suscripciones`, `sqs:SendMessage` (y las de lectura del mapeo) en la cola, `ses:SendEmail` sobre la identidad, `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro de la clave, y logs;

@@ -15,7 +15,7 @@ Para: Carlos, con un paso de Sam · Spec: `specs/infra/I03-plataforma-de-la-app.
 
   Cada cambio crea una revisión nueva (`avisacorte-web:1`, `:2`…).
 - El **servicio** `web` mantiene corriendo el número de tareas pedido. Las registra en el target group de la parte B y, en cada despliegue, reemplaza las tareas sin cortar el servicio. Si la versión nueva no arranca, vuelve sola a la anterior: es el *circuit breaker* (CA-I03.11).
-- El **registro alias** `cortes.demride-demo.com` en Route 53 apunta al ALB (CA-I02.5).
+- El **registro alias** `cortes.femride-demo.com` en Route 53 apunta al ALB (CA-I02.5).
 
 Costo de una tarea (0,25 vCPU y 0,5 GB) con su IP pública: unos USD 0,40 al día. Se suma al ALB de la parte B.
 
@@ -38,7 +38,7 @@ El pipeline (`deploy.yml`, I04) solo **actualiza** un servicio que ya existe: le
    source infra/consola/S4-01-variables.sh
    ```
 
-   Todo debe estar en `listo` salvo `ZONA_DNS`, que también debería estarlo. Si `ZONA_DNS` sale vacío, avísale a Sam: la zona `demride-demo.com` no aparece en esta cuenta.
+   Todo debe estar en `listo` salvo `ZONA_DNS`, que también debería estarlo. Si `ZONA_DNS` sale vacío, avísale a Sam: la zona `femride-demo.com` no aparece en esta cuenta.
 
 ## 1. Primera imagen (Sam)
 
@@ -110,7 +110,7 @@ cat > /tmp/tarea-web.json <<EOF
         { "name": "SCHEDULER_GRUPO", "value": "avisacorte" },
         { "name": "SCHEDULER_ROL_ARN", "value": "${ROL_SCHEDULER_ARN}" },
         { "name": "PARAM_CLAVE_TOKENS", "value": "/avisacorte/clave-tokens" },
-        { "name": "URL_PUBLICA", "value": "https://cortes.demride-demo.com" },
+        { "name": "URL_PUBLICA", "value": "https://cortes.femride-demo.com" },
         { "name": "HORAS_RECORDATORIO", "value": "12" }
       ],
       "logConfiguration": {
@@ -165,17 +165,17 @@ aws ecs wait services-stable --cluster avisacorte --services web
 
 La espera tarda de 2 a 5 minutos. Si pasan 10 minutos sin terminar, ve a "Si la tarea no arranca".
 
-## 6. Registro `cortes.demride-demo.com` → ALB (CA-I02.5)
+## 6. Registro `cortes.femride-demo.com` → ALB (CA-I02.5)
 
 ```bash
 cat > /tmp/alias.json <<EOF
 {
-  "Comment": "AvisaCorte: cortes.demride-demo.com apunta al ALB (CA-I02.5)",
+  "Comment": "AvisaCorte: cortes.femride-demo.com apunta al ALB (CA-I02.5)",
   "Changes": [
     {
       "Action": "CREATE",
       "ResourceRecordSet": {
-        "Name": "cortes.demride-demo.com",
+        "Name": "cortes.femride-demo.com",
         "Type": "A",
         "AliasTarget": {
           "HostedZoneId": "${ALB_ZONA}",
@@ -200,14 +200,14 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONA_DNS" \
 1. **La app responde por su nombre.** Si `curl` dice que no encuentra el nombre, espera 2 minutos y repite:
 
    ```bash
-   curl -s https://cortes.demride-demo.com/health; echo
-   curl -s -o /dev/null -w 'http %{http_code} -> %{redirect_url}\n' http://cortes.demride-demo.com/
+   curl -s https://cortes.femride-demo.com/health; echo
+   curl -s -o /dev/null -w 'http %{http_code} -> %{redirect_url}\n' http://cortes.femride-demo.com/
    ```
 
-   Debe mostrar `{"estado":"ok"}` y `http 301 -> https://cortes.demride-demo.com/`.
+   Debe mostrar `{"estado":"ok"}` y `http 301 -> https://cortes.femride-demo.com/`.
 2. **En el navegador:**
-   - `https://cortes.demride-demo.com` muestra el formulario con los barrios agrupados por comuna. Esa es la verificación de F05-T08, junto con Sam.
-   - `https://cortes.demride-demo.com/admin` lleva al login de Cognito y, al entrar, muestra el panel de cortes. Si el panel responde 401, al alcance de la regla le falta `email` (parte B, paso 5).
+   - `https://cortes.femride-demo.com` muestra el formulario con los barrios agrupados por comuna. Esa es la verificación de F05-T08, junto con Sam.
+   - `https://cortes.femride-demo.com/admin` lleva al login de Cognito y, al entrar, muestra el panel de cortes. Si el panel responde 401, al alcance de la regla le falta `email` (parte B, paso 5).
 3. **CA-I03.9 y CA-I03.11:**
 
    ```bash

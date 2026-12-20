@@ -2,7 +2,7 @@
 
 ## Norte
 
-AvisaCorte avisa por correo a quien vive en Cali cuándo habrá un corte programado de agua o energía en su barrio, y le recuerda 12 horas antes. Es el prototipo funcional del proyecto final del curso Programación en la nube: se presenta en vivo en `https://cortes.demride-demo.com`, desplegado en AWS sobre ECS Fargate, con evidencia de escalabilidad (autoscaling bajo carga) y de monitoreo (CloudWatch).
+AvisaCorte avisa por correo a quien vive en Cali cuándo habrá un corte programado de agua o energía en su barrio, y le recuerda 12 horas antes. Es el prototipo funcional del proyecto final del curso Programación en la nube: se presenta en vivo en `https://cortes.femride-demo.com`, desplegado en AWS sobre ECS Fargate, con evidencia de escalabilidad (autoscaling bajo carga) y de monitoreo (CloudWatch).
 
 Toda tarea debe acercar el proyecto a esa demo dentro del plazo (6 semanas) y del presupuesto (USD 35). Si algo no está en las specs, no se implementa: primero se propone el cambio de spec.
 

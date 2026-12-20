@@ -7,7 +7,7 @@ Formato de cada tarea: `- [ ] **ID** · Responsable · Descripción · ref: <spe
 Hitos:
 
 - **H1 · fin de la semana 1**: SES fuera del sandbox. Si no llega, la demo usa correos verificados.
-- **H2 · fin de la semana 4**: demo de punta a punta en `cortes.demride-demo.com`. Este hito no se mueve.
+- **H2 · fin de la semana 4**: demo de punta a punta en `cortes.femride-demo.com`. Este hito no se mueve.
 - **H3 · semana 6**: presentación.
 
 ## Semana 1 · Fundaciones (16–22 nov)
@@ -16,7 +16,7 @@ Hitos:
 - [x] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
 - [x] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
 - [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-05** · Carlos · Verificar `cortes.demride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md (bloqueada: pasos de la guía hechos el 2026-12-20; falta la confirmación de SES)
+- [ ] **S1-05** · Carlos · Verificar `cortes.femride-demo.com` en SES con DKIM y DMARC, y solicitar la salida del sandbox (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md (bloqueada: la identidad se creó con el dominio mal escrito; rehacerla con X-14 y luego esperar la confirmación de SES)
 - [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [x] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
@@ -38,7 +38,7 @@ Hitos:
 - [ ] **S3-02** · Sam · `/implementar` F03: Lambda notificador con fan-out (10 tareas de código, F03-T01 a F03-T10, 3 de Carlos, F03-T11 a F03-T13, y la verificación en AWS, F03-T14) · ref: specs/features/F03-notificaciones/tasks.md
 - [x] **S3-03** · Sam · `/implementar` F04: consulta pública (5 tareas de código, F04-T01 a F04-T05, la verificación manual F04-T06 y la de carga F04-T07 con I05, que sigue en S5-03; `/health` ya existe) · ref: specs/features/F04-consulta-publica/tasks.md
 - [ ] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md. Avance (2026-12-20): cola, DLQ, Lambda y su rol creados en consola y CloudShell (F03-T11 con el plan B de concurrencia, F03-T12); faltan ECR, Scheduler y Cognito (guías: `infra/consola/S3-04-ecr.md`, `F02-T12-scheduler.md` y `F02-T13-cognito.md`)
-- [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.demride-demo.com` validado en Route 53 (pasos en `infra/consola/S3-05-certificado.md`) · ref: specs/infra/I02-dominio-y-correo.md
+- [ ] **S3-05** · Carlos · Certificado de ACM para `cortes.femride-demo.com` validado en Route 53 (pasos en `infra/consola/S3-05-certificado.md`) · ref: specs/infra/I02-dominio-y-correo.md
 
 ## Semana 4 · Despliegue en AWS (7–13 dic)
 
@@ -65,7 +65,7 @@ Hitos:
 Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 
 - [ ] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
-- [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio. Subdominio decidido (Sam, 2026-12-20): `cortes.demride-demo.com`, en la zona `demride-demo.com` de Route 53 de la misma cuenta, que comparte con otros proyectos. Falta el nombre definitivo de la app
+- [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio. Subdominio decidido (Sam, 2026-12-20): `cortes.femride-demo.com`, en la zona `femride-demo.com` de Route 53 de la misma cuenta, que comparte con otros proyectos. Falta el nombre definitivo de la app
 - [x] **X-03** · Sam · Responder las preguntas abiertas de F03 (formato del correo). Las de F01 se resolvieron el 2026-12-06, las de F02 (aviso de corte actualizado) el 2026-12-07 y las de F03 el 2026-12-13: texto plano, barrios del corte y `CORREOS_POR_SEGUNDO`
 - [x] **X-04** · Sam · F02: decidir `ActionAfterCompletion=DELETE` en los horarios únicos, o borrar y recrear al editar. Hoy los horarios quedan en el grupo después de dispararse, y reusar el nombre da `ConflictException`. Decidido: `DELETE` al ejecutarse y borrar y recrear al editar (decisión 1 de F02) · ref: specs/features/F02-cortes-admin/spec.md
 - [x] **X-05** · Sam · F01: decidir si `nombre` y `comuna` vacíos invalidan el catálogo. Decidido: sí, en CA-01.16 de F01 · ref: specs/features/F01-suscripcion/spec.md
@@ -81,6 +81,7 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 - [x] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada y planificada (S2-05) · ref: specs/features/F05-carga-del-catalogo/tasks.md
 - [x] **X-12** · Sam · `scripts/local/inicializar.py` todavía dice que en AWS las tablas las crea Terraform (I03), pero hoy las crea Carlos en la consola (S2-04). F05 no podía cambiarlo (fuera de alcance de su spec): corregir el docstring y el mensaje de salida en un cambio aparte · ref: specs/features/F05-carga-del-catalogo/spec.md
 - [ ] **X-13** · Sam · F05, cambios de spec que esperan `/especificar`: 1) una ruta de CSV inexistente o un archivo que no está en UTF-8 terminan con una traza de Python en lugar de un mensaje; 2) fijar en la spec la regla ya implementada: si un lote sigue incompleto tras 5 reintentos, el script se detiene y "Faltaron N" cuenta lo pendiente más lo no enviado · ref: specs/features/F05-carga-del-catalogo/spec.md
+- [ ] **X-14** · Sam y Carlos · Corregir en AWS lo que se creó con el dominio mal escrito (`demride-demo.com` en lugar de `femride-demo.com`): barandas de Carlos, identidad de SES y DMARC, política del rol `avisacorte-notificador`, variables de la Lambda y, si ya existen, el cliente de Cognito y el certificado. Sin esto no llegan los correos ni se puede seguir con S3-05 y S4-01 · ref: infra/consola/X-14-correccion-dominio.md
 
 ## Bitácora
 
@@ -203,8 +204,8 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · F04-T06 · Cerrada: Sam revisó en el navegador el aspecto de la página, "Ver anuncio original" en otra pestaña y el selector con JavaScript desactivado; todo bien. F04 sigue en "Aprobada": faltan X-11 (Carlos) y F04-T07 (CA-04.11, carga en S5-03).
 - 2026-12-20 · X-11 · Carlos acepta el ADR-0006 (`Scan` del catálogo, una vez por proceso). Actualizados el ADR-0006, la excepción en ADR-0002 y en `02-arquitectura.md`, y el plan de F01. X-11 sigue abierto solo por los ajustes a I03 (clave de tokens en base64 y `APP_ENV=prod` explícito).
 - 2026-12-20 · F04 · Spec en "Implementada": CA-04.1 a CA-04.10 con prueba, F04-T06 cerrada y ADR-0006 aceptado. Decisión de Sam: CA-04.11 (p95 bajo 1 s con 50 usuarios) no bloquea; se verifica en F04-T07 con la prueba de carga de S5-03. S3-03 cerrada.
-- 2026-12-20 · S1-02 · Sam confirma que el usuario `carlos` existe y que corrió `crear-usuario-carlos.sh` desde su usuario administrador. Si el script se corrió con el subdominio de ejemplo, se vuelve a correr con `SUBDOMINIO=cortes.demride-demo.com` (actualiza `avisacorte-barandas` sin cambiar la contraseña).
-- 2026-12-20 · X-02 · Subdominio `cortes.demride-demo.com`: reemplaza a `cortes.tu-dominio.com` en specs, guías de consola, `infra/iam/`, `CLAUDE.md`, `ROADMAP.md` y el script de inicio de sesión. Las pruebas conservan el dominio de ejemplo. Sigue abierto el nombre definitivo de la app.
+- 2026-12-20 · S1-02 · Sam confirma que el usuario `carlos` existe y que corrió `crear-usuario-carlos.sh` desde su usuario administrador. Si el script se corrió con el subdominio de ejemplo, se vuelve a correr con `SUBDOMINIO=cortes.femride-demo.com` (actualiza `avisacorte-barandas` sin cambiar la contraseña).
+- 2026-12-20 · X-02 · Subdominio `cortes.femride-demo.com`: reemplaza a `cortes.tu-dominio.com` en specs, guías de consola, `infra/iam/`, `CLAUDE.md`, `ROADMAP.md` y el script de inicio de sesión. Las pruebas conservan el dominio de ejemplo. Sigue abierto el nombre definitivo de la app.
 - 2026-12-20 · X-11 · La skill `/verificar` ya no marca el `Scan` del catálogo como pendiente de Carlos: el ADR-0006 está aceptado.
 - 2026-12-20 · S1-03 · Carlos validó su primer ingreso (contraseña, MFA y barandas) con `infra/iam/README.md`.
 - 2026-12-20 · S2-04 · Carlos creó en consola y CloudShell las tres tablas, sus índices y la clave de tokens, y cargó el catálogo (F01-T11, F02-T11, F05-T07, X-10), validado con la guía `infra/consola/S2-04-tablas-y-clave.md`. El catálogo quedó cargado antes de crear el servicio web, como pide ADR-0006.
@@ -216,3 +217,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · F01-T10 · Cerrada: Sam recorrió F01 en `docker compose` y en el navegador (formulario y mensajes del JavaScript, suscripción `pendiente`, confirmación, baja desde el enlace de un aviso y logs enmascarados); todo bien. F01 sigue en "Aprobada": falta X-11 (ajustes de I03, entre ellos la clave de tokens en base64), además de F01-T12 (Carlos) para AWS.
 - 2026-12-20 · F02-T10 · Cerrada: Sam recorrió el panel `/admin` en `docker compose` y en el navegador (error de formulario, registro, dos ediciones, cancelación, 409 y 404, con sus logs); todo bien. F02 sigue en "Aprobada": falta X-11 (ajustes de I03), además de F02-T12 a F02-T14 (Carlos) para AWS.
 - 2026-12-20 · F03-T10 · Decisión de Sam: no se hacen más pruebas locales en el navegador; el recorrido de F03 con clics se certifica en AWS después del despliegue (con F03-T14).
+- 2026-12-20 · X-02 y X-14 · Corrección de Sam: el dominio es `femride-demo.com`, no `demride-demo.com`. Se reemplaza en todo el repositorio (69 apariciones, también en las líneas anteriores de esta bitácora). Lo creado en AWS con el nombre equivocado se corrige con `infra/consola/X-14-correccion-dominio.md` (X-14). S1-05 queda bloqueada por eso.

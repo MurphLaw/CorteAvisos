@@ -36,7 +36,7 @@ Las dos políticas están en el repositorio, sin el ID de la cuenta ni el domini
 4. Define el subdominio del proyecto y obtén el ID de la cuenta. El ID solo vive en esta terminal: no lo escribas en el repositorio.
 
    ```bash
-   SUBDOMINIO=cortes.demride-demo.com
+   SUBDOMINIO=cortes.femride-demo.com
    CUENTA="$(aws sts get-caller-identity --query Account --output text)"
    ```
 
@@ -105,7 +105,7 @@ Las dos políticas están en el repositorio, sin el ID de la cuenta ni el domini
 
 - **DynamoDB**: `GetItem` y `BatchGetItem` solo en `avisacorte-cortes` y `avisacorte-barrios`, y `Query` solo en `avisacorte-suscripciones`. No tiene `Scan` ni escritura: la Lambda solo lee (F03, CA-03.4).
 - **SQS**: `ReceiveMessage`, `DeleteMessage` y `GetQueueAttributes` los usa el disparador para entregarle los mensajes; `SendMessage`, la Lambda para encolar un `correo` por destinatario.
-- **SES**: el recurso es `identity/*` porque, mientras la cuenta está en sandbox, SES también revisa el permiso sobre las direcciones verificadas de los destinatarios. Para no abrirlo de más, la condición `ses:FromAddress` solo deja enviar desde `avisos@cortes.demride-demo.com`, el `REMITENTE` de la Lambda.
+- **SES**: el recurso es `identity/*` porque, mientras la cuenta está en sandbox, SES también revisa el permiso sobre las direcciones verificadas de los destinatarios. Para no abrirlo de más, la condición `ses:FromAddress` solo deja enviar desde `avisos@cortes.femride-demo.com`, el `REMITENTE` de la Lambda.
 - **SSM y KMS**: lee un solo parámetro, `/avisacorte/clave-tokens`, y puede descifrar solo a través de SSM.
 - **Logs**: solo en su grupo, `/aws/lambda/avisacorte-notificador`. `CreateLogGroup` está por si alguien borra el grupo: lo crea otra vez (sin la retención de 14 días, que habría que volver a poner).
 

@@ -12,7 +12,7 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 | Cola de avisos y DLQ | SQS estándar | Carlos | I03 |
 | Notificador | Lambda (Python 3.12) | Código: Sam · Infra: Carlos | F03, I03 |
 | Recordatorios | EventBridge Scheduler | Código: Sam · Rol y grupo: Carlos | F02, F03, I03 |
-| Correo | SES (identidad `cortes.demride-demo.com`) | Carlos | I02 |
+| Correo | SES (identidad `cortes.femride-demo.com`) | Carlos | I02 |
 | DNS | Route 53 (zona existente) | Carlos | I02 |
 | Observabilidad | CloudWatch | Carlos | I05 |
 | Despliegue | GitHub Actions + rol OIDC | Sam y Carlos | I04 |
@@ -129,8 +129,8 @@ Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC 
 | `SCHEDULER_GRUPO` | `avisacorte` | Grupo de horarios |
 | `SCHEDULER_ROL_ARN` | ARN del rol que usa Scheduler para escribir en la cola | Destino de los recordatorios |
 | `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro `SecureString` de SSM, que la app y la Lambda leen una vez al arrancar. Con `APP_ENV=local` no se lee: se usa una clave fija de desarrollo, que no es secreta |
-| `REMITENTE` | `avisos@cortes.demride-demo.com` | Remitente de SES (solo Lambda) |
-| `URL_PUBLICA` | `https://cortes.demride-demo.com` | Enlaces en los correos (Lambda) y origen permitido en `/admin` (app) |
+| `REMITENTE` | `avisos@cortes.femride-demo.com` | Remitente de SES (solo Lambda) |
+| `URL_PUBLICA` | `https://cortes.femride-demo.com` | Enlaces en los correos (Lambda) y origen permitido en `/admin` (app) |
 | `CORREOS_POR_SEGUNDO` | `1` | Ritmo máximo de envío de la Lambda; 1 mientras SES esté en sandbox (F03, CA-03.12), o 0,5 con el plan B de concurrencia (CA-I03.6: máximo 2 copias en el disparador). Si falta, 1 |
 | `HORAS_RECORDATORIO` | `12` | Anticipación del recordatorio; se baja para la demo |
 | `DYNAMODB_ENDPOINT`, `SQS_ENDPOINT` | `http://localhost:8000` | Solo en local |

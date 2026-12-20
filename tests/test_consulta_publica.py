@@ -2,6 +2,7 @@
 
 import re
 from datetime import UTC, datetime
+from html.parser import HTMLParser
 
 import pytest
 
@@ -381,3 +382,111 @@ def test_f04_paginas_publicas_usan_no_referrer(publico):
     html = publico.cliente.get("/cortes", params={"barrio": "el-ingenio"}).text
 
     assert '<meta name="referrer" content="no-referrer">' in html
+
+
+# CA-04.8: selector de barrio
+
+
+class Selector(HTMLParser):
+    """Lee el formulario que apunta a /cortes: sus atributos, grupos, opciones y botón, y los
+    enlaces de la página."""
+
+    def __init__(self):
+        super().__init__()
+        self.formulario = None
+        self.dentro = False
+        self.selects = []
+        self.grupos = []
+        self.opciones = []  # (value, texto, selected)
+        self.botones = []
+        self.enlaces = []  # (href, texto)
+        self._opcion = None
+        self._enlace = None
+
+    def handle_starttag(self, etiqueta, atributos):
+        atributos = dict(atributos)
+        if etiqueta == "form" and atributos.get("action") == "/cortes":
+            self.formulario, self.dentro = atributos, True
+        elif etiqueta == "a":
+            self._enlace = [atributos.get("href"), ""]
+        elif not self.dentro:
+            return
+        elif etiqueta == "select":
+            self.selects.append(atributos.get("name"))
+        elif etiqueta == "optgroup":
+            self.grupos.append(atributos.get("label"))
+        elif etiqueta == "option":
+            self._opcion = [atributos.get("value"), "", "selected" in atributos]
+        elif etiqueta == "button":
+            self.botones.append(atributos.get("type"))
+
+    def handle_data(self, texto):
+        if self._opcion is not None:
+            self._opcion[1] += texto
+        if self._enlace is not None:
+            self._enlace[1] += texto
+
+    def handle_endtag(self, etiqueta):
+        if etiqueta == "form":
+            self.dentro = False
+        elif etiqueta == "option" and self._opcion is not None:
+            self.opciones.append((self._opcion[0], self._opcion[1].strip(), self._opcion[2]))
+            self._opcion = None
+        elif etiqueta == "a" and self._enlace is not None:
+            self.enlaces.append((self._enlace[0], self._enlace[1].strip()))
+            self._enlace = None
+
+
+def selector(html: str) -> Selector:
+    leido = Selector()
+    leido.feed(html)
+    return leido
+
+
+# Catálogo de prueba (tests/conftest.py) por comuna y, dentro, por nombre.
+OPCIONES_POR_COMUNA = [
+    "",
+    "granada",
+    "versalles",
+    "alameda",
+    "el-ingenio",
+    "el-lido",
+    "san-fernando-viejo",
+]
+
+
+def test_ca_04_8_inicio_tiene_selector_por_comuna(publico):
+    """CA-04.8: GET / tiene un formulario GET a /cortes con <select name="barrio">, una opción
+    vacía y todos los barrios del catálogo agrupados por comuna, sin depender de JavaScript."""
+    leido = selector(publico.cliente.get("/").text)
+
+    assert leido.formulario is not None
+    assert leido.formulario.get("method", "").lower() == "get"
+    assert leido.selects == ["barrio"]
+    assert leido.grupos == ["Comuna 2", "Comuna 9", "Comuna 17", "Comuna 19"]
+    assert [valor for valor, _, _ in leido.opciones] == OPCIONES_POR_COMUNA
+    assert leido.opciones[0][1] == "Elige un barrio"
+    assert not any(elegida for _, _, elegida in leido.opciones)
+    # Sin JavaScript: el formulario se envía con su botón.
+    assert leido.botones == ["submit"]
+
+
+def test_ca_04_8_cortes_marca_el_barrio_y_enlaza_a_inicio(publico):
+    """CA-04.8: GET /cortes muestra el mismo selector con el barrio actual elegido y un enlace
+    de vuelta a la portada."""
+    leido = selector(publico.cliente.get("/cortes", params={"barrio": "el-ingenio"}).text)
+
+    assert leido.selects == ["barrio"]
+    assert [valor for valor, _, _ in leido.opciones] == OPCIONES_POR_COMUNA
+    assert [valor for valor, _, elegida in leido.opciones if elegida] == ["el-ingenio"]
+    assert ("/", "Ver todos los cortes") in leido.enlaces
+
+
+def test_ca_04_8_barrio_desconocido_tambien_tiene_selector(publico):
+    """CA-04.8 con CA-04.6: si el barrio no existe, la página ofrece el selector (sin nada
+    elegido) y el enlace a la portada."""
+    leido = selector(publico.cliente.get("/cortes", params={"barrio": "no-existe"}).text)
+
+    assert [valor for valor, _, _ in leido.opciones] == OPCIONES_POR_COMUNA
+    assert not any(elegida for _, _, elegida in leido.opciones)
+    assert ("/", "Ver todos los cortes") in leido.enlaces

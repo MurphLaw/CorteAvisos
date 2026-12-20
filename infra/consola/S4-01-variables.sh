@@ -4,6 +4,13 @@
 # Recupera por nombre los IDs y ARNs que usan las guías de S3-05 y S4-01, para no copiarlos a
 # mano entre pasos ni entre sesiones de CloudShell. Solo lee: no crea ni cambia nada.
 # Lo que todavía no existe queda vacío. No escribas estos valores en el repositorio.
+#
+# CloudShell cierra la sesión después de unos 20 minutos sin uso, y con ella se pierden estas
+# variables. Si se reinicia, vuelve a correr el `source` antes de seguir.
+#
+# También define dos comprobaciones para usar antes de los pasos que crean algo:
+#   requiere VAR1 VAR2 …    falla y dice qué falta si alguna variable está vacía
+#   certificado_emitido     falla si el certificado de S3-05 todavía no está emitido
 
 _valor() {
   local x
@@ -34,8 +41,19 @@ SG_TAREAS="$(_valor aws ec2 describe-security-groups \
   --query 'SecurityGroups[0].GroupId' --output text)"
 
 # Certificado (S3-05), balanceador y destino (S4-01, parte B).
+# Si hay más de un certificado para el subdominio, se prefiere el emitido.
 CERT_ARN="$(_valor aws acm list-certificates \
-  --query "CertificateSummaryList[?DomainName=='${SUBDOMINIO}'].CertificateArn | [0]" --output text)"
+  --query "CertificateSummaryList[?DomainName=='${SUBDOMINIO}' && Status=='ISSUED'].CertificateArn | [0]" \
+  --output text)"
+if [ -z "$CERT_ARN" ]; then
+  CERT_ARN="$(_valor aws acm list-certificates \
+    --query "CertificateSummaryList[?DomainName=='${SUBDOMINIO}'].CertificateArn | [0]" --output text)"
+fi
+CERT_ESTADO=""
+if [ -n "$CERT_ARN" ]; then
+  CERT_ESTADO="$(_valor aws acm describe-certificate --certificate-arn "$CERT_ARN" \
+    --query Certificate.Status --output text)"
+fi
 TG_ARN="$(_valor aws elbv2 describe-target-groups --names avisacorte-web \
   --query 'TargetGroups[0].TargetGroupArn' --output text)"
 ALB_ARN="$(_valor aws elbv2 describe-load-balancers --names avisacorte-alb \
@@ -78,11 +96,39 @@ ZONA_DNS="$(_valor aws route53 list-hosted-zones-by-name --dns-name "$ZONA_RAIZ"
   --query "HostedZones[?Name=='${ZONA_RAIZ}.'].Id | [0]" --output text)"
 ZONA_DNS="${ZONA_DNS#/hostedzone/}"
 
+# Imagen más reciente de ECR (S4-01, parte C, paso 1).
+ETIQUETA="$(_valor aws ecr describe-images --repository-name avisacorte-web \
+  --query 'sort_by(imageDetails,&imagePushedAt)[-1].imageTags[0]' --output text)"
+IMAGEN=""
+if [ -n "$ETIQUETA" ] && [ -n "$CUENTA" ]; then
+  IMAGEN="${CUENTA}.dkr.ecr.us-east-1.amazonaws.com/avisacorte-web:${ETIQUETA}"
+fi
+
+requiere() {
+  local nombre falta=0
+  for nombre in "$@"; do
+    if [ -z "${!nombre}" ]; then
+      echo "Falta ${nombre}: no sigas con este paso. Corre otra vez el source y revisa el paso que lo crea."
+      falta=1
+    fi
+  done
+  return "$falta"
+}
+
+certificado_emitido() {
+  if [ "$CERT_ESTADO" = "ISSUED" ]; then
+    return 0
+  fi
+  echo "El certificado de ${SUBDOMINIO} no está emitido (estado: ${CERT_ESTADO:-no existe}). Revisa S3-05 antes de seguir."
+  return 1
+}
+
 # Resumen sin mostrar los valores: solo qué existe ya.
 for _nombre in CUENTA VPC SUBRED_1 SUBRED_2 SG_ALB SG_TAREAS CERT_ARN TG_ARN ALB_ARN L443 \
   POOL_ARN DOMINIO_COGNITO CLIENTE COLA_URL ROL_EJECUCION_ARN ROL_TAREA_ARN \
-  ROL_SCHEDULER_ARN ZONA_DNS; do
+  ROL_SCHEDULER_ARN ZONA_DNS IMAGEN; do
   if [ -n "${!_nombre}" ]; then _estado="listo"; else _estado="todavía no existe"; fi
   printf '%-18s %s\n' "$_nombre" "$_estado"
 done
+printf '%-18s %s\n' "CERT_ESTADO" "${CERT_ESTADO:-todavía no existe} (debe ser ISSUED para el listener 443)"
 unset _nombre _estado

@@ -1,8 +1,8 @@
-# F03-T13 y S1-05 · Correo con SES: dominio, DKIM, DMARC y salida del sandbox
+# F03-T13 y S1-05 · Correo con SES: dominio, DKIM, DMARC y destinatarios verificados
 
 Para: Carlos · Spec: `specs/infra/I02-dominio-y-correo.md` (CA-I02.1, CA-I02.2, CA-I02.3, CA-I02.6) · Tareas: F03-T13 y S1-05 · Tiempo estimado: 40 minutos de trabajo, más la espera de la respuesta de AWS (normalmente 24 horas)
 
-**Es urgente.** S1-05 era de la semana 1 (hito H1), y AWS puede tardar uno o dos días en responder la solicitud de salida del sandbox. Haz la sección 4 el mismo día.
+**Lo necesario para la demo son las secciones 1 a 3**: la identidad del dominio, el DMARC y los destinatarios verificados. La demo corre dentro del sandbox de SES (CA-I02.3). La sección 4, pedir la salida del sandbox, es **opcional**: hazla solo si Sam y tú lo deciden.
 
 ## Para qué sirve
 
@@ -50,7 +50,7 @@ Si la casilla de Route 53 falla por permisos, crea a mano los 3 CNAME que muestr
 
 4. TTL: 300. **Create records**.
 
-## 3. Destinatarios verificados, mientras siga el sandbox (CA-I02.3)
+## 3. Destinatarios verificados (CA-I02.3)
 
 Repite por cada correo (Sam, tú y el profesor):
 
@@ -59,9 +59,11 @@ Repite por cada correo (Sam, tú y el profesor):
 3. Tags: `proyecto` = `avisacorte` y `responsable` = `carlos`.
 4. **Create identity**. SES envía un correo con un enlace. Hay que abrirlo en menos de 24 horas: avísales a Sam y al profesor.
 
-Cuando todos abran su enlace, las tres identidades quedan **Verified**. Para la demo, la persona que se suscriba en vivo debe usar una de estas direcciones; si no, SES rechaza el envío y el correo termina en la DLQ.
+Cuando todos abran su enlace, las tres identidades quedan **Verified**. Para la demo, la persona que se suscriba en vivo debe usar una de estas direcciones. Si usa otra, SES rechaza el envío, el mensaje termina en la DLQ y saltan las alarmas de DLQ y de errores de la Lambda (CA-I05.2). Antes de presentar, revisa que la DLQ esté vacía.
 
-## 4. Solicitar la salida del sandbox (CA-I02.3)
+## 4. Opcional: solicitar la salida del sandbox
+
+Solo si Sam y tú deciden pedirla. Sin ella, la demo funciona igual con los destinatarios de la sección 3. Con ella, cualquier persona podría suscribirse, pero AWS puede tardar uno o dos días o rechazarla.
 
 1. **SES → Account dashboard → Request production access** (o *View Get started page*).
 2. Mail type: **Transactional**.
@@ -91,7 +93,7 @@ Cuando todos abran su enlace, las tres identidades quedan **Verified**. Para la 
 
 AWS responde por correo y en **Support Center → Your support cases**. Si hace preguntas, contesta en ese mismo caso. Mientras tanto, el Account dashboard sigue diciendo *Sandbox*.
 
-**Si lo rechazan o no llega a tiempo:** la demo funciona igual con los destinatarios verificados de la sección 3 (hito H1 de `ROADMAP.md`). Avísale a Sam.
+**Si lo rechazan o no llega a tiempo:** la demo funciona igual con los destinatarios verificados de la sección 3. Avísale a Sam.
 
 **Si lo aprueban:** dile a Sam. La cuota sube (normalmente a 14 correos por segundo). Se puede subir `CORREOS_POR_SEGUNDO` y la concurrencia de la Lambda, y reducir el permiso de SES del rol a la identidad del dominio. Los tres son cambios de spec, no se hacen solos.
 
@@ -107,9 +109,9 @@ Cumplir el texto de la solicitud depende de ti: revisa de vez en cuando **SES �
 
    Llega a tu buzón. En Gmail, **⋮ → Show original** debe decir `DKIM: 'PASS'` y `DMARC: 'PASS'`.
 3. **CA-I02.2**: en CloudShell, `dig +short TXT _dmarc.cortes.femride-demo.com` muestra `"v=DMARC1; p=none"` (si no hay `dig`, usa `nslookup -type=TXT _dmarc.cortes.femride-demo.com`).
-4. **CA-I02.3**: la solicitud aparece enviada en el Account dashboard, y las tres direcciones están **Verified**.
+4. **CA-I02.3**: las tres direcciones están **Verified**. Si pediste la salida del sandbox, anota la fecha en S1-05.
 5. **CA-I02.6**: en Route 53, los únicos registros nuevos son los 3 `…._domainkey.cortes` y `_dmarc.cortes`. Nada del dominio raíz cambió.
-6. Marca F03-T13 en `specs/features/F03-notificaciones/tasks.md` y S1-05 en `ROADMAP.md` (si la solicitud sigue pendiente, márcala como enviada y anota la fecha). Avísale a Sam.
+6. Marca F03-T13 en `specs/features/F03-notificaciones/tasks.md` y S1-05 en `ROADMAP.md` cuando los puntos 1 a 5 estén en orden. La solicitud de la sección 4, si se pidió, no las bloquea. Avísale a Sam.
 
 ## Qué no tocar
 

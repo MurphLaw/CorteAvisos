@@ -30,7 +30,7 @@ Una identidad de SES no se puede renombrar: se borra la equivocada y se crea la 
 1. **SES → Identities**: si existe `cortes.demride-demo.com`, ábrela → **Delete**. No borres las direcciones de correo verificadas (Sam, tú y el profesor): siguen sirviendo.
 2. Repite las secciones 1 y 2 de `F03-T13-ses.md` con `cortes.femride-demo.com`: la identidad con Easy DKIM publicada en Route 53 y el registro DMARC.
    - Antes, revisa en **Route 53 → Hosted zones → femride-demo.com** si ya existe `_dmarc.cortes.femride-demo.com`. La consola completa el nombre con la zona, así que puede haber quedado bien.
-3. **Solicitud de salida del sandbox:** si ya la enviaste, contesta en el mismo caso de **Support Center → Your support cases**. Avisa que el dominio correcto es `cortes.femride-demo.com` y el remitente `avisos@cortes.femride-demo.com`. Si todavía no la enviaste, usa la sección 4 de la guía tal cual, que ya está corregida.
+3. **Solicitud de salida del sandbox (opcional, CA-I02.3):** la demo funciona dentro del sandbox, así que no hace falta pedirla. Si ya la enviaste, contesta en el mismo caso de **Support Center → Your support cases** que el dominio correcto es `cortes.femride-demo.com` y el remitente `avisos@cortes.femride-demo.com`.
 
 ## 3. Rol de la Lambda (F03-T12)
 

@@ -2,6 +2,12 @@
 
 Para: Carlos, con un paso de Sam · Spec: `specs/infra/I03-plataforma-de-la-app.md` (CA-I03.9, CA-I03.11, CA-I03.13, CA-I03.14) e `I02-dominio-y-correo.md` (CA-I02.5) · Tareas: S4-01, y desbloquea S4-03 (I04-T09) · Tiempo estimado: 45 minutos · Va después de las partes A y B
 
+> **Si CloudShell se reinicia.** CloudShell cierra la sesión después de unos 20 minutos sin uso, y se pierden las variables. Antes de seguir, vuelve a correr `cd ~/avisacorte && source infra/consola/S4-01-variables.sh`: recupera por nombre todo lo que ya creaste.
+>
+> - Los archivos de `/tmp` también pueden perderse. Si un paso usa uno, vuelve a correr el `cat` o el `sed` que lo genera.
+> - Si un comando de creación responde que el recurso ya existe (`Duplicate…`, `AlreadyExists…`, `EntityAlreadyExists`), no lo crees otra vez: sigue con el paso siguiente.
+> - Los pasos que crean algo empiezan con `requiere …` o `certificado_emitido`. Si imprimen `Falta …` o que el certificado no está emitido, el comando que sigue no se ejecuta. No sigas con el resto del bloque: corrige primero lo que falta.
+
 ## Para qué sirve
 
 - **ECS** (Elastic Container Service) corre el contenedor de la app. Con **Fargate**, AWS pone la máquina: solo se dice cuánta CPU y memoria usa cada tarea.
@@ -30,6 +36,9 @@ El pipeline (`deploy.yml`, I04) solo **actualiza** un servicio que ya existe: le
 ## Antes de empezar
 
 1. Partes A y B terminadas, y la verificación de la parte B en orden.
+   - **El certificado solo hace falta desde el paso 5.** Los pasos 1 a 4 se pueden hacer mientras se emite.
+   - El paso 5 sí lo necesita: ECS solo acepta un target group que reciba tráfico de un listener, y ese listener es el 443 de la parte B (paso 4b). Sin él, `create-service` falla con *target group does not have an associated load balancer*.
+   - El paso 6 funciona sin el certificado, pero hasta entonces el dominio no abre por HTTPS.
 2. El catálogo de barrios cargado (S2-04, ya hecho): la app lo lee una sola vez por proceso (ADR-0006).
 3. Carga las variables:
 
@@ -38,7 +47,7 @@ El pipeline (`deploy.yml`, I04) solo **actualiza** un servicio que ya existe: le
    source infra/consola/S4-01-variables.sh
    ```
 
-   Todo debe estar en `listo` salvo `ZONA_DNS`, que también debería estarlo. Si `ZONA_DNS` sale vacío, avísale a Sam: la zona `femride-demo.com` no aparece en esta cuenta.
+   Todo debe estar en `listo`. Las excepciones: `IMAGEN`, que aparece después del paso 1, y `L443`, que puede faltar hasta que el certificado esté emitido. Si `ZONA_DNS` sale vacío, avísale a Sam: la zona `femride-demo.com` no aparece en esta cuenta.
 
 ## 1. Primera imagen (Sam)
 
@@ -46,16 +55,14 @@ El pipeline (`deploy.yml`, I04) solo **actualiza** un servicio que ya existe: le
 2. **Actions → deploy → Run workflow**, en la rama `main`.
 3. El trabajo `web` debe pasar "Construir y subir la imagen" y fallar en "Desplegar en el servicio web". Avísale a Carlos.
 
-Carlos comprueba que la imagen llegó y arma su nombre completo:
+Carlos comprueba que la imagen llegó. El `source` arma su nombre completo en `IMAGEN`, con la imagen más reciente de ECR:
 
 ```bash
-ETIQUETA="$(aws ecr describe-images --repository-name avisacorte-web \
-  --query 'sort_by(imageDetails,&imagePushedAt)[-1].imageTags[0]' --output text)"
-IMAGEN="${CUENTA}.dkr.ecr.us-east-1.amazonaws.com/avisacorte-web:${ETIQUETA}"
-echo "$ETIQUETA"
+source infra/consola/S4-01-variables.sh
+requiere IMAGEN && echo "$ETIQUETA"
 ```
 
-La etiqueta es el SHA del commit: 40 letras y números. Si sale `None`, la imagen todavía no subió.
+La etiqueta es el SHA del commit: 40 letras y números. Si imprime `Falta IMAGEN`, la imagen todavía no subió.
 
 ## 2. Grupo de logs, con retención de 14 días (CA-I03.14)
 
@@ -130,6 +137,7 @@ cat > /tmp/tarea-web.json <<EOF
 }
 EOF
 grep -cE '"(value|image|executionRoleArn|taskRoleArn)": ""' /tmp/tarea-web.json
+requiere ROL_EJECUCION_ARN ROL_TAREA_ARN IMAGEN COLA_URL ROL_SCHEDULER_ARN && \
 aws ecs register-task-definition --cli-input-json file:///tmp/tarea-web.json \
   --query 'taskDefinition.{Familia:family,Revision:revision}'
 ```
@@ -145,6 +153,7 @@ aws ecs register-task-definition --cli-input-json file:///tmp/tarea-web.json \
 ## 5. Servicio `web`
 
 ```bash
+requiere SUBRED_1 SUBRED_2 SG_TAREAS TG_ARN L443 && \
 aws ecs create-service --cluster avisacorte --service-name web \
   --task-definition avisacorte-web --desired-count 1 \
   --launch-type FARGATE --platform-version LATEST \
@@ -187,6 +196,7 @@ cat > /tmp/alias.json <<EOF
   ]
 }
 EOF
+requiere ZONA_DNS ALB_ZONA ALB_DNS && \
 aws route53 change-resource-record-sets --hosted-zone-id "$ZONA_DNS" \
   --change-batch file:///tmp/alias.json --query ChangeInfo.Status --output text
 ```

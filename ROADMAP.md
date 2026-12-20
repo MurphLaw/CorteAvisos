@@ -49,8 +49,8 @@ Hitos:
 
 ## Semana 5 · Operación y escala (14–20 dic)
 
-- [ ] **S5-01** · Carlos · Autoscaling de 1 a 4 tareas al 60 % de CPU (pasos en `infra/consola/S5-01-autoscaling.md`) · ref: specs/infra/I05-observabilidad-y-escala.md
-- [ ] **S5-02** · Carlos · Alarmas, tema SNS de alertas y dashboard `avisacorte`; Container Insights solo estas dos semanas (pasos en `infra/consola/S5-02-alarmas-y-dashboard.md`) · ref: specs/infra/I05-observabilidad-y-escala.md
+- [x] **S5-01** · Carlos · Autoscaling de 1 a 4 tareas al 60 % de CPU (pasos en `infra/consola/S5-01-autoscaling.md`) · ref: specs/infra/I05-observabilidad-y-escala.md
+- [x] **S5-02** · Carlos · Alarmas, tema SNS de alertas y dashboard `avisacorte`; Container Insights solo estas dos semanas (pasos en `infra/consola/S5-02-alarmas-y-dashboard.md`) · ref: specs/infra/I05-observabilidad-y-escala.md
 - [ ] **S5-03** · Sam · Script de Locust, prueba de carga de 10 minutos y video de respaldo; con ella se verifica F04-T07 (CA-04.11: p95 bajo 1 s en `GET /` y `GET /cortes`) · ref: specs/infra/I05-observabilidad-y-escala.md
 - [ ] **S5-04** · Sam · Métricas de negocio en los logs: suscripciones confirmadas, cortes publicados, correos enviados · ref: specs/02-arquitectura.md
 
@@ -58,7 +58,7 @@ Hitos:
 
 - [ ] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
 - [ ] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
-- [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
+- [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights (encendido el 2026-12-20) y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
 
 ## Faltantes y decisiones abiertas
 
@@ -223,3 +223,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
 - 2026-12-20 · S4-01 · Servicio web en AWS. Comprobado con `curl` desde fuera: `cortes.femride-demo.com` resuelve al ALB; `GET /health` da 200 `{"estado":"ok"}` con certificado válido; HTTP redirige con 301 a HTTPS; `GET /` da 200 con 342 barrios y 22 comunas; `GET /cortes` sin barrio da 303; `GET /admin` da 302 al login de Cognito con `scope=openid email` y la URL de retorno de `femride`. Sam y Carlos verificaron el login de `/admin` en el navegador.
 - 2026-12-20 · Cierres · S3-04 (ECR, Scheduler y Cognito; F02-T12 y F02-T13), S3-05, F01-T12 y F02-T14 (roles web), F05-T08 y con ella S2-05, S2-01 y S3-01 (todas sus tareas hechas), e I04-T09 (el pipeline desplegó en verde, verificado por Sam). Quedan abiertas: S4-01, a la espera de los puntos 3 a 5 de la parte C; S4-03 (rollback, I04-T10); X-14 y F03-T13 (SES con `femride`); y F03-T14 (correos de punta a punta).
 - 2026-12-20 · S5-01 y S5-02 · Guías para Carlos: `infra/consola/S5-01-autoscaling.md` (CA-I05.1: destino escalable de 1 a 4 tareas, política `avisacorte-web-cpu` al 60 % con enfriamientos de 60 y 300 s, prueba rápida opcional) y `infra/consola/S5-02-alarmas-y-dashboard.md` (CA-I05.2 a CA-I05.4: Container Insights `enabled`, tema `avisacorte-alertas`, 7 alarmas, revisión de la DLQ antes de crear su alarma y dashboard `avisacorte`). `S4-01-variables.sh` calcula ahora `ALB_SUFIJO` y `TEMA_ALERTAS`.
+- 2026-12-20 · S5-01 y S5-02 · Cerradas: Carlos siguió las dos guías y todo quedó bien. Autoscaling de 1 a 4 tareas al 60 % de CPU (CA-I05.1); Container Insights encendido el 2026-12-20, que se apaga en S6-03 (CA-I05.4); tema `avisacorte-alertas`, 7 alarmas y dashboard `avisacorte` (CA-I05.2 y CA-I05.3). Falta S5-03 (Locust, CA-I05.5), que también desbloquea F04-T07.

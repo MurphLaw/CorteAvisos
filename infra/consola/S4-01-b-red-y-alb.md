@@ -2,6 +2,12 @@
 
 Para: Carlos · Spec: `specs/infra/I03-plataforma-de-la-app.md` (CA-I03.9 en lo de red, CA-I03.10, CA-I03.13) · Tareas: S4-01 y F02-T13 (la regla del ALB) · Tiempo estimado: 40 minutos · Va después de la parte A y de S3-05, y antes de la parte C
 
+> **Si CloudShell se reinicia.** CloudShell cierra la sesión después de unos 20 minutos sin uso, y se pierden las variables. Antes de seguir, vuelve a correr `cd ~/avisacorte && source infra/consola/S4-01-variables.sh`: recupera por nombre todo lo que ya creaste.
+>
+> - Los archivos de `/tmp` también pueden perderse. Si un paso usa uno, vuelve a correr el `cat` o el `sed` que lo genera.
+> - Si un comando de creación responde que el recurso ya existe (`Duplicate…`, `AlreadyExists…`, `EntityAlreadyExists`), no lo crees otra vez: sigue con el paso siguiente.
+> - Los pasos que crean algo empiezan con `requiere …` o `certificado_emitido`. Si imprimen `Falta …` o que el certificado no está emitido, el comando que sigue no se ejecuta. No sigas con el resto del bloque: corrige primero lo que falta.
+
 ## Para qué sirve
 
 - El **ALB** (*Application Load Balancer*) `avisacorte-alb` es la puerta de entrada pública de la app. Recibe HTTPS con el certificado de S3-05, reparte las peticiones entre las tareas de ECS y, si una tarea falla su health check, deja de mandarle tráfico (invariante 2).
@@ -19,26 +25,32 @@ Para: Carlos · Spec: `specs/infra/I03-plataforma-de-la-app.md` (CA-I03.9 en lo 
 ## Antes de empezar
 
 1. Entra con MFA, en **N. Virginia (us-east-1)**.
-2. Tienen que existir:
-   - el certificado **emitido** (S3-05);
-   - el pool `avisacorte-admins` con su dominio y el cliente `avisacorte-alb` (F02-T13);
-   - la parte A de esta guía.
-3. Carga las variables:
+2. Tienen que existir el pool `avisacorte-admins` con su dominio y el cliente `avisacorte-alb` (F02-T13), y la parte A de esta guía.
+3. **El certificado de S3-05 solo hace falta desde el paso 4b.** Si todavía está en *Pending validation*, avanza hasta el 4a y vuelve cuando esté emitido:
+
+   | Paso | ¿Necesita el certificado emitido? |
+   | --- | --- |
+   | 1 a 3: grupos de seguridad, destino y ALB | No |
+   | 4a: listener 80 | No |
+   | 4b: listener 443 | **Sí**: AWS solo acepta un certificado emitido (*Issued*) |
+   | 5: regla `/admin*` | **Sí**: va sobre el listener 443, y el login de Cognito en el ALB solo funciona con HTTPS |
+
+   No hagas que el listener 80 reenvíe a la app para no esperar. Sin Cognito delante, cualquiera podría falsificar el encabezado `x-amzn-oidc-data` y entrar a `/admin`, porque la app no verifica su firma (F02, decisión 5).
+4. Carga las variables:
 
    ```bash
    cd ~/avisacorte && git pull
    source infra/consola/S4-01-variables.sh
    ```
 
-   Deben estar en `listo`: `VPC`, `SUBRED_1`, `SUBRED_2`, `CERT_ARN`, `POOL_ARN`, `DOMINIO_COGNITO` y `CLIENTE`.
+   Deben estar en `listo`: `VPC`, `SUBRED_1`, `SUBRED_2`, `POOL_ARN`, `DOMINIO_COGNITO` y `CLIENTE`. `CERT_ESTADO` debe decir `ISSUED` antes del paso 4b.
    - Si `VPC` sale vacía, la cuenta no tiene VPC por defecto. Avísale a Sam antes de seguir; no crees una VPC nueva.
-   - Si `CERT_ARN` sale vacío, el certificado todavía no existe en us-east-1.
-
-Si CloudShell se cierra a mitad de camino, vuelve a correr el `source`. Recupera por nombre todo lo que ya creaste.
+   - Si `CERT_ARN` sale vacío, el certificado todavía no existe en us-east-1: haz S3-05.
 
 ## 1. Grupos de seguridad
 
 ```bash
+requiere VPC && \
 SG_ALB="$(aws ec2 create-security-group --group-name avisacorte-alb \
   --description "AvisaCorte: entrada publica HTTP y HTTPS al ALB" --vpc-id "$VPC" \
   --tag-specifications 'ResourceType=security-group,Tags=[{Key=proyecto,Value=avisacorte},{Key=responsable,Value=carlos},{Key=Name,Value=avisacorte-alb}]' \
@@ -62,6 +74,7 @@ aws ec2 authorize-security-group-ingress --group-id "$SG_TAREAS" --protocol tcp 
 ## 2. Destino (target group) `avisacorte-web`
 
 ```bash
+requiere VPC && \
 TG_ARN="$(aws elbv2 create-target-group --name avisacorte-web \
   --protocol HTTP --port 8080 --vpc-id "$VPC" --target-type ip \
   --health-check-protocol HTTP --health-check-path /health --matcher HttpCode=200 \
@@ -79,6 +92,7 @@ aws elbv2 modify-target-group-attributes --target-group-arn "$TG_ARN" \
 ## 3. Balanceador `avisacorte-alb`
 
 ```bash
+requiere SUBRED_1 SUBRED_2 SG_ALB && \
 ALB_ARN="$(aws elbv2 create-load-balancer --name avisacorte-alb \
   --type application --scheme internet-facing --ip-address-type ipv4 \
   --subnets "$SUBRED_1" "$SUBRED_2" --security-groups "$SG_ALB" \
@@ -91,20 +105,29 @@ La espera tarda unos 3 minutos. Va en dos zonas porque el ALB lo exige (CA-I03.1
 
 ## 4. Listeners: 80 redirige y 443 reenvía
 
+### 4a. Listener 80 (no necesita el certificado)
+
 ```bash
-aws elbv2 create-listener --load-balancer-arn "$ALB_ARN" --protocol HTTP --port 80 \
+requiere ALB_ARN && aws elbv2 create-listener --load-balancer-arn "$ALB_ARN" --protocol HTTP --port 80 \
   --default-actions 'Type=redirect,RedirectConfig={Protocol=HTTPS,Port=443,StatusCode=HTTP_301}' \
   --tags Key=proyecto,Value=avisacorte Key=responsable,Value=carlos \
   --query 'Listeners[0].Port' --output text
+```
 
+Debe imprimir `80`. Si responde `DuplicateListener`, ya lo habías creado: sigue.
+
+### 4b. Listener 443 (necesita el certificado emitido)
+
+```bash
+certificado_emitido && requiere ALB_ARN TG_ARN CERT_ARN && \
 L443="$(aws elbv2 create-listener --load-balancer-arn "$ALB_ARN" --protocol HTTPS --port 443 \
   --certificates CertificateArn="$CERT_ARN" --ssl-policy ELBSecurityPolicy-TLS13-1-2-2021-06 \
   --default-actions Type=forward,TargetGroupArn="$TG_ARN" \
   --tags Key=proyecto,Value=avisacorte Key=responsable,Value=carlos \
-  --query 'Listeners[0].ListenerArn' --output text)"
+  --query 'Listeners[0].ListenerArn' --output text)" && echo "Listener 443 creado"
 ```
 
-`ELBSecurityPolicy-TLS13-1-2-2021-06` es la política TLS que AWS recomienda: acepta TLS 1.2 y 1.3.
+Debe imprimir `Listener 443 creado`. `ELBSecurityPolicy-TLS13-1-2-2021-06` es la política TLS que AWS recomienda: acepta TLS 1.2 y 1.3.
 
 ## 5. Regla `/admin*`: login con Cognito antes de reenviar
 
@@ -125,12 +148,15 @@ cat > /tmp/acciones-admin.json <<EOF
   { "Type": "forward", "Order": 2, "TargetGroupArn": "${TG_ARN}" }
 ]
 EOF
+requiere POOL_ARN CLIENTE DOMINIO_COGNITO TG_ARN L443 && \
 aws elbv2 create-rule --listener-arn "$L443" --priority 10 \
   --conditions 'Field=path-pattern,Values=/admin*' \
   --actions file:///tmp/acciones-admin.json \
   --tags Key=proyecto,Value=avisacorte Key=responsable,Value=carlos \
   --query 'Rules[0].Priority' --output text
 ```
+
+Debe imprimir `10`. Si imprime `Falta L443`, el listener 443 no existe: vuelve al paso 4b. Si responde `PriorityInUse`, la regla ya existe: sigue.
 
 - `Scope: "openid email"`: sin `email`, el encabezado no trae el correo y la app responde 401 (F02-T13).
 - `OnUnauthenticatedRequest: authenticate`: quien no haya iniciado sesión va a la página de login de Cognito.

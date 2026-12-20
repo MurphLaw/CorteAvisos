@@ -8,6 +8,12 @@ S4-01 tiene tres partes, en este orden:
 2. **B · Red y ALB** (`S4-01-b-red-y-alb.md`): grupos de seguridad, destino, balanceador, HTTPS y login de `/admin`.
 3. **C · ECS y DNS** (`S4-01-c-ecs-y-dns.md`): primera imagen, clúster, definición de tarea, servicio y el registro `cortes.femride-demo.com`.
 
+> **Si CloudShell se reinicia.** CloudShell cierra la sesión después de unos 20 minutos sin uso, y se pierden las variables. Antes de seguir, vuelve a correr `cd ~/avisacorte && source infra/consola/S4-01-variables.sh`: recupera por nombre todo lo que ya creaste.
+>
+> - Los archivos de `/tmp` también pueden perderse. Si un paso usa uno, vuelve a correr el `cat` o el `sed` que lo genera.
+> - Si un comando de creación responde que el recurso ya existe (`Duplicate…`, `AlreadyExists…`, `EntityAlreadyExists`), no lo crees otra vez: sigue con el paso siguiente.
+> - Los pasos que crean algo empiezan con `requiere …` o `certificado_emitido`. Si imprimen `Falta …` o que el certificado no está emitido, el comando que sigue no se ejecuta. No sigas con el resto del bloque: corrige primero lo que falta.
+
 ## Para qué sirve
 
 Cada tarea de ECS usa dos roles (constitución, sección 6: un rol por componente):
@@ -58,7 +64,7 @@ Los nombres ya están fijados en `specs/02-arquitectura.md`, y el rol de desplie
 3. Crea los dos roles, en la ruta `/avisacorte/`, con el límite y las etiquetas:
 
    ```bash
-   for rol in avisacorte-web-ejecucion avisacorte-web-tarea; do
+   requiere CUENTA && for rol in avisacorte-web-ejecucion avisacorte-web-tarea; do
      aws iam create-role \
        --role-name "$rol" \
        --path /avisacorte/ \

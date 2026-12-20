@@ -31,8 +31,8 @@ Fuente del diseño completo: documento "Alertas de cortes de agua y luz en Cali 
 
 | Método y ruta | Quién | Respuesta |
 | --- | --- | --- |
-| `GET /` | Público | HTML con los próximos cortes (F04) y el formulario de suscripción (F01); 503 si falla DynamoDB |
-| `GET /cortes?barrio=<barrio_id>` | Público | HTML con los próximos cortes del barrio |
+| `GET /` | Público | HTML con el formulario de suscripción (F01) y, después, los próximos cortes con un selector de barrio (formulario `GET` a `/cortes`, F04); 503 si falla DynamoDB |
+| `GET /cortes?barrio=<barrio_id>` | Público | HTML con los próximos cortes del barrio (F04). Un `barrio` que no está en el catálogo da 200 con un aviso, sin consultar DynamoDB; sin `barrio` o vacío, 303 a `/`; 503 si falla DynamoDB |
 | `POST /api/suscripciones` | Público | Cuerpo JSON `{"email": "…", "barrios": ["<barrio_id>", …]}` (1 a 5 barrios distintos). 202 con `{"mensaje": "Revisa tu correo"}`; 422 con `{"mensaje": "<motivo>"}` si los datos no son válidos; 503 con `{"mensaje": …}` si fallan DynamoDB o SQS |
 | `GET /confirmar?token=…` | Público | HTML: 200 confirmada; 404 si ya no hay suscripciones que confirmar; 400 si el enlace no es válido; 503 si falla DynamoDB |
 | `GET /baja?token=…` | Público | HTML: 200 baja confirmada (también si se repite); 400 si el enlace no es válido; 503 si falla DynamoDB |
@@ -51,6 +51,8 @@ En `/admin` (F02):
 - **`corte_id` en la ruta**: solo se busca si tiene hasta 26 mayúsculas o dígitos, como un ULID; si no, da 404 sin leer DynamoDB, que rechaza con error las claves de más de 2048 bytes.
 - **Errores**: 503 en HTML si fallan DynamoDB, SQS o Scheduler.
 - **Editable y cancelable**: un corte es editable si está `programado` y su `inicio` no ha pasado, y cancelable si está `programado` y su `fin` no ha pasado.
+
+La consulta pública (F04) muestra los cortes `programado` cuyo `fin` aún no pasa. Los lee con una `Query` al índice `por-mes` por cada uno de tres meses en UTC (anterior, actual y siguiente), porque un corte puede empezar en un mes y terminar en el siguiente. Filtra por estado, `fin` y barrio en memoria, y ordena por `inicio` y `corte_id`. No aparecen los cortes que empiezan después del mes siguiente, ni los que empezaron antes del mes anterior y todavía no terminan.
 
 El catálogo de barrios se lee de `avisacorte-barrios` con un `Scan` paginado, una sola vez por proceso, y queda en memoria (F01, CA-01.14). Es la única excepción a la regla de no hacer `Scan` (ADR-0006, pendiente del visto bueno de Carlos en X-11).
 

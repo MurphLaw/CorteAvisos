@@ -1,0 +1,14 @@
+    {#- Lista pública de cortes (F04, CA-04.1 y CA-04.10). `cortes`: filas; `vacio`: texto si no hay. -#}
+    {% for c in cortes %}
+    <article class="corte" id="corte-{{ c.corte_id }}">
+      <h3>Corte de {{ c.servicio }}{% if c.en_curso %} · <strong>En curso</strong>{% endif %}</h3>
+      <p>{{ c.barrios }}</p>
+      <p>Del {{ c.inicio }} al {{ c.fin }}</p>
+      <p>{{ c.descripcion }}</p>
+      {% if c.fuente_url %}
+      <p><a href="{{ c.fuente_url }}" target="_blank" rel="noopener noreferrer">Ver anuncio original</a></p>
+      {% endif %}
+    </article>
+    {% else %}
+    <p>{{ vacio }}</p>
+    {% endfor %}

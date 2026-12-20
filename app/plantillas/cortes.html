@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}{% if nombre_barrio %}Cortes en {{ nombre_barrio }}{% else %}Barrio no encontrado{% endif %}{% endblock %}
+{% block contenido %}
+{% if nombre_barrio %}
+<h1>Próximos cortes en {{ nombre_barrio }}</h1>
+{% include "_cortes.html" %}
+{% else %}
+<h1>No encontramos ese barrio</h1>
+<p>Elige un barrio de la lista para ver sus cortes.</p>
+{% endif %}
+{% include "_selector_barrio.html" %}
+<p><a href="/">Ver todos los cortes</a></p>
+{% endblock %}

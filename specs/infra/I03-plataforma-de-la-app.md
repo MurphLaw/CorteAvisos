@@ -31,6 +31,12 @@ Semana 4:
 - **CA-I03.13** Todos los recursos llevan `proyecto=avisacorte` y `responsable=<sam|carlos>`.
 - **CA-I03.14** Los logs tienen una retención de 14 días.
 
+## Estado (2026-12-20)
+
+- Cumplidos: CA-I03.2 y CA-I03.3 (S2-04); CA-I03.4 a CA-I03.8 (F03-T11, F03-T12 y S3-04, con el plan B de concurrencia de CA-I03.6); CA-I03.9, CA-I03.10 y CA-I03.12 (S4-01, comprobados con `curl` y en el navegador).
+- Por confirmar: CA-I03.11 (circuit breaker), CA-I03.13 (etiquetas) y CA-I03.14 (retención de logs), con los puntos 3 a 5 de la verificación de `infra/consola/S4-01-c-ecs-y-dns.md`.
+- Postergado: CA-I03.1 (estado de Terraform). Los recursos se crearon en consola y CloudShell hasta que se decida S1-10.
+
 ## Cómo se verifica
 
 `terraform plan` sin cambios después del `apply`, y una revisión en consola de cada recurso con Sam.

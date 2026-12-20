@@ -9,9 +9,9 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F05-T05** · Sam · CA-05.1 (reglas) · Pruebas con un cliente falso: los `UnprocessedItems` se reintentan con espera y se escriben; si siguen sin escribirse tras 5 reintentos, el script termina diciendo cuántos faltaron. Luego los reintentos
 - [x] **F05-T06** · Sam · CA-05.8 (preparación) · Documentación: `datos/README.md`, `README.md`, una nota en "Tablas de DynamoDB" de `specs/02-arquitectura.md` y el paso 5 de `infra/consola/S2-04-tablas-y-clave.md` (quitar el "espera", comprobar `python3` y `boto3`, qué hacer con cada error)
 - [x] **F05-T07** · Carlos · (infra) CA-05.8 · Cargar el catálogo real en CloudShell (paso 5 de la guía de S2-04) y verificar 342 barrios en `avisacorte-barrios` (paso 6.3). Anotar aquí el resultado y la versión de Python de CloudShell → ver I03 y S2-04. Hecha el 2026-12-20: Carlos validó la carga con la guía de S2-04 (paso 6.3); falta anotar la versión de Python
-- [ ] **F05-T08** · Sam y Carlos · CA-05.8 · Con el servicio web en marcha, el formulario de `https://cortes.femride-demo.com` muestra los 342 barrios agrupados por comuna. Anotar aquí el resultado
+- [x] **F05-T08** · Sam y Carlos · CA-05.8 · Con el servicio web en marcha, el formulario de `https://cortes.femride-demo.com` muestra los 342 barrios agrupados por comuna. Anotar aquí el resultado. Hecha el 2026-12-20: `https://cortes.femride-demo.com/` responde 200, con 342 casillas de barrio en el formulario y 22 comunas (`optgroup`) en el selector
 
 Bloqueos:
 
 - ~~F05-T07 necesita la tabla `avisacorte-barrios` (S2-04) y que el script esté en `main`.~~ Resuelto el 2026-12-20.
-- F05-T08 necesita el servicio web (S4-01, pendiente) y su despliegue (S4-03). Si el catálogo se carga después de crear el servicio, hay que forzar un despliegue nuevo (ADR-0006).
+- ~~F05-T08 necesita el servicio web (S4-01) y su despliegue (S4-03).~~ Resuelto el 2026-12-20. Si el catálogo se carga después de crear el servicio, hay que forzar un despliegue nuevo (ADR-0006).

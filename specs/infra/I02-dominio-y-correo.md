@@ -22,6 +22,11 @@ Publica la app en `cortes.femride-demo.com` con HTTPS y permite enviar correos f
 - Alias A en Route 53 en lugar de CNAME, porque las consultas a un alias del ALB no se cobran.
 - En el sandbox, una suscripción con un correo no verificado responde "Revisa tu correo", pero SES rechaza el envío y el mensaje termina en la DLQ al tercer intento. Eso dispara las alarmas de DLQ y de errores de la Lambda (CA-I05.2). En la demo, suscribirse solo con los correos verificados y vaciar la DLQ antes de presentar.
 
+## Estado (2026-12-20)
+
+- Cumplidos: CA-I02.4 (certificado emitido y válido) y CA-I02.5 (alias A al ALB), comprobados con `curl`.
+- Pendientes: CA-I02.1, CA-I02.2 y CA-I02.3, que esperan rehacer SES con `femride` (X-14). CA-I02.6 no se ha revisado.
+
 ## Decisiones
 
 1. **Sandbox (Sam, 2026-12-20; falta la aprobación de Carlos).** La salida del sandbox deja de ser obligatoria: los cinco criterios de éxito de la demo (`specs/01-producto.md`) se cumplen con destinatarios verificados, la prueba de carga no envía correos y AWS podría no responder antes de la presentación. Si se pide y AWS la aprueba, subir `CORREOS_POR_SEGUNDO`, la concurrencia de la Lambda o reducir el permiso de SES del rol siguen siendo cambios de spec.

@@ -144,3 +144,23 @@ Con `docker compose up --build` corriendo (catálogo real) y, en otra terminal, 
 6. Aviso tardío (CA-03.5): encola otra vez un `aviso` del corte cancelado (como en el paso 4, con `"tipo": "aviso"`). El log dice `Sin correos de aviso del corte <corte_id>: el corte está cancelado` y no sale ningún correo.
 7. Baja (CA-03.9): abre el enlace de baja de cualquiera de los correos: "Te diste de baja".
 8. Mensaje inválido (CA-03.1): `uv run python -c "import boto3; boto3.client('sqs', endpoint_url='http://localhost:9324', region_name='us-east-1', aws_access_key_id='local', aws_secret_access_key='local').send_message(QueueUrl='http://localhost:9324/000000000000/avisacorte-avisos', MessageBody='{"version": 2, "tipo": "aviso"}')"`. El log muestra `inválido: version distinta de 1` tres veces y el mensaje queda en `avisacorte-avisos-dlq`.
+
+### Verificación manual (F04 · consulta pública)
+
+Con `docker compose up --build` corriendo (catálogo real). Registra los cortes en <http://localhost:8080/admin> (no en `127.0.0.1`, ver F02) y revisa la portada en otra pestaña. El panel no acepta un inicio en el pasado, así que el corte "en curso" se registra para dentro de unos minutos.
+
+1. Sin cortes (CA-04.2): <http://localhost:8080/> muestra el formulario de suscripción y, debajo, "Próximos cortes" con el selector de barrio y "No hay cortes programados.".
+2. Registra en `/admin` tres cortes:
+   - **A**: agua en San Fernando Viejo y El Ingenio, dentro de varios días, con un enlace de fuente.
+   - **B**: energía en Granada, al día siguiente de A, sin fuente.
+   - **C**: agua en El Ingenio, con inicio dentro de **2 minutos** y fin dentro de **6 minutos**.
+3. Lista (CA-04.1 y CA-04.10): recarga `/`. Aparecen C, A y B, en ese orden (por inicio), con "agua" o "energía", los nombres de los barrios, "Del … al …" en hora de Colombia y la descripción. Solo A tiene "Ver anuncio original", que abre en otra pestaña.
+4. En curso (CA-04.1): cuando pase el inicio de C, recarga: C dice "En curso". Cuando pase su fin, recarga: C ya no aparece.
+5. Cancelado (CA-04.1): cancela B en `/admin` y recarga `/`: B ya no aparece.
+6. Filtro (CA-04.5 y CA-04.8): en el selector, elige "El Ingenio" (Comuna 17) y pulsa "Ver cortes". La dirección pasa a `/cortes?barrio=el-ingenio`, el título dice "Próximos cortes en El Ingenio", aparece solo A y el selector conserva "El Ingenio". Funciona igual con JavaScript desactivado en el navegador.
+7. Barrio sin cortes (CA-04.5): elige otro barrio, por ejemplo Granada después de cancelar B: "No hay cortes programados en Granada.". El enlace "Ver todos los cortes" vuelve a `/`.
+8. Barrio desconocido y sin barrio (CA-04.6 y CA-04.7):
+   `curl -i "http://localhost:8080/cortes?barrio=no-existe"` → 200 con "No encontramos ese barrio".
+   `curl -i "http://localhost:8080/cortes?barrio="` → 303 con `location: /`.
+   Si envías el selector con "Elige un barrio", vuelves a la portada.
+

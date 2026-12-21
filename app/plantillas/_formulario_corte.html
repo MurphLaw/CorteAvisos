@@ -19,12 +19,12 @@
   </fieldset>
   <p>
     <label for="inicio">Inicio (hora de Colombia)</label><br>
-    <input type="datetime-local" name="inicio" id="inicio" value="{{ valores.inicio }}">
+    <input type="datetime-local" name="inicio" id="inicio" value="{{ valores.inicio }}" data-selector-fecha-hora>
     {% if errores.inicio %}<br><strong class="error">{{ errores.inicio }}</strong>{% endif %}
   </p>
   <p>
     <label for="fin">Fin (hora de Colombia)</label><br>
-    <input type="datetime-local" name="fin" id="fin" value="{{ valores.fin }}">
+    <input type="datetime-local" name="fin" id="fin" value="{{ valores.fin }}" data-selector-fecha-hora>
     {% if errores.fin %}<br><strong class="error">{{ errores.fin }}</strong>{% endif %}
   </p>
   <p>
@@ -39,3 +39,49 @@
   </p>
   <p><button type="submit">{{ boton }}</button></p>
 </form>
+<script>
+  // F06 (CA-06.4): cada campo datetime-local pasa a ser fecha + hora + minutos. El valor que se
+  // envía no cambia (AAAA-MM-DDTHH:MM, CA-02.7) y sin JavaScript queda el campo nativo.
+  function listaDeOpciones(total, paso, actual, etiqueta) {
+    const lista = document.createElement("select");
+    lista.setAttribute("aria-label", etiqueta);
+    const valores = [];
+    for (let n = 0; n < total; n += paso) valores.push(String(n).padStart(2, "0"));
+    if (actual && !valores.includes(actual)) valores.push(actual);
+    valores.sort();
+    lista.append(new Option("--", ""));
+    for (const valor of valores) lista.append(new Option(valor, valor, false, valor === actual));
+    return lista;
+  }
+  for (const campo of document.querySelectorAll("input[data-selector-fecha-hora]")) {
+    const nombre = document.querySelector(`label[for="${campo.id}"]`)?.textContent.split(" (")[0] ?? campo.name;
+    const [fechaGuardada = "", horaGuardada = ""] = campo.value.split("T");
+    const [hora = "", minutos = ""] = horaGuardada.slice(0, 5).split(":");
+
+    const fecha = document.createElement("input");
+    fecha.type = "date";
+    fecha.value = fechaGuardada;
+    fecha.id = campo.id;
+    campo.removeAttribute("id");
+    const horas = listaDeOpciones(24, 1, hora, `${nombre}: hora`);
+    const minutosLista = listaDeOpciones(60, 5, minutos, `${nombre}: minutos`);
+
+    const actualizar = () => {
+      const completo = fecha.value && horas.value && minutosLista.value;
+      campo.value = completo ? `${fecha.value}T${horas.value}:${minutosLista.value}` : "";
+    };
+    for (const control of [fecha, horas, minutosLista]) control.addEventListener("change", actualizar);
+
+    const grupo = document.createElement("span");
+    grupo.className = "fecha-hora";
+    const separador = document.createElement("span");
+    separador.textContent = ":";
+    separador.setAttribute("aria-hidden", "true");
+    grupo.append(fecha, horas, separador, minutosLista);
+    const ayuda = document.createElement("small");
+    ayuda.className = "ayuda";
+    ayuda.textContent = "Hora en formato de 24 horas, hora de Colombia.";
+    campo.type = "hidden";
+    campo.after(grupo, ayuda);
+  }
+</script>

@@ -3,22 +3,202 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <!-- /confirmar y /baja llevan el token en la URL: no se envía como Referer (CA-01.15).
        /admin usa same-origin: con no-referrer, los POST llevan Origin: null (CA-02.13). -->
   <meta name="referrer" content="{% block referrer %}no-referrer{% endblock %}">
   <title>{% block titulo %}AvisaCorte{% endblock %} · AvisaCorte</title>
+  {#- F06: todo el estilo vive aquí, sin recursos de otros dominios (CA-06.2). Los colores de
+      texto cumplen 4,5:1 sobre su fondo; tests/test_aspecto.py lo mide (CA-06.3). -#}
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2933; }
-    a { color: #0b5cad; }
-    footer { margin-top: 3rem; font-size: 0.85rem; color: #52606d; }
+    :root {
+      --fondo: #0a0f1c;
+      --superficie: #121a2c;
+      --superficie-2: #18223a;
+      --borde: #263352;
+      --texto: #e8ecf4;
+      --texto-suave: #a3aec4;
+      --acento: #6cb8ff;
+      --aviso: #ffb74d;
+      --error: #ff8f8f;
+      --texto-boton: #08111f;
+      --radio: 14px;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--fondo); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--texto);
+      background:
+        radial-gradient(60rem 30rem at 85% -10%, rgba(108, 184, 255, 0.14), transparent 60%),
+        radial-gradient(40rem 25rem at -10% 10%, rgba(255, 183, 77, 0.07), transparent 60%),
+        var(--fondo);
+      -webkit-font-smoothing: antialiased;
+    }
+    .cabecera, main, footer { width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+    .ancho { max-width: 72rem; }
+
+    .cabecera { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .marca { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; color: var(--texto); text-decoration: none; letter-spacing: -0.01em; }
+    .marca svg { width: 1.9rem; height: 1.9rem; }
+    .lema { color: var(--texto-suave); font-size: 0.9rem; }
+
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0.5rem 0 1rem; }
+    h2 { font-size: 1.35rem; margin: 2.5rem 0 1rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--acento); text-underline-offset: 0.2em; }
+    a:hover { text-decoration-thickness: 2px; }
+    ul { padding-left: 1.25rem; }
+    .error { color: var(--error); font-weight: 600; }
+
+    form { margin: 0 0 1.5rem; }
+    label { font-weight: 600; }
+    input, select, textarea, button { font: inherit; color: inherit; }
+    input[type="email"], input[type="url"], input[type="date"], input[type="datetime-local"], select, textarea {
+      width: 100%;
+      max-width: 100%;
+      margin-top: 0.35rem;
+      padding: 0.65rem 0.8rem;
+      background: var(--superficie-2);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      color: var(--texto);
+    }
+    textarea { resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 2px solid var(--acento);
+      outline-offset: 2px;
+    }
+    input[type="checkbox"] { accent-color: var(--acento); width: 1.05rem; height: 1.05rem; flex: none; }
+    button {
+      cursor: pointer;
+      padding: 0.65rem 1.2rem;
+      border: 0;
+      border-radius: 10px;
+      background: var(--acento);
+      color: var(--texto-boton);
+      font-weight: 700;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: translateY(1px); }
+
+    fieldset {
+      margin: 1rem 0;
+      padding: 1rem 1.1rem 0.6rem;
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      background: var(--superficie);
+    }
+    legend { padding: 0 0.4rem; font-weight: 600; }
+    /* Comunas en mosaico; la que se abre ocupa todo el ancho y muestra sus barrios en columnas. */
+    .comunas { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem; margin-bottom: 0.5rem; }
+    .comunas details { border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie-2); }
+    .comunas details[open] { grid-column: 1 / -1; padding: 0 0.75rem 0.6rem; border-color: var(--acento); }
+    summary { cursor: pointer; padding: 0.5rem 0.75rem; font-weight: 600; }
+    details[open] > summary { padding-left: 0; color: var(--acento); }
+    summary:hover { color: var(--acento); }
+    details > label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: calc(33.33% - 0.25rem);
+      padding: 0.25rem 0.2rem;
+      font-weight: 400;
+      vertical-align: top;
+    }
+    details > br { display: none; }
+
+    #suscripcion {
+      padding: 1.25rem;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+    }
+    #suscripcion fieldset { background: transparent; }
+    #resultado:not(:empty) {
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      background: var(--superficie-2);
+      border: 1px solid var(--borde);
+    }
+
+    form[action="/cortes"] { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    form[action="/cortes"] label { width: 100%; }
+    form[action="/cortes"] select { flex: 1 1 14rem; width: auto; margin-top: 0; }
+
+    .corte {
+      margin: 0 0 1rem;
+      padding: 1rem 1.15rem;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--acento);
+      border-radius: var(--radio);
+    }
+    .corte p { margin: 0 0 0.35rem; color: var(--texto-suave); }
+    .corte p:first-of-type { color: var(--texto); font-weight: 600; }
+    .corte h3 strong {
+      display: inline-block;
+      margin-left: 0.25rem;
+      padding: 0.05rem 0.55rem;
+      border-radius: 999px;
+      background: var(--aviso);
+      color: var(--texto-boton);
+      font-size: 0.8rem;
+      vertical-align: middle;
+    }
+
+    .tabla { overflow-x: auto; margin-bottom: 1rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 0.7rem 0.85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
+    th { color: var(--texto-suave); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--superficie-2); }
+    td form { margin: 0.4rem 0 0; }
+    td button { padding: 0.35rem 0.75rem; background: transparent; color: var(--error); border: 1px solid var(--error); }
+
+    .fecha-hora { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; }
+    .fecha-hora input[type="date"] { flex: 0 1 13rem; width: auto; margin-top: 0; }
+    .fecha-hora select { width: auto; margin-top: 0; }
+    .ayuda { display: block; margin-top: 0.3rem; color: var(--texto-suave); font-size: 0.85rem; font-weight: 400; }
+
+    footer { margin-top: 4rem; padding-top: 1.25rem; padding-bottom: 2rem; border-top: 1px solid var(--borde); font-size: 0.85rem; color: var(--texto-suave); }
+
+    @media (max-width: 52rem) {
+      details > label { width: calc(50% - 0.25rem); }
+    }
+    @media (max-width: 40rem) {
+      details > label { width: 100%; }
+      #suscripcion { padding: 0.75rem; }
+      fieldset { padding: 0.8rem 0.7rem 0.5rem; }
+      summary { padding: 0.5rem 0.6rem; }
+      .lema { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <header><p><a href="/">AvisaCorte</a> · avisos de cortes de agua y energía en Cali</p></header>
-  <main>
+  {#- Las páginas de /admin piden un ancho mayor con {% block ancho %}ancho{% endblock %}. -#}
+  <header class="cabecera {{ self.ancho() }}">
+    <a class="marca" href="/">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#18223a"/>
+        <path d="M11 7c3 4.2 5 7.2 5 9.6a5 5 0 0 1-10 0C6 14.2 8 11.2 11 7z" fill="#6cb8ff"/>
+        <path d="M21 6l-4.5 9.5h4L19 26l7.5-12h-4.3L24 6z" fill="#ffb74d"/>
+      </svg>
+      AvisaCorte
+    </a>
+    <span class="lema">avisos de cortes de agua y energía en Cali</span>
+  </header>
+  <main class="{% block ancho %}{% endblock %}">
     {% block contenido %}{% endblock %}
   </main>
-  <footer>
+  <footer class="{{ self.ancho() }}">
     <p>Catálogo de barrios: Divipola de Santiago de Cali, publicado por el Departamento Administrativo de Planeación Municipal en la <a href="https://www.cali.gov.co/planeacion/publicaciones/172941/datos-divipola-idesc/">IDESC</a>.</p>
   </footer>
 </body>

@@ -58,6 +58,7 @@ Hitos:
 
 - [x] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
 - [x] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
+- [ ] **S6-04** · Sam · Aspecto visual oscuro y selector de fecha y hora en `/admin` (F06). Decidido por Sam el 2026-12-20; la verificación con clics es F06-T04 · ref: specs/features/F06-aspecto-visual/spec.md
 - [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights (encendido el 2026-12-20) y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
 
 ## Faltantes y decisiones abiertas
@@ -259,3 +260,14 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
   - **F03 sigue en "Aprobada".** Falta anotar en F03-T14 el resultado en AWS: fecha, cuánto tardó el aviso y con qué método llegó el recordatorio. CA-03.18 admite ahora el recordatorio con un corte a 12 horas y unos minutos, sin cambiar la variable, y CA-03.17 anota que el recorrido con clics se hizo en AWS.
   - **Ajustes menores:** `CORREOS_POR_SEGUNDO` se escribe `0.5`, con punto, en el contrato (`float` no acepta `0,5`). Dos hallazgos de log van a X-08.
   - **Por confirmar antes de la demo:** el timeout de 60 s y la visibilidad de 6 minutos del plan B (F03-T11, paso 4.9). Con 30 s, un lote de 10 correos a 0,5 por segundo queda justo y se pueden repetir correos.
+- 2026-12-20 · S6-04 · F06, pedida por Sam:
+  - **Spec, plan y tareas:** CA-06.1 a CA-06.6.
+  - **Tema oscuro:** con `color-scheme: dark`, variables de color y contraste AA medido en las pruebas. Sin recursos externos.
+  - **Barrios:** las comunas se muestran como mosaico, y en la edición se abren las que tienen barrios marcados.
+  - **Fechas:** selector de fecha, hora y minutos sobre `datetime-local`, como mejora progresiva. No cambia el contrato de CA-02.7.
+  - **Resultado:** F06-T01 a F06-T03 y F06-T05 hechas. Falta F06-T04, la prueba con clics de Sam.
+  - **Constitución:** pide dejar para después de la demo lo que no sirve a los cinco puntos; Sam decidió hacerlo antes, con riesgo bajo porque solo cambian las plantillas.
+- 2026-12-20 · F03 · Pasa a "Implementada" con el resultado de F03-T14 en AWS:
+  - Sam se suscribió, confirmó y registró un corte para el 2026-12-21 a las 06:00; el aviso llegó en menos de 2 minutos.
+  - El recordatorio de ese corte queda programado para el 2026-12-20 a las 18:00, con `HORAS_RECORDATORIO` en 12. Si no llega, F03 vuelve a "Aprobada".
+  - Con F03, las features F01 a F04 quedan en "Implementada".

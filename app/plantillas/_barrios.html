@@ -1,9 +1,13 @@
-    {#- Casillas de barrios por comuna (F01 y F02). `marcados`: barrio_id que van marcados. -#}
+    {#- Casillas de barrios por comuna (F01 y F02). `marcados`: barrio_id que van marcados; la
+        comuna que tiene alguno empieza abierta, para que se vea qué está elegido (F06). -#}
+    <div class="comunas">
     {% for comuna, barrios in comunas %}
-    <details>
+    {% set con_marcados = barrios | map(attribute="barrio_id") | select("in", marcados or []) | list %}
+    <details{% if con_marcados %} open{% endif %}>
       <summary>Comuna {{ comuna }}</summary>
       {% for barrio in barrios %}
       <label><input type="checkbox" name="barrios" value="{{ barrio.barrio_id }}"{% if barrio.barrio_id in (marcados or []) %} checked{% endif %}> {{ barrio.nombre }}</label><br>
       {% endfor %}
     </details>
     {% endfor %}
+    </div>

@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block referrer %}same-origin{% endblock %}
+{% block ancho %}ancho{% endblock %}
 {% block titulo %}Panel de cortes{% endblock %}
 {% block contenido %}
 <h1>Panel de cortes</h1>
 
 <h2>Cortes de este mes y del siguiente</h2>
 {% if filas %}
+<div class="tabla">
 <table>
   <thead>
     <tr><th>Servicio</th><th>Barrios</th><th>Inicio</th><th>Fin</th><th>Descripción</th><th>Estado</th><th></th></tr>
@@ -31,6 +33,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p>No hay cortes registrados este mes ni el siguiente.</p>
 {% endif %}

@@ -1,6 +1,6 @@
 # F03 · Notificaciones (Lambda notificador)
 
-Estado: Aprobada (Sam, 2026-12-13) · Responsable: Sam · Historias: HU-02, HU-07, HU-08, HU-09 · Tarea: S3-02
+Estado: Implementada (verificada 2026-12-20: `/verificar` y F03-T14 en AWS) · Aprobada por Sam el 2026-12-13 · Responsable: Sam · Historias: HU-02, HU-07, HU-08, HU-09 · Tarea: S3-02
 
 ## Para qué sirve
 

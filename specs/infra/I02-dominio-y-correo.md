@@ -25,7 +25,8 @@ Publica la app en `cortes.femride-demo.com` con HTTPS y permite enviar correos f
 ## Estado (2026-12-20)
 
 - Cumplidos: CA-I02.4 (certificado emitido y válido) y CA-I02.5 (alias A al ALB), comprobados con `curl`.
-- Pendientes: CA-I02.1, CA-I02.2 y CA-I02.3, que esperan rehacer SES con `femride` (X-14). CA-I02.6 no se ha revisado.
+- Cumplidos: CA-I02.1, CA-I02.2 y CA-I02.3. SES se rehízo con `femride` (X-14), y la confirmación llega a un buzón verificado (F03-T14). El DMARC responde en el DNS público.
+- Sin revisar: CA-I02.6.
 
 ## Decisiones
 

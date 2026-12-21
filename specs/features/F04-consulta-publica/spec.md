@@ -1,6 +1,6 @@
 # F04 · Consulta pública y salud del servicio
 
-Estado: Implementada (verificada 2026-12-20; CA-04.11, la prueba de carga, queda para F04-T07 en S5-03 por decisión de Sam) · Responsable: Sam · Historias: HU-10 · Tarea: S3-03
+Estado: Implementada (verificada 2026-12-20; CA-04.11, la prueba de carga, no se cumplió en F04-T07: p95 del ALB de unos 1,3 s en el pico. Sam decidió dejar la configuración tal cual, X-15) · Responsable: Sam · Historias: HU-10 · Tarea: S3-03
 
 ## Para qué sirve
 

@@ -1,6 +1,6 @@
 # F01 · Plan técnico
 
-Spec: `spec.md` (estado: Aprobada) · Fecha: 2026-12-06
+Spec: `spec.md` (estado: Implementada) · Fecha: 2026-12-06
 
 ## Enfoque
 
@@ -55,11 +55,11 @@ Para implementar y probar F01 no hace falta AWS: todo corre con moto y `docker c
 
 | Recurso | Spec | Responsable | Estado (ROADMAP) |
 | --- | --- | --- | --- |
-| Tablas `avisacorte-barrios` y `avisacorte-suscripciones` (`por-email`) | I03 · CA-I03.2 | Carlos | Pendiente (S2-04) |
-| Parámetro `SecureString` `/avisacorte/clave-tokens` | I03 · CA-I03.3 | Carlos | Pendiente (S2-04) |
-| Cola `avisacorte-avisos` y DLQ | I03 · CA-I03.5 | Carlos | Pendiente (S3-04) |
-| Rol de la tarea web con `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro, y escritura en la tabla y la cola | I03 · CA-I03.12 | Carlos | Pendiente (S4-01) |
-| Catálogo cargado en la tabla real de `avisacorte-barrios` | I03 | Carlos y Sam | Sin tarea: el script de carga solo corre en local (ver Riesgos) |
+| Tablas `avisacorte-barrios` y `avisacorte-suscripciones` (`por-email`) | I03 · CA-I03.2 | Carlos | Hecho (S2-04) |
+| Parámetro `SecureString` `/avisacorte/clave-tokens` | I03 · CA-I03.3 | Carlos | Hecho (S2-04) |
+| Cola `avisacorte-avisos` y DLQ | I03 · CA-I03.5 | Carlos | Hecho (S3-04) |
+| Rol de la tarea web con `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro, y escritura en la tabla y la cola | I03 · CA-I03.12 | Carlos | Hecho (S4-01) |
+| Catálogo cargado en la tabla real de `avisacorte-barrios` | I03 | Carlos y Sam | Hecho (X-10 y F05) |
 
 ## Pruebas
 

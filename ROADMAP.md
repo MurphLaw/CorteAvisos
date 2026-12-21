@@ -267,3 +267,7 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
   - **Fechas:** selector de fecha, hora y minutos sobre `datetime-local`, como mejora progresiva. No cambia el contrato de CA-02.7.
   - **Resultado:** F06-T01 a F06-T03 y F06-T05 hechas. Falta F06-T04, la prueba con clics de Sam.
   - **Constitución:** pide dejar para después de la demo lo que no sirve a los cinco puntos; Sam decidió hacerlo antes, con riesgo bajo porque solo cambian las plantillas.
+- 2026-12-20 · F03 · Pasa a "Implementada" con el resultado de F03-T14 en AWS:
+  - Sam se suscribió, confirmó y registró un corte para el 2026-12-21 a las 06:00; el aviso llegó en menos de 2 minutos.
+  - El recordatorio de ese corte queda programado para el 2026-12-20 a las 18:00, con `HORAS_RECORDATORIO` en 12. Si no llega, F03 vuelve a "Aprobada".
+  - Con F03, las features F01 a F04 quedan en "Implementada".

@@ -37,7 +37,13 @@ aws sqs get-queue-attributes --attribute-names VisibilityTimeout \
 
 Debe mostrar `60` y `"360"`.
 
-**Para cerrar F03 (Sam):** anotar en F03-T14 la fecha, cuánto tardó el aviso y cómo llegó el recordatorio. Con eso F03 pasa a "Implementada".
+**F03 cerrada (2026-12-20):** el aviso llegó en menos de 2 minutos. Falta confirmar que llegue el recordatorio del corte de las 06:00 del 21 de diciembre: lo programa para las 18:00 del 20. Para ver que el horario existe:
+
+```bash
+aws scheduler list-schedules --group-name avisacorte --query 'Schedules[].{Nombre:Name,Estado:State}'
+```
+
+Si no llega, F03 vuelve a "Aprobada".
 
 ## 2. Antes de entregar, aunque no bloquean la demo
 

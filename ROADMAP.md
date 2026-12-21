@@ -58,7 +58,7 @@ Hitos:
 
 - [x] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
 - [x] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
-- [ ] **S6-04** · Sam · Aspecto visual oscuro y selector de fecha y hora en `/admin` (F06). Decidido por Sam el 2026-12-20; la verificación con clics es F06-T04 · ref: specs/features/F06-aspecto-visual/spec.md
+- [x] **S6-04** · Sam · Aspecto visual oscuro y selector de fecha y hora en `/admin` (F06). Decidido por Sam el 2026-12-20; la verificación con clics es F06-T04 · ref: specs/features/F06-aspecto-visual/spec.md
 - [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights (encendido el 2026-12-20) y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
 
 ## Faltantes y decisiones abiertas
@@ -271,3 +271,4 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
   - Sam se suscribió, confirmó y registró un corte para el 2026-12-21 a las 06:00; el aviso llegó en menos de 2 minutos.
   - El recordatorio de ese corte queda programado para el 2026-12-20 a las 18:00, con `HORAS_RECORDATORIO` en 12. Si no llega, F03 vuelve a "Aprobada".
   - Con F03, las features F01 a F04 quedan en "Implementada".
+- 2026-12-20 · S6-04 · F06-T04 hecha: Sam verificó F06 con clics después de fusionarla. Con eso se cierra S6-04 y quedan hechas todas las tareas de F06.

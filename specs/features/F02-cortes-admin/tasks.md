@@ -33,11 +33,8 @@ Verificación manual de F02-T10 (2026-12-08, Docker 29.7.2, catálogo real, proc
 8. Cancelar dio 303: el horario se borró, `notificador-local` recibió la `cancelacion` y la lista mostró `cancelado` sin enlaces. Cancelar otra vez y abrir la edición dieron 409 con "El corte está cancelado.". Un `corte_id` inexistente dio 404.
 9. El log de la app no tiene ningún correo completo (0 apariciones de `admin@avisacorte.local`).
 
-Pendiente de Sam: hacer el mismo recorrido con clics en un navegador real (pasos 1, 2, 5, 6 y 7 del procedimiento): el formulario, los `datetime-local`, los errores en pantalla y el botón "Cancelar". Aquí se probó con `curl`, porque la sesión no tenía navegador. Cuando esté hecho, se marca F02-T10.
+El recorrido con clics en un navegador real lo hizo Sam en AWS (F02-T10, 2026-12-20). Aquí se probó con `curl`.
 
 Bloqueos:
 
-- Ninguno para implementar F02-T01 a F02-T10: todo corre con moto y `docker compose`.
-- El despliegue en AWS depende de F02-T11 a F02-T14 y de la cola (S3-04), todas pendientes. Sin el alcance `email` de F02-T13, toda petición a `/admin` en AWS da 401.
-- El aviso, el recordatorio y la cancelación por correo dependen de F03, que todavía está en borrador.
-- El recordatorio solo se puede probar de punta a punta en AWS: en local, `HorariosLocal` no encola nada.
+- Ninguno: F02-T11 a F02-T14, S3-04 y F03 están cerrados (2026-12-20).

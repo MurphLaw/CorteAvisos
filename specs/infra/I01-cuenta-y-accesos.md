@@ -18,6 +18,11 @@ Da a Carlos acceso propio a la cuenta con permisos para construir AvisaCorte, si
 - **CA-I01.8** Existe un presupuesto de AWS Budgets de USD 35, filtrado por la etiqueta `proyecto=avisacorte`, con alertas por correo a Sam y Carlos al 50 %, 80 % y 100 %.
 - **CA-I01.9** La etiqueta `proyecto` está activada como etiqueta de asignación de costos.
 
+## Estado (2026-12-20)
+
+- Cumplidos según Sam: CA-I01.1 y CA-I01.7 (S1-01), y CA-I01.8 y CA-I01.9 (S1-04). CA-I01.6 se comprobó en la práctica: Carlos creó los registros de `cortes.femride-demo.com`.
+- Sin revisar aquí: CA-I01.2 a CA-I01.5, que se cumplen desde la creación del usuario de Carlos (S1-02 y S1-03).
+
 ## Cómo se verifica
 
 Carlos intenta, con su usuario, abrir la consola de Lightsail (debe fallar), crear una tabla de DynamoDB en `us-east-2` (debe fallar) y crear un registro `prueba.femride-demo.com` (debe fallar). Luego crea y borra un registro TXT `prueba.cortes.femride-demo.com` (debe funcionar).

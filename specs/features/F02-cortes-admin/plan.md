@@ -1,6 +1,6 @@
 # F02 · Plan técnico
 
-Spec: `spec.md` (estado: Aprobada) · Fecha: 2026-12-07
+Spec: `spec.md` (estado: Implementada) · Fecha: 2026-12-07
 
 ## Enfoque
 
@@ -75,12 +75,12 @@ Para implementar y probar F02 no hace falta AWS: todo corre con moto y `docker c
 
 | Recurso | Spec | Responsable | Estado (ROADMAP) |
 | --- | --- | --- | --- |
-| Tabla `avisacorte-cortes` con índice `por-mes` (proyección completa) | I03 · CA-I03.2 | Carlos | Pendiente (S2-04) |
-| Cola `avisacorte-avisos` y DLQ | I03 · CA-I03.5 | Carlos | Pendiente (S3-04) |
-| Grupo de horarios `avisacorte` y rol `avisacorte-scheduler` (solo `sqs:SendMessage` en la cola) | I03 · CA-I03.7 | Carlos | Pendiente (S3-04) |
-| Pool de Cognito `avisacorte-admins` con el cliente del ALB, que permita el alcance `email` | I03 · CA-I03.8 | Carlos | Pendiente (S3-04) |
-| Regla `/admin*` del ALB con `authenticate-cognito` y alcance `openid email` | I03 · CA-I03.10 | Carlos | Pendiente (S4-01) |
-| Rol de la tarea web: `dynamodb:PutItem`, `GetItem`, `UpdateItem` y `Query` en `avisacorte-cortes` y su índice; `scheduler:CreateSchedule` y `scheduler:DeleteSchedule` sobre `schedule/avisacorte/*`; `iam:PassRole` solo sobre `avisacorte-scheduler`; `sqs:SendMessage` en la cola | I03 · CA-I03.12 | Carlos | Pendiente (S4-01) |
+| Tabla `avisacorte-cortes` con índice `por-mes` (proyección completa) | I03 · CA-I03.2 | Carlos | Hecho (S2-04) |
+| Cola `avisacorte-avisos` y DLQ | I03 · CA-I03.5 | Carlos | Hecho (S3-04) |
+| Grupo de horarios `avisacorte` y rol `avisacorte-scheduler` (solo `sqs:SendMessage` en la cola) | I03 · CA-I03.7 | Carlos | Hecho (S3-04) |
+| Pool de Cognito `avisacorte-admins` con el cliente del ALB, que permita el alcance `email` | I03 · CA-I03.8 | Carlos | Hecho (S3-04) |
+| Regla `/admin*` del ALB con `authenticate-cognito` y alcance `openid email` | I03 · CA-I03.10 | Carlos | Hecho (S4-01) |
+| Rol de la tarea web: `dynamodb:PutItem`, `GetItem`, `UpdateItem` y `Query` en `avisacorte-cortes` y su índice; `scheduler:CreateSchedule` y `scheduler:DeleteSchedule` sobre `schedule/avisacorte/*`; `iam:PassRole` solo sobre `avisacorte-scheduler`; `sqs:SendMessage` en la cola | I03 · CA-I03.12 | Carlos | Hecho (S4-01) |
 
 ## Pruebas
 

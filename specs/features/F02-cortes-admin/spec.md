@@ -1,6 +1,6 @@
 # F02 · Panel de administración de cortes
 
-Estado: Aprobada (Sam, 2026-12-07) · Responsable: Sam · Historias: HU-04, HU-05, HU-06 · Tarea: S3-01
+Estado: Implementada (verificada 2026-12-20, `/verificar` y recorrido en AWS) · Aprobada por Sam el 2026-12-07 · Responsable: Sam · Historias: HU-04, HU-05, HU-06 · Tarea: S3-01
 
 ## Para qué sirve
 
@@ -107,19 +107,19 @@ El formulario envía `servicio`, `barrios` (uno o varios `barrio_id`), `inicio` 
 - F02 no envía correos (invariante 3): solo guarda, encola y programa. F03 lee los datos actuales del corte al procesar cada mensaje, así que un recordatorio de un corte editado usa las horas nuevas, y uno de un corte cancelado no envía nada (CA-03.4).
 - Estados parciales aceptados por el orden de CA-02.12: si falla la cola después de guardar, el corte queda sin `aviso` (y con su horario); si falla Scheduler, el corte queda sin horario en Scheduler y sin `aviso` (su atributo `horario` ya nombra el horario, que no existe; borrarlo después no es un error). Al editar, si falla borrar el horario queda el anterior; si falla crearlo, el corte queda sin horario. Al cancelar, si falla la cola el corte queda cancelado sin `cancelacion`. El administrador ve el corte en la lista y puede cancelarlo y registrarlo otra vez. No se agregan reintentos ni transacciones en el prototipo.
 - Los formularios de `/admin` no usan el manejador global de `RequestValidationError` de F01 (422 en JSON): leen los campos como texto, validan en la ruta y responden HTML (CA-02.6). Los errores de AWS se capturan en la clase de ruta del router de `/admin` (`RutaAdmin`), que responde la página 503 del panel; las páginas públicas tienen la suya (CA-01.17).
-- Si un administrador edita un corte y otro lo cancela casi al mismo tiempo, la edición puede volver a crear el horario y encolar un `aviso` después de la `cancelacion`. Se acepta: F03 lee el corte al procesar cada mensaje y no debe enviar nada de un corte `cancelado` (propuesta para ampliar CA-03.4 a `aviso`).
+- Si un administrador edita un corte y otro lo cancela casi al mismo tiempo, la edición puede volver a crear el horario y encolar un `aviso` después de la `cancelacion`. Se acepta: F03 lee el corte al procesar cada mensaje y no debe enviar nada de un corte `cancelado` (lo cubre CA-03.5).
 - Para la demo (criterio de éxito 3): con `HORAS_RECORDATORIO=1`, un corte registrado con inicio dentro de 1 hora y 5 minutos dispara su recordatorio a los 5 minutos.
 
 ## Dependencias
 
-- Infraestructura (I03, tareas de Carlos pendientes):
+- Infraestructura (I03, tareas de Carlos, todas hechas al 2026-12-20):
   - tabla `avisacorte-cortes` con índice `por-mes` (CA-I03.2, S2-04);
   - grupo de horarios `avisacorte` y rol `avisacorte-scheduler` que solo escribe en la cola (CA-I03.7, S3-04);
   - pool de Cognito `avisacorte-admins` y regla `/admin*` del ALB (CA-I03.8, CA-I03.10, S3-04 y S4-01);
   - en el rol de la tarea web (CA-I03.12): escritura y lectura en `avisacorte-cortes` y su índice, `scheduler:CreateSchedule` y `scheduler:DeleteSchedule` sobre los horarios del grupo `avisacorte`, `iam:PassRole` solo sobre `avisacorte-scheduler`, y `sqs:SendMessage` en la cola.
 - En local: tablas y cola de `docker compose` (F00), y el adaptador de horarios que escribe en el log.
 - F01: catálogo en memoria (CA-01.14), lista de barrios por comuna y enmascarado de correos.
-- F03: procesa `aviso`, `recordatorio` y `cancelacion`. Hasta que exista, esos mensajes terminan en la DLQ en local (CA-00.13).
+- F03: procesa `aviso`, `recordatorio` y `cancelacion` (implementado).
 - F04: reutiliza la lectura por `por-mes`.
 - Al planificar hay que:
   - actualizar `specs/02-arquitectura.md`: la ruta `GET /admin/cortes/{corte_id}`, los códigos 303, 401, 403, 404, 409, 422 y 503 de `/admin`, el formato del formulario, el nombre del horario, `ActionAfterCompletion = DELETE` y que `horario` y `fuente_url` pueden faltar;

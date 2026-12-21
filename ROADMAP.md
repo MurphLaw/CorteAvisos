@@ -58,6 +58,7 @@ Hitos:
 
 - [ ] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
 - [ ] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
+- [ ] **S6-04** · Sam · Aspecto visual oscuro y selector de fecha y hora en `/admin` (F06). Decidido por Sam el 2026-12-20; la verificación con clics es F06-T04 · ref: specs/features/F06-aspecto-visual/spec.md
 - [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights (encendido el 2026-12-20) y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
 
 ## Faltantes y decisiones abiertas
@@ -240,3 +241,10 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
   - Aparte, lo rápido (X-01, S1-01, S1-04, el cierre de S4-01), lo que no bloquea y lo de después de presentar.
   - Revisión de X-14: hechos el certificado, Cognito y DMARC; las barandas, casi seguro.
   - Decisión abierta para F03-T14: mostrar el recordatorio bajando `HORAS_RECORDATORIO` a 1 o con un corte que empiece en 12 horas y 5 minutos.
+- 2026-12-20 · S6-04 · F06, pedida por Sam:
+  - **Spec, plan y tareas:** CA-06.1 a CA-06.6.
+  - **Tema oscuro:** con `color-scheme: dark`, variables de color y contraste AA medido en las pruebas. Sin recursos externos.
+  - **Barrios:** las comunas se muestran como mosaico, y en la edición se abren las que tienen barrios marcados.
+  - **Fechas:** selector de fecha, hora y minutos sobre `datetime-local`, como mejora progresiva. No cambia el contrato de CA-02.7.
+  - **Resultado:** F06-T01 a F06-T03 y F06-T05 hechas. Falta F06-T04, la prueba con clics de Sam.
+  - **Constitución:** pide dejar para después de la demo lo que no sirve a los cinco puntos; Sam decidió hacerlo antes, con riesgo bajo porque solo cambian las plantillas.

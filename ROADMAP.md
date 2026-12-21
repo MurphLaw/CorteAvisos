@@ -75,9 +75,11 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - `notificador-local` no revisa la respuesta de `delete_message_batch`.
   - `arn_de_cola` toma la región de `AWS_REGION` y no de la URL.
   - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
+  - `lambda/notificador/handler.py`: con un `tipo` desconocido, el log copia hasta 40 caracteres del valor (CA-03.1 pide el motivo sin el cuerpo).
+  - `lambda/notificador/manejadores.py`: el log dice "1 destinatarios" con un solo destinatario.
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 - [x] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda. Hecho en F03-T01 y F03-T04 · ref: specs/features/F01-suscripcion/plan.md
-- [x] **X-11** · Carlos · ADR-0006 (`Scan` del catálogo, una vez por proceso) aceptado por Carlos el 2026-12-20. Falta revisar y aceptar los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
+- [x] **X-11** · Carlos · ADR-0006 (`Scan` del catálogo, una vez por proceso) aceptado por Carlos el 2026-12-20. Los ajustes a I03 (clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS) también se dieron por aceptados el 2026-12-20. I03 sigue en "Borrador" hasta que Carlos cambie su estado · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
 - [x] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada y planificada (S2-05) · ref: specs/features/F05-carga-del-catalogo/tasks.md
 - [x] **X-12** · Sam · `scripts/local/inicializar.py` todavía dice que en AWS las tablas las crea Terraform (I03), pero hoy las crea Carlos en la consola (S2-04). F05 no podía cambiarlo (fuera de alcance de su spec): corregir el docstring y el mensaje de salida en un cambio aparte · ref: specs/features/F05-carga-del-catalogo/spec.md
 - [ ] **X-13** · Sam · F05, cambios de spec que esperan `/especificar`: 1) una ruta de CSV inexistente o un archivo que no está en UTF-8 terminan con una traza de Python en lugar de un mensaje; 2) fijar en la spec la regla ya implementada: si un lote sigue incompleto tras 5 reintentos, el script se detiene y "Faltaron N" cuenta lo pendiente más lo no enviado · ref: specs/features/F05-carga-del-catalogo/spec.md
@@ -87,7 +89,7 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - objetivo de CPU más bajo, por ejemplo 50 %, o enfriamiento más corto: cambia CA-I05.1;
   - arrancar la demo con la carga unos minutos antes;
   - ajustar CA-04.11.
-  Mínimo de 2 tareas no sirve: ya no se vería el paso desde 1. Cerrada (2026-12-20, Sam): falta anotar qué opción se eligió · ref: specs/features/F04-consulta-publica/spec.md
+  Mínimo de 2 tareas no sirve: ya no se vería el paso desde 1. Cerrada. Se deja la configuración tal cual (decisión de Sam, 2026-12-20): 1 tarea de 0,25 vCPU, objetivo del 60 % de CPU y los enfriamientos de CA-I05.1. CA-04.11 queda como no cumplido en la prueba de carga (p95 del ALB de unos 1,3 s en el pico) y así se presenta. · ref: specs/features/F04-consulta-publica/spec.md
 
 ## Bitácora
 
@@ -248,3 +250,12 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
   - Detalle del correo de confirmación que no llegaba: la variable `REMITENTE` de la Lambda decía `avisasos@cortes.femride-demo.co`. La política del rol solo permite `avisos@cortes.femride-demo.com`, así que SES lo rechazaba por permisos. Se corrigió la variable y desde entonces llegan los correos.
   - Falta anotar qué opción se eligió en X-15 y cómo se muestra el recordatorio.
   - Siguen abiertas S4-03 (I04-T10), S4-04, S5-04, S1-10, S2-03 y X-02, que no bloquean la demo, y S6-03, X-08 y X-13 para después de presentar.
+- 2026-12-20 · X-15 y recordatorio · Decisiones de Sam:
+  - X-15: se deja la configuración tal cual. CA-04.11 queda anotado como no cumplido; no cambian I03, I05 ni las guías.
+  - Recordatorio: `HORAS_RECORDATORIO` sigue en 12. En la demo, el recordatorio se muestra con un corte que empieza en 12 horas y unos minutos, así que el recordatorio sale a los pocos minutos.
+- 2026-12-20 · `/verificar` de F01, F02 y F03:
+  - **Resultado:** 711 pruebas verdes y ruff sin errores. Todos los criterios automáticos tienen pruebas. Invariantes en orden: SES solo en la Lambda, el único `Scan` es el del ADR-0006, los nombres coinciden con la arquitectura y no hay secretos ni correos reales.
+  - **F01 y F02 pasan a "Implementada"**, después de limpiar las notas de "pendiente" que ya no aplicaban en `spec.md`, `plan.md` y `tasks.md`.
+  - **F03 sigue en "Aprobada".** Falta anotar en F03-T14 el resultado en AWS: fecha, cuánto tardó el aviso y con qué método llegó el recordatorio. CA-03.18 admite ahora el recordatorio con un corte a 12 horas y unos minutos, sin cambiar la variable, y CA-03.17 anota que el recorrido con clics se hizo en AWS.
+  - **Ajustes menores:** `CORREOS_POR_SEGUNDO` se escribe `0.5`, con punto, en el contrato (`float` no acepta `0,5`). Dos hallazgos de log van a X-08.
+  - **Por confirmar antes de la demo:** el timeout de 60 s y la visibilidad de 6 minutos del plan B (F03-T11, paso 4.9). Con 30 s, un lote de 10 correos a 0,5 por segundo queda justo y se pueden repetir correos.

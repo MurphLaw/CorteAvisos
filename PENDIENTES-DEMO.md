@@ -11,7 +11,7 @@ El estado oficial sigue en `ROADMAP.md`: cuando termines algo, márcalo allá.
 | 1. Suscripción con doble confirmación y baja | Listo: probado en AWS (F03-T14) |
 | 2. Corte en `/admin` y aviso a los suscriptores | Listo: probado en AWS (F03-T14) |
 | 3. Recordatorio 12 horas antes | Listo: probado en AWS (F03-T14) |
-| 4. Escalabilidad de 1 a 3 o más tareas | Listo: prueba de carga (S5-03) y X-15 decidida |
+| 4. Escalabilidad de 1 a 3 o más tareas | Listo: escala de 1 a 4 (S5-03). El p95 superó 1 s en el pico y se deja así (X-15) |
 | 5. Dashboard de CloudWatch | Listo (S5-02) |
 
 ## 1. Hecho (2026-12-20)
@@ -22,11 +22,22 @@ El estado oficial sigue en `ROADMAP.md`: cuando termines algo, márcalo allá.
 - **Demo y presentación:** S4-05 (hito H2), S6-02 y S6-01.
 - **Rápidas:** X-01, S1-01, S1-04, el cierre de S4-01, S1-06 y X-11.
 
-Falta anotar dos decisiones:
-- qué opción se eligió en X-15 (en `ROADMAP.md` y en F04-T07);
-- cómo se muestra el recordatorio en la demo: `HORAS_RECORDATORIO=1`, o un corte que empiece en 12 horas y 5 minutos.
+Decisiones de Sam (2026-12-20):
 
-Si la opción de X-15 cambió la configuración (CPU de la tarea u objetivo del autoscaling), hay que actualizar también I03 o CA-I05.1 y las guías de S4-01 y S5-01.
+- **X-15:** la configuración se deja tal cual. En la prueba de carga, el p95 del ALB llegó a unos 1,3 s en el pico (CA-04.11 no cumplido), y así se presenta.
+- **Recordatorio en la demo:** `HORAS_RECORDATORIO` sigue en 12. Se registra un corte que empiece en 12 horas y unos 5 minutos, y el recordatorio sale a los pocos minutos.
+
+**Por confirmar antes de la demo (Carlos, 1 minuto):** que la Lambda tenga el timeout de 60 s y la cola `avisacorte-avisos` la visibilidad de 6 minutos (plan B, paso 4.9 de `infra/consola/F03-T11-lambda-notificador.md`). Con 30 s, un lote de 10 correos puede pasarse del tiempo y repetir correos.
+
+```bash
+aws lambda get-function-configuration --function-name avisacorte-notificador --query Timeout
+aws sqs get-queue-attributes --attribute-names VisibilityTimeout \
+  --queue-url "$(aws sqs get-queue-url --queue-name avisacorte-avisos --query QueueUrl --output text)"
+```
+
+Debe mostrar `60` y `"360"`.
+
+**Para cerrar F03 (Sam):** anotar en F03-T14 la fecha, cuánto tardó el aviso y cómo llegó el recordatorio. Con eso F03 pasa a "Implementada".
 
 ## 2. Antes de entregar, aunque no bloquean la demo
 

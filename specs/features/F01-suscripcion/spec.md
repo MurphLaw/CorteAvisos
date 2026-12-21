@@ -1,6 +1,6 @@
 # F01 · Suscripción, confirmación y baja
 
-Estado: Aprobada (Sam, 2026-12-06) · Responsable: Sam · Historias: HU-01, HU-02, HU-03 · Tarea: S2-01
+Estado: Implementada (verificada 2026-12-20, `/verificar` y recorrido en AWS) · Aprobada por Sam el 2026-12-06 · Responsable: Sam · Historias: HU-01, HU-02, HU-03 · Tarea: S2-01
 
 ## Para qué sirve
 
@@ -96,9 +96,9 @@ El cuerpo es JSON: `{"email": "ana@ejemplo.com", "barrios": ["san-fernando-viejo
 
 - Infraestructura:
   - En local, las tablas y la cola de `docker compose` (F00).
-  - En AWS: tablas, cola y parámetro `SecureString` `/avisacorte/clave-tokens` (I03: CA-I03.3; tareas S2-04 y S3-04 de Carlos, pendientes). El rol de la tarea web necesita `ssm:GetParameter` y `kms:Decrypt` sobre ese parámetro (CA-I03.12).
+  - En AWS: tablas, cola y parámetro `SecureString` `/avisacorte/clave-tokens` (I03: CA-I03.3; tareas S2-04 y S3-04 de Carlos, hechas). El rol de la tarea web necesita `ssm:GetParameter` y `kms:Decrypt` sobre ese parámetro (CA-I03.12).
 - Catálogo: `datos/barrios.csv` (S1-08, hecho; 342 barrios y sectores).
-- F03: envía el correo de confirmación (CA-03.3) y firma los tokens con el formato de CA-01.11. Hasta que F03 maneje `confirmacion`, en local ese mensaje termina en la DLQ (CA-00.13). Para probar de punta a punta en local, conviene implementar CA-03.3 justo después de F01.
+- F03: envía el correo de confirmación (CA-03.3) y firma los tokens con el formato de CA-01.11. F03 ya maneja `confirmacion` (CA-03.3).
 - Dependencias nuevas que se decidirán en `/planificar`: `jinja2` (ya está en la constitución) y quizás `email-validator`. No cambian ningún invariante.
 - Al planificar hay que actualizar `specs/02-arquitectura.md`:
   - el cuerpo JSON de `POST /api/suscripciones` y los códigos 422, 503, 400 y 404;

@@ -16,13 +16,11 @@ Cada tarea cabe en una sesión corta, nombra los criterios que atiende y termina
 - [x] **F03-T11** · Carlos · (infra) · Lambda `avisacorte-notificador` (Python 3.12, 128 MB, timeout de 30 segundos, concurrencia reservada 1) mapeada a la cola con lotes de 10 y `ReportBatchItemFailures`; visibilidad de la cola de al menos 180 segundos y DLQ con 3 recepciones; variables `APP_ENV=prod`, `REMITENTE`, `URL_PUBLICA`, `PARAM_CLAVE_TOKENS`, `CORREOS_POR_SEGUNDO=1`, `COLA_AVISOS_URL` y las tablas → I03 (CA-I03.5, CA-I03.6, con el timeout como ajuste propuesto), tarea S3-04. Pasos de consola: `infra/consola/F03-T11-lambda-notificador.md`; necesita antes el rol de F03-T12. Hecha por Carlos el 2026-12-20 con el plan B de concurrencia (paso 4.9 de la guía): la cuenta no deja reservar concurrencia, así que el disparador tiene máximo 2 y `CORREOS_POR_SEGUNDO=0.5`
 - [x] **F03-T12** · Carlos · (infra) · Rol `avisacorte-notificador` de la Lambda, en la ruta `/avisacorte/` y con el límite `avisacorte-limite-permisos` (la consola de IAM no deja elegir la ruta: se crea desde CloudShell): `dynamodb:GetItem` y `BatchGetItem` en `avisacorte-cortes` y `avisacorte-barrios`; `dynamodb:Query` en `avisacorte-suscripciones`; `sqs:SendMessage`, `ReceiveMessage`, `DeleteMessage` y `GetQueueAttributes` en la cola; `ses:SendEmail` sobre la identidad; `ssm:GetParameter` y `kms:Decrypt` sobre el parámetro; logs → I03 (CA-I03.12, con los permisos como ajuste propuesto), tarea S3-04. Pasos: `infra/consola/F03-T12-rol-notificador.md`; políticas en `infra/iam/politicas/avisacorte-notificador-*.json`. Va antes de F03-T11
 - [x] **F03-T13** · Carlos · (infra) · Identidad de SES verificada con DKIM y buzones de Sam, Carlos y el profesor verificados, porque la demo corre en el sandbox → I02 (CA-I02.1, CA-I02.3), tarea S1-05. Hecha el 2026-12-20, después de X-14. Pasos (también DMARC y, opcional, la salida del sandbox): `infra/consola/F03-T13-ses.md`
-- [x] **F03-T14** · Sam y Carlos · CA-03.18 · Verificación en AWS: confirmación en un buzón verificado, aviso en menos de 2 minutos y recordatorio con `HORAS_RECORDATORIO=1`. Parte de S4-05
+- [x] **F03-T14** · Sam y Carlos · CA-03.18 · Verificación en AWS: confirmación en un buzón verificado, aviso en menos de 2 minutos y recordatorio, con `HORAS_RECORDATORIO=1` o con un corte a 12 horas y unos minutos (CA-03.18). Parte de S4-05. Sam la da por hecha el 2026-12-20. **Falta anotar el resultado:** fecha, cuánto tardó el aviso y con qué método llegó el recordatorio
 
 Bloqueos:
 
-- F03-T14 espera F03-T11 a F03-T13, las tablas y el parámetro (S2-04), el empaquetado de la Lambda (S4-03, X-07) y el servicio web en AWS (S4-01).
-- F03-T11 y F03-T12 dependen de que Carlos acepte los ajustes propuestos a CA-I03.6 y CA-I03.12.
-- Las tareas de código F03-T01 a F03-T10 no tienen bloqueos: se prueban con moto y en `docker compose`.
+- Ninguno: F03-T11 a F03-T13, S2-04, S4-01 y S4-03 están cerradas (2026-12-20).
 
 Verificación manual de F03-T10 (2026-12-13, Docker 29.7.2, catálogo real, procedimiento en `README.md`), con `curl` y los enlaces que trae cada correo:
 
@@ -36,4 +34,4 @@ Verificación manual de F03-T10 (2026-12-13, Docker 29.7.2, catálogo real, proc
 8. `{"version": 2, "tipo": "aviso"}` → `inválido: version distinta de 1` tres veces, a 30 s, y el mensaje quedó en `avisacorte-avisos-dlq` (CA-03.1).
 9. Ni el log de la app ni el de `notificador-local` tienen el correo completo.
 
-Pendiente: el mismo recorrido con clics en un navegador (Sam). Menor: el log dice "1 destinatarios" con un solo destinatario.
+El recorrido con clics en un navegador se hizo en AWS junto con F03-T14 (decisión de Sam). Menor: el log dice "1 destinatarios" con un solo destinatario.

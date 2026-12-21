@@ -131,7 +131,7 @@ Las fechas (`creado_en`, `inicio`, `fin`) se guardan como texto ISO 8601 en UTC 
 | `PARAM_CLAVE_TOKENS` | `/avisacorte/clave-tokens` | Nombre del parámetro `SecureString` de SSM, que la app y la Lambda leen una vez al arrancar. Con `APP_ENV=local` no se lee: se usa una clave fija de desarrollo, que no es secreta |
 | `REMITENTE` | `avisos@cortes.femride-demo.com` | Remitente de SES (solo Lambda) |
 | `URL_PUBLICA` | `https://cortes.femride-demo.com` | Enlaces en los correos (Lambda) y origen permitido en `/admin` (app) |
-| `CORREOS_POR_SEGUNDO` | `1` | Ritmo máximo de envío de la Lambda; 1 mientras SES esté en sandbox (F03, CA-03.12), o 0,5 con el plan B de concurrencia (CA-I03.6: máximo 2 copias en el disparador). Si falta, 1 |
+| `CORREOS_POR_SEGUNDO` | `1` | Ritmo máximo de envío de la Lambda; 1 mientras SES esté en sandbox (F03, CA-03.12), o `0.5` (con punto) con el plan B de concurrencia (CA-I03.6: máximo 2 copias en el disparador). Si falta, 1 |
 | `HORAS_RECORDATORIO` | `12` | Anticipación del recordatorio; se baja para la demo |
 | `DYNAMODB_ENDPOINT`, `SQS_ENDPOINT` | `http://localhost:8000` | Solo en local |
 

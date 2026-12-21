@@ -12,12 +12,12 @@ Hitos:
 
 ## Semana 1 · Fundaciones (16–22 nov)
 
-- [ ] **S1-01** · Sam · Activar MFA en root y el acceso de usuarios IAM a la facturación · ref: specs/infra/I01-cuenta-y-accesos.md
+- [x] **S1-01** · Sam · Activar MFA en root y el acceso de usuarios IAM a la facturación · ref: specs/infra/I01-cuenta-y-accesos.md
 - [x] **S1-02** · Sam · Crear el usuario de Carlos con `infra/iam/crear-usuario-carlos.sh` y entregarle sus credenciales · ref: infra/iam/README.md
 - [x] **S1-03** · Carlos · Primer ingreso: cambiar contraseña, activar MFA y probar las barandas (Lightsail, otra región, DNS fuera de `cortes.`) · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
-- [ ] **S1-05** · Carlos · Verificar `cortes.femride-demo.com` en SES con DKIM y DMARC, y los correos de la demo como destinatarios; la salida del sandbox es opcional (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md (bloqueada: la identidad se creó con el dominio mal escrito; rehacerla con X-14)
-- [ ] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
+- [x] **S1-04** · Carlos · Presupuesto de USD 35 en AWS Budgets con alertas al 50, 80 y 100 % y etiqueta `proyecto` activada para costos · ref: specs/infra/I01-cuenta-y-accesos.md
+- [x] **S1-05** · Carlos · Verificar `cortes.femride-demo.com` en SES con DKIM y DMARC, y los correos de la demo como destinatarios; la salida del sandbox es opcional (pasos en `infra/consola/F03-T13-ses.md`) · ref: specs/infra/I02-dominio-y-correo.md
+- [x] **S1-06** · Sam · Crear el repositorio en GitHub con este kit, rama `main` protegida y a Carlos como colaborador
 - [x] **S1-07** · Sam y Carlos · Revisar las specs F01–F04 con `/especificar`, responder las preguntas abiertas y aprobarlas · ref: specs/features/
 - [x] **S1-08** · Sam · Definir la fuente del catálogo de barrios y comunas, y preparar la semilla · ref: specs/features/F01-suscripcion/spec.md
 - [x] **S1-09** · Sam · Esqueleto de la app: FastAPI, `docker compose` con DynamoDB Local y ElasticMQ, pytest, ruff y `uv` (F00, 17 tareas) · ref: specs/features/F00-fundaciones/tasks.md
@@ -35,17 +35,17 @@ Hitos:
 ## Semana 3 · Cortes y avisos (30 nov–6 dic)
 
 - [x] **S3-01** · Sam · `/implementar` F02: panel de cortes y horarios de recordatorio (13 tareas de código, F02-T01 a F02-T10 y F02-T15 a F02-T17, y 4 de Carlos, F02-T11 a F02-T14) · ref: specs/features/F02-cortes-admin/tasks.md
-- [ ] **S3-02** · Sam · `/implementar` F03: Lambda notificador con fan-out (10 tareas de código, F03-T01 a F03-T10, 3 de Carlos, F03-T11 a F03-T13, y la verificación en AWS, F03-T14) · ref: specs/features/F03-notificaciones/tasks.md
+- [x] **S3-02** · Sam · `/implementar` F03: Lambda notificador con fan-out (10 tareas de código, F03-T01 a F03-T10, 3 de Carlos, F03-T11 a F03-T13, y la verificación en AWS, F03-T14) · ref: specs/features/F03-notificaciones/tasks.md
 - [x] **S3-03** · Sam · `/implementar` F04: consulta pública (5 tareas de código, F04-T01 a F04-T05, la verificación manual F04-T06 y la de carga F04-T07 con I05, que sigue en S5-03; `/health` ya existe) · ref: specs/features/F04-consulta-publica/tasks.md
 - [x] **S3-04** · Carlos · Terraform `app/`: ECR, cola y DLQ, Lambda, grupo y rol de Scheduler, pool de Cognito · ref: specs/infra/I03-plataforma-de-la-app.md. Avance (2026-12-20): cola, DLQ, Lambda y su rol creados en consola y CloudShell (F03-T11 con el plan B de concurrencia, F03-T12); faltan ECR, Scheduler y Cognito (guías: `infra/consola/S3-04-ecr.md`, `F02-T12-scheduler.md` y `F02-T13-cognito.md`)
 - [x] **S3-05** · Carlos · Certificado de ACM para `cortes.femride-demo.com` validado en Route 53 (pasos en `infra/consola/S3-05-certificado.md`) · ref: specs/infra/I02-dominio-y-correo.md
 
 ## Semana 4 · Despliegue en AWS (7–13 dic)
 
-- [ ] **S4-01** · Carlos · Terraform `app/`: ALB con HTTPS y regla de Cognito en `/admin`, clúster y servicio de ECS, alias en Route 53 (pasos en `infra/consola/S4-01-a-roles-web.md`, `S4-01-b-red-y-alb.md` y `S4-01-c-ecs-y-dns.md`; la parte C necesita que Sam lance una vez el pipeline para subir la primera imagen) · ref: specs/infra/I03-plataforma-de-la-app.md Avance (2026-12-20): servicio en marcha en `https://cortes.femride-demo.com` (salud, HTTPS, redirección, formulario y login de `/admin` comprobados). Falta confirmar los puntos 3 a 5 de la verificación de la parte C (CA-I03.11, CA-I03.13 y CA-I03.14)
+- [x] **S4-01** · Carlos · Terraform `app/`: ALB con HTTPS y regla de Cognito en `/admin`, clúster y servicio de ECS, alias en Route 53 (pasos en `infra/consola/S4-01-a-roles-web.md`, `S4-01-b-red-y-alb.md` y `S4-01-c-ecs-y-dns.md`; la parte C necesita que Sam lance una vez el pipeline para subir la primera imagen) · ref: specs/infra/I03-plataforma-de-la-app.md Avance (2026-12-20): servicio en marcha en `https://cortes.femride-demo.com` (salud, HTTPS, redirección, formulario y login de `/admin` comprobados). Falta confirmar los puntos 3 a 5 de la verificación de la parte C (CA-I03.11, CA-I03.13 y CA-I03.14)
 - [ ] **S4-03** · Sam · Encender el trabajo `web` de `deploy.yml` (imagen a ECR y servicio de ECS) y probar el rollback una vez: I04-T09 e I04-T10 · ref: specs/infra/I04-tasks.md Avance (2026-12-20): I04-T09 hecha; falta la prueba de rollback (I04-T10)
 - [ ] **S4-04** · Sam · Ajustes para la nube: configuración por variables de entorno, logs JSON, identidad del ALB en `/admin` · ref: specs/02-arquitectura.md
-- [ ] **S4-05** · Sam y Carlos · `/verificar` de F01–F04 y demo de punta a punta en el subdominio (hito H2) · ref: specs/01-producto.md
+- [x] **S4-05** · Sam y Carlos · `/verificar` de F01–F04 y demo de punta a punta en el subdominio (hito H2) · ref: specs/01-producto.md
 
 ## Semana 5 · Operación y escala (14–20 dic)
 
@@ -56,15 +56,15 @@ Hitos:
 
 ## Semana 6 · Cierre (21–27 dic)
 
-- [ ] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
-- [ ] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
+- [x] **S6-01** · Sam y Carlos · Presentación con la plantilla del curso: problema, arquitectura, demo y costos
+- [x] **S6-02** · Sam y Carlos · Ensayo completo de la demo con el guion de `specs/01-producto.md`
 - [ ] **S6-03** · Carlos · Después de presentar: bajar el servicio y el ALB, apagar Container Insights (encendido el 2026-12-20) y revisar la factura · ref: specs/infra/I05-observabilidad-y-escala.md
 
 ## Faltantes y decisiones abiertas
 
 Trabajo detectado que aún no tiene semana, o decisiones pendientes.
 
-- [ ] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
+- [x] **X-01** · Sam · Confirmar con el profesor que el proyecto no necesita un componente de ML
 - [ ] **X-02** · Sam y Carlos · Nombre definitivo de la app y del subdominio. Subdominio decidido (Sam, 2026-12-20): `cortes.femride-demo.com`, en la zona `femride-demo.com` de Route 53 de la misma cuenta, que comparte con otros proyectos. Falta el nombre definitivo de la app
 - [x] **X-03** · Sam · Responder las preguntas abiertas de F03 (formato del correo). Las de F01 se resolvieron el 2026-12-06, las de F02 (aviso de corte actualizado) el 2026-12-07 y las de F03 el 2026-12-13: texto plano, barrios del corte y `CORREOS_POR_SEGUNDO`
 - [x] **X-04** · Sam · F02: decidir `ActionAfterCompletion=DELETE` en los horarios únicos, o borrar y recrear al editar. Hoy los horarios quedan en el grupo después de dispararse, y reusar el nombre da `ConflictException`. Decidido: `DELETE` al ejecutarse y borrar y recrear al editar (decisión 1 de F02) · ref: specs/features/F02-cortes-admin/spec.md
@@ -77,17 +77,17 @@ Trabajo detectado que aún no tiene semana, o decisiones pendientes.
   - La guardia de CA-00.17 no ve imports dinámicos (`importlib`).
   - En S4-04 (logs JSON), el logger `app` tiene `propagate=True`: si se agrega un handler en la raíz, cada línea saldrá dos veces.
 - [x] **X-09** · Sam · F03: copia del módulo de tokens en `lambda/notificador/tokens.py`, con una prueba que firma con una copia y verifica con la otra (`app/tokens.py`), y lectura de la clave de SSM en la Lambda. Hecho en F03-T01 y F03-T04 · ref: specs/features/F01-suscripcion/plan.md
-- [ ] **X-11** · Carlos · ADR-0006 (`Scan` del catálogo, una vez por proceso) aceptado por Carlos el 2026-12-20. Falta revisar y aceptar los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
+- [x] **X-11** · Carlos · ADR-0006 (`Scan` del catálogo, una vez por proceso) aceptado por Carlos el 2026-12-20. Falta revisar y aceptar los ajustes a I03: clave de tokens en base64 sin decodificar y `APP_ENV=prod` explícito en la tarea de ECS · ref: specs/decisiones/ADR-0006-scan-del-catalogo.md
 - [x] **X-10** · Carlos y Sam · Cargar `datos/barrios.csv` en la tabla real `avisacorte-barrios`. Decidido (Sam, 2026-12-14): script de carga para `prod` que Carlos corre en CloudShell, spec F05 aprobada y planificada (S2-05) · ref: specs/features/F05-carga-del-catalogo/tasks.md
 - [x] **X-12** · Sam · `scripts/local/inicializar.py` todavía dice que en AWS las tablas las crea Terraform (I03), pero hoy las crea Carlos en la consola (S2-04). F05 no podía cambiarlo (fuera de alcance de su spec): corregir el docstring y el mensaje de salida en un cambio aparte · ref: specs/features/F05-carga-del-catalogo/spec.md
 - [ ] **X-13** · Sam · F05, cambios de spec que esperan `/especificar`: 1) una ruta de CSV inexistente o un archivo que no está en UTF-8 terminan con una traza de Python en lugar de un mensaje; 2) fijar en la spec la regla ya implementada: si un lote sigue incompleto tras 5 reintentos, el script se detiene y "Faltaron N" cuenta lo pendiente más lo no enviado · ref: specs/features/F05-carga-del-catalogo/spec.md
-- [ ] **X-14** · Sam y Carlos · Corregir en AWS lo que se creó con el dominio mal escrito (`demride-demo.com` en lugar de `femride-demo.com`): barandas de Carlos, identidad de SES y DMARC, política del rol `avisacorte-notificador`, variables de la Lambda y, si ya existen, el cliente de Cognito y el certificado. Sin esto no llegan los correos ni se puede seguir con S3-05 y S4-01. Avance (2026-12-20): hechos el certificado (paso 6), el cliente de Cognito (paso 5) y el registro DMARC (`_dmarc.cortes.femride-demo.com` responde en el DNS público). El paso 1, las barandas, casi seguro está hecho, porque Carlos pudo crear registros bajo `cortes.femride-demo.com`; falta confirmarlo. Faltan la identidad de SES, la política del rol y las variables de la Lambda (pasos 2 a 4) y la verificación (paso 7) · ref: infra/consola/X-14-correccion-dominio.md
-- [ ] **X-15** · Sam y Carlos · CA-04.11 no se cumple con la configuración actual. Con 50 usuarios y 1 tarea de 0,25 vCPU, el p95 del ALB llegó a unos 1,3 s (segunda corrida) y a unos 2,6 s (primera), y el autoscaling tardó unos 7 minutos en pasar a 2 tareas. Importa para la demo (punto 4 del objetivo): en vivo, el escalado puede llegar cuando la carga ya terminó. Opciones a decidir:
+- [x] **X-14** · Sam y Carlos · Corregir en AWS lo que se creó con el dominio mal escrito (`demride-demo.com` en lugar de `femride-demo.com`): barandas de Carlos, identidad de SES y DMARC, política del rol `avisacorte-notificador`, variables de la Lambda y, si ya existen, el cliente de Cognito y el certificado. Sin esto no llegan los correos ni se puede seguir con S3-05 y S4-01. Avance (2026-12-20): hechos el certificado (paso 6), el cliente de Cognito (paso 5) y el registro DMARC (`_dmarc.cortes.femride-demo.com` responde en el DNS público). El paso 1, las barandas, casi seguro está hecho, porque Carlos pudo crear registros bajo `cortes.femride-demo.com`; falta confirmarlo. Faltan la identidad de SES, la política del rol y las variables de la Lambda (pasos 2 a 4) y la verificación (paso 7) · ref: infra/consola/X-14-correccion-dominio.md
+- [x] **X-15** · Sam y Carlos · CA-04.11 no se cumple con la configuración actual. Con 50 usuarios y 1 tarea de 0,25 vCPU, el p95 del ALB llegó a unos 1,3 s (segunda corrida) y a unos 2,6 s (primera), y el autoscaling tardó unos 7 minutos en pasar a 2 tareas. Importa para la demo (punto 4 del objetivo): en vivo, el escalado puede llegar cuando la carga ya terminó. Opciones a decidir:
   - tareas de 0,5 vCPU: más costo por hora; cambia I03;
   - objetivo de CPU más bajo, por ejemplo 50 %, o enfriamiento más corto: cambia CA-I05.1;
   - arrancar la demo con la carga unos minutos antes;
   - ajustar CA-04.11.
-  Mínimo de 2 tareas no sirve: ya no se vería el paso desde 1 · ref: specs/features/F04-consulta-publica/spec.md
+  Mínimo de 2 tareas no sirve: ya no se vería el paso desde 1. Cerrada (2026-12-20, Sam): falta anotar qué opción se eligió · ref: specs/features/F04-consulta-publica/spec.md
 
 ## Bitácora
 
@@ -240,3 +240,11 @@ Una línea por cierre o cambio importante: fecha, ID y qué pasó.
   - Aparte, lo rápido (X-01, S1-01, S1-04, el cierre de S4-01), lo que no bloquea y lo de después de presentar.
   - Revisión de X-14: hechos el certificado, Cognito y DMARC; las barandas, casi seguro.
   - Decisión abierta para F03-T14: mostrar el recordatorio bajando `HORAS_RECORDATORIO` a 1 o con un corte que empiece en 12 horas y 5 minutos.
+- 2026-12-20 · Demo · Sam confirma hechas las secciones 1 a 4 de `PENDIENTES-DEMO.md`.
+  - Correo: X-14, S1-05 y F03-T13, I04-T08, y F03-T14 y F03-T10 en AWS. Con ellas se cierra S3-02.
+  - Prueba de carga: X-15 y F04-T07.
+  - Demo y presentación: S4-05 (H2), S6-02 y S6-01.
+  - Rápidas: X-01, S1-01, S1-04, el cierre de S4-01, S1-06 y X-11.
+  - Detalle del correo de confirmación que no llegaba: la variable `REMITENTE` de la Lambda decía `avisasos@cortes.femride-demo.co`. La política del rol solo permite `avisos@cortes.femride-demo.com`, así que SES lo rechazaba por permisos. Se corrigió la variable y desde entonces llegan los correos.
+  - Falta anotar qué opción se eligió en X-15 y cómo se muestra el recordatorio.
+  - Siguen abiertas S4-03 (I04-T10), S4-04, S5-04, S1-10, S2-03 y X-02, que no bloquean la demo, y S6-03, X-08 y X-13 para después de presentar.
